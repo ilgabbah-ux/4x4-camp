@@ -845,7 +845,7 @@ body.incamp #toast small{font-family:var(--fc)}
       <button class="big" id="goRes" hidden>Riprendi da dove eri</button><button class="big" id="ovPlay" hidden>🏁 Parti<small id="ovPlayS"></small></button>
       <div class="ovRow ovNav"><button class="ghost plate" id="ovTrk"><i>🗺️</i><span>Percorsi<small>scegli dove andare</small></span></button><button class="ghost plate" id="go" disabled><i>🔧</i><span>Caricamento…</span></button><button class="ghost plate" id="ovHow"><i>🎓</i><span>Come si gioca<small>tutorial, si può saltare</small></span></button><button class="ghost plate" id="qcB"><i>🔥</i><span>Festa al campo<small>subito al fuoco con gli amici</small></span></button></div>
       <div id="ovDaily" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 175</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 176</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>
@@ -854,6 +854,15 @@ body.incamp #toast small{font-family:var(--fc)}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
+/* errori sui telefoni: i primi 10 diversi di ogni giorno finiscono nel foglio Errori della classifica (dalla v176) */
+const ERRQ=[], ERRSEEN=new Set(); let errT=null;
+function errLog(m,w){ try{ m=String(m||'').slice(0,300); const key=m.slice(0,120); if(!m||ERRSEEN.has(key)||ERRSEEN.size>=10) return; ERRSEEN.add(key);
+  const d=new Date().toISOString().slice(0,10); let K={}; try{ K=JSON.parse(localStorage.getItem('ridotte-err')||'{}'); }catch(e){} if(K.d!==d) K={d,k:[]}; if(K.k.includes(key)) return; K.k.push(key); K.k=K.k.slice(-30); try{ localStorage.setItem('ridotte-err',JSON.stringify(K)); }catch(e){}
+  let tr=''; try{ tr=save.track; }catch(e){} ERRQ.push({m,w:String(w||'').slice(0,160),t:tr}); clearTimeout(errT); errT=setTimeout(errSend,5000); }catch(e){} }
+function errSend(){ try{ if(!ERRQ.length||!BOARD_URL) return; const list=ERRQ.splice(0), v=(document.body.innerHTML.match(/versione (\d+)/)||[])[1]||'?';
+  fetch(BOARD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'err',v,ua:navigator.userAgent.slice(0,120),name:(save&&save.name)||'',list})}).catch(()=>{}); }catch(e){} }
+addEventListener('error',e=>errLog(e.message||'errore',(e.filename||'').split('/').pop()+':'+(e.lineno||0)+':'+(e.colno||0)));
+addEventListener('unhandledrejection',e=>{ const r=e.reason; errLog('promessa: '+((r&&r.message)||r),r&&r.stack?String(r.stack).split('\n').slice(0,2).join(' | '):''); });
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -1773,7 +1782,7 @@ async function loadCar(){
   tags.forEach((t,i)=>{ const w=byName['HERO_wheel_'+t], rim=byName['HERO_wheel_'+t+'_rim']; const g=new THREE.Group(); const sp=new THREE.Group(); g.add(sp); car.add(g);
     for(const o of [w,rim]){ if(!o) continue; o.userData.y0=o.getWorldPosition(new V()).y-car.position.y; o.position.set(0,0,0); sp.add(o); }
     g.userData.spin=sp; g.userData.hero=[w,rim].filter(Boolean); wheels[i]=g; if(i===0&&w) heroWY=w.userData.y0; });
-  try{ const tb=Uint8Array.from(atob(TERRANO.split(',')[1]),c=>c.charCodeAt(0)).buffer; const tg=await new GLTFLoader().parseAsync(tb,''); const T=tg.scene;
+  try{ const tb=await (await fetch(EMBASE+TERRANO)).arrayBuffer(); const tg=await new GLTFLoader().parseAsync(tb,''); const T=tg.scene;
     const body=T.getObjectByName('T_BODY'); const tr=new THREE.Group(); tr.rotation.y=Math.PI/2; car.add(tr); tr.add(body); body.position.set(0,0,0); tr.visible=false; terrRoot=tr;
     body.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; if(o.material){ o.material.envMapIntensity=.9; } } });
     // vetri: guscio trasparente scuro dentro i finestrini (il modello dalla foto li aveva vuoti)
@@ -1785,7 +1794,7 @@ async function loadCar(){
     // le 4 ruote si fanno dalla ruota di scorta del modello (è l'unica intera e tonda): asse lungo X come le ruote del gioco
     const bm=body.isMesh?body:body.children.find(o=>o.isMesh); const sg=spareGeo(bm.geometry); const smat=bm.material.clone(); smat.side=THREE.DoubleSide; VMOD.terrano.root=tr;
     for(let i=0;i<4;i++){ const mm=makeWheel(i%2===1); mm.visible=false; wheels[i].userData.spin.add(mm); wheels[i].userData.terr=mm; }
-  }catch(e){ console.warn('terrano',e); }
+  }catch(e){ console.warn('terrano',e); errLog('Terrano 3D non caricato: '+(e&&e.message||e),'carTerrano'); }
 }
 let terrRoot=null, heroWY=null, terrMat=null, SPG=true, curRoot=null; const SPARE_R=1, TIRE_W=.31;
 // ruota vera fatta a codice: gomma chiusa con tasselli sfalsati e spalla, cerchio nero a 6 razze con dadi. Raggio 1, larghezza 1 lungo X
@@ -1838,7 +1847,7 @@ function mudPatch(m,geo){ if(!m||m.userData.mud) return; m.userData.mud=1; geo.c
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uDirt; uniform float uWetM; uniform vec2 uB; varying vec3 vMP; float gMud=0.0; float mh(vec3 p){ return fract(sin(dot(floor(p),vec3(12.9898,78.233,37.719)))*43758.5453); } float mn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(mix(mh(i),mh(i+vec3(1,0,0)),f.x),mix(mh(i+vec3(0,1,0)),mh(i+vec3(1,1,0)),f.x),f.y),mix(mix(mh(i+vec3(0,0,1)),mh(i+vec3(1,0,1)),f.x),mix(mh(i+vec3(0,1,1)),mh(i+vec3(1,1,1)),f.x),f.y),f.z); }')
    .replace('#include <map_fragment>','#include <map_fragment>\n{ vec3 q=vMP*uB.y; float h=(vMP.y-uB.x)*uB.y; float n=mn(q*9.0)*.6+mn(q*27.0)*.4; float lvl=uDirt*.62; float k=smoothstep(lvl+.04,lvl-.16,h+(n-.5)*.22)*smoothstep(0.0,.12,uDirt); float sp=smoothstep(.83-uDirt*.12,.9-uDirt*.12,mn(q*55.0))*uDirt*.85*step(h,.75); k=clamp(max(k,sp),0.0,.92); gMud=k; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.14,.08)*(.75+n*.5)*(1.0-.38*uWetM),k); }')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,1.0,uDirt*.8),.18,gMud*uWetM);'); }; m.needsUpdate=true; }
-const VBASE=/github\.io$/.test(location.hostname)?'veh/':'https://ilgabbah-ux.github.io/4x4-camp/veh/';
+const VBASE=/github\.io$/.test(location.hostname)?'veh/':'https://ilgabbah-ux.github.io/4x4-camp/veh/'; const EMBASE=VBASE.replace('veh/','');
 async function loadVModel(name){ const M=VMOD[name]; if(!M||M.root||M.loading) return; M.loading=true;
   try{ const buf=await (await fetch(VBASE+name+'.glb')).arrayBuffer(); const g=await new GLTFLoader().parseAsync(buf,''); let body=g.scene.getObjectByName('V_BODY'); if(!body) body=g.scene;
     const tr=new THREE.Group(); tr.rotation.y=Math.PI/2; tr.add(body); body.position.set(0,0,0); body.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; if(o.material){ o.material.envMapIntensity=1.15; if(name==='gabbah_terrano'||name==='terrano_nero'){ o.material.color.setScalar(.6); o.material.envMapIntensity=.75; } /* il nero resta nero anche sotto il cielo chiaro */ mudPatch(o.material,o.geometry); } } });
@@ -1847,7 +1856,7 @@ async function loadVModel(name){ const M=VMOD[name]; if(!M||M.root||M.loading) r
       const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); gg.computeVertexNormals();
       const gl=new THREE.Mesh(gg,new THREE.MeshStandardMaterial({color:0x0b0f13,roughness:.15,metalness:0,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false,envMapIntensity:.35})); gl.renderOrder=2; gl.userData.glass=1; body.add(gl); }
     tr.visible=false; car.add(tr); M.root=tr; if(name==='pajero_sport'){ const c=modelCarClone(name); if(c){ while(pur.children.length) pur.remove(pur.children[0]); pur.add(c); } } applyUpgrades(); placeFriendCars(); }
-  catch(e){ console.warn('modello',name,e); M.fail=true; } M.loading=false; }
+  catch(e){ console.warn('modello',name,e); errLog('modello '+name+' non caricato: '+(e&&e.message||e),'loadVModel'); M.fail=true; } M.loading=false; }
 // copia di un mezzo (per gli amici al campo e per Purcello che ti tira fuori): origine come la macchina del giocatore
 function modelCarClone(name){ const M=VMOD[name]; if(!M||!M.root||!SPG) return null; const g=new THREE.Group(); const b=M.root.clone(true); b.visible=true; { const sk=b.getObjectByName('V_SNORKEL'); if(sk) sk.visible=true; } b.scale.setScalar(M.k);
   b.position.set(0,(heroWY??(MOUNTY-LN+.198))-M.cz*M.k,M.dz); g.add(b);
@@ -3127,7 +3136,7 @@ function updWalk(dt){ const W=cs.walk, U=man.userData; W.t+=dt; const d=cs.drunk
 const fcars=new THREE.Group(); scene.add(fcars);
 function placeFriendCars(){ while(fcars.children.length) fcars.remove(fcars.children[0]);
   for(const [k,L] of TREEB) TREEB.set(k,L.filter(t=>!t.car));
-  const src=pur.children[0]; if(!src) return; for(const n of ['pajero_sport','terrano_grigio']) if(!VMOD[n].root) loadVModel(n);
+  const src=pur.children[0]; if(!src) return; setTimeout(()=>{ for(const n of ['pajero_sport','terrano_grigio']) if(!VMOD[n].root) loadVModel(n); },10000); /* i mezzi degli amici stanno in vetta: si scaricano dopo la partenza */
   const s0=LEN+16, O=new V(CX(s0),0,-s0), fh=new V((CX(s0+1)-CX(s0-1))/2,0,-1).normalize(), rtv=new V(-fh.z,0,fh.x);
   const at=(d,ds)=>{ const p=O.clone().addScaledVector(rtv,d).addScaledVector(fh,ds); p.y=height(p.x,p.z); return p; };
   [[FRIENDS[0].car,at(-6.5,-4),.35,'pajero_sport'],[FRIENDS[1].car,at(12.8,-9.5),-.5,'terrano_grigio']].forEach(([col,p,rot,mn])=>{ const mc=modelCarClone(mn); if(!mc&&curRoot) return; /* modello dell'amico non ancora arrivato: meglio nessun mezzo che quattro ruote senza scocca (compare appena il modello è caricato) */ const c=mc||src.clone(true); c.traverse(o=>{ if(o.isMesh&&o.material&&o.material.name==='MAT_body'){ o.material=o.material.clone(); o.material.color.set(col); } });
@@ -4006,7 +4015,8 @@ const fmtT1=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
 function showMsg(eye,title,text,lines,btn,stamp){ document.querySelectorAll('#msg .stamp').forEach(x=>x.remove()); if(stamp){ const st=document.createElement('div'); st.className='stamp'; st.textContent=stamp; $('#msg .wrap').prepend(st); } $('#msgEye').textContent=eye; $('#msgTitle').textContent=title; $('#msgText').textContent=text; const l=$('#msgLines'); l.innerHTML=''; l.hidden=!lines;
   for(const [a,b,cl] of lines||[]){ const d=document.createElement('div'); if(cl==='tot') d.className='tot'; const x=document.createElement('span'); x.textContent=a; const y=document.createElement('span'); y.textContent=b; if(cl&&cl!=='tot') y.className=cl; d.append(x,y); l.append(d); }
   $('#msgBtn').textContent=btn||'Torna al garage'; $('#msgCp').hidden=!lastCp; $('#msg').hidden=false; hideRunUI();
-  { /* arrivo in vetta: foto del campo al tramonto e stelle che cadono una alla volta */ const M=$('#msg'), win=/vetta|Alba|valle/i.test(eye+title)&&TR; M.classList.toggle('win',!!win); if(win&&IMGS.arrivo) M.style.setProperty('--win',`url(${IMGS.arrivo})`); let S=$('#msgStars'); if(S) S.remove(); if(win){ S=document.createElement('div'); S.id='msgStars'; const got=(save.stars||{})[TR.id]||{}; STARS.forEach((x,i)=>{ const e=document.createElement('i'); e.textContent=got[x[0]]?'★':'☆'; e.className=got[x[0]]?'on':''; e.title=x[2]; e.style.animationDelay=(.35+i*.22)+'s'; S.append(e); }); $('#msgTitle').after(S); } } }
+  { /* arrivo in vetta: foto del campo al tramonto e stelle che cadono una alla volta */ const M=$('#msg'), win=/vetta|Alba|valle/i.test(eye+title)&&TR; M.classList.toggle('win',!!win); if(win&&IMGS.arrivo) M.style.setProperty('--win',`url(${IMGS.arrivo})`); let S=$('#msgStars'); if(S) S.remove(); if(win){ S=document.createElement('div'); S.id='msgStars'; const got=(save.stars||{})[TR.id]||{}; STARS.forEach((x,i)=>{ const e=document.createElement('i'); e.textContent=got[x[0]]?'★':'☆'; e.className=got[x[0]]?'on':''; e.title=x[2]; e.style.animationDelay=(.35+i*.22)+'s'; S.append(e); }); $('#msgTitle').after(S); }
+    let SB=$('#msgShare'); const can=win&&(save.best||{})[TR.id]; if(can&&!SB){ SB=document.createElement('button'); SB.id='msgShare'; SB.className='ghost'; SB.textContent='📲 Sfida un amico'; SB.addEventListener('click',()=>shareChallenge(SB.dataset.id)); $('#msgBtn').before(SB); } if(SB){ SB.hidden=!can; if(can) SB.dataset.id=TR.id; } } }
 function hideRunUI(){ if(ghostCar){ ghostCar.visible=false; ghostData=null; } if(ghost2){ scene.remove(ghost2.car); ghost2=null; } if(tutI>=0){ tutI=-1; $('#tut').hidden=true; } if(st.drone){ droneCleanup(st.drone); st.drone=null; $('#drone').hidden=true; document.body.classList.remove('droneOn'); } for(const id of ['#hq','#incl','#pace','#sheet','#party','#bal','#stB','#hud','#hud2','#ctl','#obj','#actB','#goB','#tb','#mini']) $(id).hidden=true; }
 $('#msgBtn').addEventListener('click',()=>{ $('#msg').hidden=true; lastCp=null; toGarage(); });
 let lastCp=null;
@@ -4051,8 +4061,14 @@ function ghostLeader(){ const id=save.track, run=st.runId; if(!BOARD_URL||!TRACK
 function ghEnc(rec){ const enc=F=>{ let p=[0,0,0,0,0,0,0]; return F.map(fr=>{ const v=[Math.round(fr[0]/10),Math.round(fr[1]/10),Math.round(fr[2]/10),fr[3],fr[4],fr[5],fr[6]]; const o=v.map((x,j)=>x-p[j]); p=v; return o.join(','); }).join(';'); };
   let dt=.5, f=enc(rec.filter((_,i)=>i%2===0)); if(f.length>47000){ dt=1; f=enc(rec.filter((_,i)=>i%4===0)); } return f.length>47000?null:{f,dt}; }
 function ghDec(str){ let p=[0,0,0,0,0,0,0]; return String(str).split(';').map(r=>{ const d=r.split(',').map(Number); p=p.map((x,j)=>x+(d[j]||0)); return [p[0]*10,p[1]*10,p[2]*10,p[3],p[4],p[5],p[6]]; }); }
-function ghostUp(track,time,rec){ if(!BOARD_URL||!save.name||!rec||rec.length<8) return; const E=ghEnc(rec); if(!E) return;
-  try{ fetch(BOARD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ghost',name:save.name,k:CODE,track,time:time.toFixed(1),veh:VEH.model||'',dt:E.dt,f:E.f})}).catch(()=>{}); }catch(e){} }
+function ghostUp(track,time,rec,veh){ if(!BOARD_URL||!save.name||!rec||rec.length<8) return; const E=ghEnc(rec); if(!E) return;
+  try{ fetch(BOARD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ghost',name:save.name,k:CODE,track,time:time.toFixed(1),veh:veh||VEH.model||'',dt:E.dt,f:E.f})}).catch(()=>{}); }catch(e){} }
+/* sei primo ma online non c'è il tuo fantasma (record fatti prima della v175): si manda il giro migliore salvato su questo telefono */
+function ghostSeed(){ if(!BOARD_URL||!save.name||!boardData) return; const G=boardData._g||{}, me=save.name.toLowerCase(); save.ghSeed=save.ghSeed||{}; let n=0;
+  for(const id of ORDER){ const r0=(boardData[id]||[])[0]; if(!r0||r0.n.toLowerCase()!==me) continue; if(G[id]!=null&&G[id]<=r0.t+.05) continue; if(save.ghSeed[id]===r0.t) continue;
+    let L=null; try{ L=JSON.parse(localStorage.getItem(ghKey(id))||'null'); }catch(e){} if(!L||!L.f||Math.abs(L.t-r0.t)>.06) continue;
+    save.ghSeed[id]=r0.t; n++; setTimeout(()=>ghostUp(id,r0.t,L.f,L.veh),n*1500); }
+  if(n) persist(); }
 function ghPlay(car,data){ const F=data.f, f=st.time/(data.dt||.25), i=Math.floor(f); if(i>=F.length-1){ car.visible=false; return; } car.visible=save.ghost!==false; const a=F[i], b=F[i+1], k=f-i;
   car.position.set(lerp(a[0],b[0],k)/1000,lerp(a[1],b[1],k)/1000,lerp(a[2],b[2],k)/1000); car.quaternion.set(a[3]/1000,a[4]/1000,a[5]/1000,a[6]/1000).normalize().slerp(new THREE.Quaternion(b[3]/1000,b[4]/1000,b[5]/1000,b[6]/1000).normalize(),k); }
 function ghostUpd(dt){ if(st.done) return; st.ghT+=dt; if(st.ghT>=.25){ st.ghT-=.25; const p=st.pos, q=st.q; st.ghRec.push([p.x,p.y,p.z,q.x,q.y,q.z,q.w].map(v=>Math.round(v*1000))); }
@@ -4269,7 +4285,7 @@ function renderGarage(){
     const bd=el('div','board'); bd.id='board'; L.append(bd);
     const nk=el('div','nick'); const inp=el('input'); inp.id='nick'; inp.maxLength=16; inp.placeholder='Il tuo nome in classifica'; inp.value=save.name||''; const sv=el('button','', 'Salva');
     sv.addEventListener('click',()=>{ save.name=cleanNick(inp.value); persist(); inp.value=save.name; sv.textContent=save.name?'Salvato':'Tolto'; setTimeout(()=>sv.textContent='Salva',1200); renderBoard(); flushScores(); }); nk.append(inp,sv); L.append(nk);
-    { const cp=el('p','muted'); cp.style.cssText='font-size:13px;margin:8px 0 4px'; cp.innerHTML='Codice di questo telefono: <b style="letter-spacing:1px;user-select:all">'+CODE+'</b> · ti serve per usare lo stesso nome su un altro telefono.'; const ck=el('div','nick'); const ci=el('input'); ci.id='codeIn'; ci.maxLength=8; ci.placeholder='Codice di un altro telefono'; ci.autocapitalize='off'; ci.autocomplete='off'; ci.spellcheck=false; const cb=el('button','','Usa'); cb.addEventListener('click',()=>{ if(!ci.value.trim()) return; if(setCode(ci.value)){ ci.value=''; toast('Codice impostato','ora scrivi il tuo nome e premi Salva: i tempi vanno sullo stesso nome',5200); renderGarage(); } else toast('Codice non valido','sono 8 lettere e numeri, lo leggi in Percorsi sull\'altro telefono',4200); }); ck.append(ci,cb); L.append(cp,ck); }
+    { const cp=el('p','muted'); cp.style.cssText='font-size:13px;margin:8px 0 4px'; cp.innerHTML='Codice di questo telefono: <b style="letter-spacing:1px;user-select:all">'+CODE+'</b> · ti serve per usare lo stesso nome su un altro telefono.'; const ck=el('div','nick'); const ci=el('input'); ci.id='codeIn'; ci.maxLength=8; ci.placeholder='Codice di un altro telefono'; ci.autocapitalize='off'; ci.autocomplete='off'; ci.spellcheck=false; const cb=el('button','','Usa'); cb.addEventListener('click',()=>{ if(!ci.value.trim()) return; if(setCode(ci.value)){ ci.value=''; toast('Codice impostato','ora scrivi il tuo nome e premi Salva: i tempi vanno sullo stesso nome',5200); renderGarage(); } else toast('Codice non valido','sono 8 lettere e numeri, lo leggi in Percorsi sull\'altro telefono',4200); }); ck.append(ci,cb); if((save.best||{})[save.track]){ const sh=el('button','ghost','📲 Sfida un amico su '+TRACKS[save.track].name); sh.style.cssText='width:100%;margin:6px 0 2px'; sh.addEventListener('click',()=>shareChallenge(save.track)); L.append(sh); } L.append(cp,ck); }
     renderBoard();
   }
 }
@@ -4292,6 +4308,9 @@ function setCode(c){ c=String(c||'').trim().toLowerCase(); if(!codeOk(c)) return
 function myRank(id){ const rows=(boardData&&boardData[id])||[]; const i=save.name?rows.findIndex(r=>r.n.toLowerCase()===save.name.toLowerCase()):-1; return {rows,i}; }
 const secIt=x=>x.toFixed(1).replace('.',',')+' s';
 function rankToast(id,t){ if(!TRACKS[id]) return; const {rows,i}=myRank(id); if(i<0){ if(rows.length>=10) toast('🏆 Classifica','fuori dai primi 10 su '+TRACKS[id].name,4200); return; } const me=rows[i], mio=Math.abs(me.t-t)<.06; const s2=i===0?(rows[1]?`${rows[1].n} è dietro di ${secIt(rows[1].t-me.t)}`:'per ora sei da solo'):`a ${secIt(me.t-rows[i-1].t)} da ${rows[i-1].n}`; toast(`🏆 Sei ${i+1}º su ${TRACKS[id].name}`,(mio?'':'col tuo tempo migliore '+fmtT1(me.t)+' · ')+s2,4800); }
+function shareChallenge(id){ const T=TRACKS[id], b=(save.best||{})[id]; if(!T||!b) return; const {rows,i}=myRank(id);
+  const txt=`🏔️ Ho fatto ${fmtT1(b)} su ${T.name} in 4x4 Camp: Ridotte Inserite`+(i>=0?` (${i+1}º in classifica)`:'')+`. Battimi se ci riesci 👉`, url='https://ilgabbah-ux.github.io/4x4-camp/';
+  if(navigator.share) navigator.share({title:'4x4 Camp: Ridotte Inserite',text:txt,url}).catch(()=>{}); else window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+url),'_blank'); }
 function ovBoard(){ const E=$('#ovBoard'); if(!E) return; const id=save.resume?save.resume.track:save.track, {rows,i}=myRank(id); if(!BOARD_URL||!TRACKS[id]||!rows.length){ E.hidden=true; return; } E.hidden=false; E.textContent=`🏆 1º ${rows[0].n} ${fmtT1(rows[0].t)}`+(i>0?` · tu ${i+1}º (${fmtT1(rows[i].t)})`:i===0?' · sei tu':''); }
 /* sorpassi: all'apertura confronta chi ti sta davanti con l'ultima volta e ti avvisa di chi ti ha superato */
 function overtakes(){ if(!save.name||!boardData) return; const me=save.name.toLowerCase(), old=save.ahead||null, now={}, news=[];
@@ -4299,7 +4318,7 @@ function overtakes(){ if(!save.name||!boardData) return; const me=save.name.toLo
     if(old&&old[id]) for(const r of rows.slice(0,i)) if(!old[id].includes(r.n.toLowerCase())) news.push({id,n:r.n,t:r.t,pos:i+1,gap:rows[i].t-r.t}); }
   save.ahead=Object.assign({},old||{},now); persist(); if(!old||!news.length) return;
   const f=news[0], more=news.length-1; setTimeout(()=>toast(`⚔️ ${f.n} ti ha superato`,`su ${TRACKS[f.id].name} con ${fmtT1(f.t)}: ora sei ${f.pos}º, a ${secIt(f.gap)}`+(more===1?' · e un altro sorpasso':more>1?` · e altri ${more} sorpassi`:''),6500),600); }
-setTimeout(()=>{ if(BOARD_URL) jsonp({action:'top'}).then(d=>{ boardData=d; ovBoard(); overtakes(); }).catch(()=>{}); },2500);
+setTimeout(()=>{ if(BOARD_URL) jsonp({action:'top'}).then(d=>{ boardData=d; ovBoard(); overtakes(); setTimeout(ghostSeed,4000); }).catch(()=>{}); },2500);
 function renderBoard(){ ovBoard(); const bd=$('#board'); if(!bd) return; const id=save.track;
   const msg=t=>{ bd.innerHTML=''; bd.append(el('p','muted',t)); };
   const draw=()=>{ const rows=(boardData&&boardData[id])||[]; if(!rows.length){ msg('Nessun tempo ancora: il primo in vetta si prende il posto.'); return; } bd.innerHTML='';
@@ -4413,6 +4432,7 @@ async function doInstall(){ const inFrame=self!==top, ios=/iphone|ipad|ipod/i.te
 $('#instB').addEventListener('click',doInstall); $('#instB2').addEventListener('click',doInstall); instUI();
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 const IMGS='__IMGS__'; const TRUCK='__TRUCK__', LOGO='__LOGO__', LOGORI='__LOGORI__', HERO='__HERO__', LOGO4='__LOGO4__', TERRANO='__TERRANO__';
+for(const k in IMGS) if(!/^data:/.test(IMGS[k])) IMGS[k]=EMBASE+IMGS[k]; /* card, garage, arrivo e icone: file a parte (dalla v176) */
 /* schermata di caricamento: foto, battistrada che avanza e un consiglio da fuoristradista */
 { const L=$('#loadP'); if(L){ L.style.backgroundImage=`url(${HERO})`; $('#lpLogo').src=LOGORI; const T=['Sui sassi sgonfia le gomme: la gomma morbida abbraccia la roccia.','In salita ripida metti le ridotte da fermo.','Nel fango profondo vai di slancio: se ti fermi affondi.','Avanti e indietro (dondolare) compatta il fango e ti libera.','Il verricello va su un albero davanti, la fascia salvalbero lo protegge.','Twist e buche: piano, una ruota alla volta.','In controtendenza sterza verso la discesa se senti che si alza.','Al campo in vetta: più veloce scarichi, più guadagni.']; $('#lpTip').textContent='💡 '+T[Math.random()*T.length|0]; } }
 if(window.top!==window&&!/github\.io$/.test(location.hostname)) $('#olk').hidden=false;

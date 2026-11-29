@@ -24,7 +24,13 @@ function sheet_(name, head) {
 }
 const times_ = () => sheet_('Tempi', ['Data', 'Nome', 'Tracciato', 'Tempo (s)', 'Spinte di Purcello']);
 const names_ = () => sheet_('Nomi', ['Nome', 'Impronta codice', 'Dal']);
+const errors_ = () => sheet_('Errori', ['Data', 'Versione', 'Errore', 'Dove', 'Telefono', 'Percorso', 'Nome']);
 const ghosts_ = () => sheet_('Fantasmi', ['Tracciato', 'Nome', 'Tempo (s)', 'Mezzo', 'Passo (s)', 'Giro', 'Data']);   // un giro per percorso: quello del record
+function ghostTimes_() {
+  const s = ghosts_(), last = s.getLastRow(), out = {};
+  if (last > 1) s.getRange(2, 1, last - 1, 3).getValues().forEach(r => { out[String(r[0])] = Number(r[2]); });
+  return out;
+}
 function hash_(k) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'ridotte|' + k)).slice(0, 24); }
 function clean_(t, n) { return String(t || '').replace(/[<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, n); }
 
@@ -41,7 +47,7 @@ function claim_(name, k) {
 function boards_() {
   const s = times_(), last = s.getLastRow(), out = {};
   TRACKS.forEach(t => out[t] = []);
-  if (last < 2) return out;
+  if (last < 2) { out._g = ghostTimes_(); return out; }
   const rows = s.getRange(2, 1, last - 1, 5).getValues();
   const best = {};
   rows.forEach(r => {
@@ -53,6 +59,7 @@ function boards_() {
   });
   Object.keys(best).forEach(k => out[best[k].tr].push({ n: best[k].n, t: best[k].t, r: best[k].r }));
   TRACKS.forEach(t => { out[t].sort((a, b) => a.t - b.t); out[t] = out[t].slice(0, 10); });
+  out._g = ghostTimes_();   // per ogni percorso il tempo del fantasma salvato: il gioco sa se il suo record ce l'ha già
   return out;
 }
 
@@ -94,6 +101,12 @@ function doGet(e) {
 function doPost(e) {
   try {
     const p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (p.action === 'err') {   // errori dai telefoni: al massimo 10 per invio e 3000 righe in tutto
+      const s = errors_(); if (s.getLastRow() > 3000) return reply_({}, { ok: false, full: true });
+      const list = (Array.isArray(p.list) ? p.list : []).slice(0, 10).map(x => [new Date(), clean_(p.v, 12), String(x.m || '').slice(0, 300), String(x.w || '').slice(0, 160), clean_(p.ua, 120), clean_(x.t, 20), clean_(p.name, 16)]);
+      if (list.length) s.getRange(s.getLastRow() + 1, 1, list.length, 7).setValues(list);
+      return reply_({}, { ok: true });
+    }
     if (p.action !== 'ghost') return reply_({}, { error: 'azione sconosciuta' });
     const name = clean_(p.name, 16), track = String(p.track || ''), time = Math.round(Number(p.time) * 10) / 10;
     const veh = clean_(p.veh, 40), dt = Number(p.dt) === 1 ? 1 : .5, f = String(p.f || '');

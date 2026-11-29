@@ -25,12 +25,14 @@ def uri(path, mime):
 def build():
     s = open(os.path.join(SRC, 'game.html'), encoding='utf-8').read()
     voci = sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(ROOT, 'voci', '*.mp3')))
-    imgs = {os.path.basename(f)[:-5]: uri(os.path.join('img', os.path.basename(f)), 'image/webp')
+    # card, garage, arrivo e icone restano file a parte (src/embed/img/, pubblicati con il sito): si scaricano
+    # quando servono e non si riscaricano a ogni nuova versione della pagina
+    imgs = {os.path.basename(f)[:-5]: 'src/embed/img/' + os.path.basename(f)
             for f in sorted(glob.glob(os.path.join(EMB, 'img', '*.webp')))}
     rep = {"'__VOCI__'": json.dumps(voci),
            "'__IMGS__'": json.dumps(imgs),
            "'__TRUCK__'": "'" + uri('fuoristrada.glb', 'model/gltf-binary') + "'",
-           "'__TERRANO__'": "'" + uri('terrano_gabbah.glb', 'model/gltf-binary') + "'",
+           "'__TERRANO__'": "'src/embed/terrano_gabbah.glb'",   # 1,5 MB: file a parte, non dentro la pagina
            "'__LOGO__'": "'" + uri('logo.webp', 'image/webp') + "'",
            "'__LOGORI__'": "'" + uri('logo_ri.webp', 'image/webp') + "'",
            "'__LOGO4__'": "'" + uri('logo4.webp', 'image/webp') + "'",
