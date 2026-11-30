@@ -44,10 +44,26 @@ function claim_(name, k) {
   return true;
 }
 
+// Gara della settimana: ogni lunedì (UTC) cambia percorso, a giro su tutti e dieci. Il gioco usa la stessa formula.
+const WEEK_TRACKS = ['colle', 'bassa', 'lombardore', 'bandito', 'mares', 'mombracco', 'neve', 'jafferau', 'sommelier', 'trial'];
+const week_ = d => Math.floor((d.getTime() / 864e5 + 3) / 7);
+const weekTrack_ = k => WEEK_TRACKS[((k % WEEK_TRACKS.length) + WEEK_TRACKS.length) % WEEK_TRACKS.length];
+function weekBoard_(rows, k, max) {
+  const tr = weekTrack_(k), best = {};
+  rows.forEach(r => {
+    const d = new Date(r[0]), n = String(r[1]), tm = Number(r[3]);
+    if (String(r[2]) !== tr || !(tm > 0) || isNaN(d) || week_(d) !== k) return;
+    const key = n.toLowerCase();
+    if (!best[key] || tm < best[key].t) best[key] = { n, t: tm };
+  });
+  const list = Object.keys(best).map(x => best[x]).sort((a, b) => a.t - b.t).slice(0, max);
+  return { k, tr, rows: list };
+}
+
 function boards_() {
   const s = times_(), last = s.getLastRow(), out = {};
   TRACKS.forEach(t => out[t] = []);
-  if (last < 2) { out._g = ghostTimes_(); return out; }
+  if (last < 2) { const k = week_(new Date()); out._w = { k, tr: weekTrack_(k), rows: [] }; out._wp = { k: k - 1, tr: weekTrack_(k - 1), rows: [] }; out._g = ghostTimes_(); return out; }
   const rows = s.getRange(2, 1, last - 1, 5).getValues();
   const best = {};
   rows.forEach(r => {
@@ -59,6 +75,9 @@ function boards_() {
   });
   Object.keys(best).forEach(k => out[best[k].tr].push({ n: best[k].n, t: best[k].t, r: best[k].r }));
   TRACKS.forEach(t => { out[t].sort((a, b) => a.t - b.t); out[t] = out[t].slice(0, 10); });
+  const wk = week_(new Date());
+  out._w = weekBoard_(rows, wk, 10);       // gara della settimana in corso
+  out._wp = weekBoard_(rows, wk - 1, 3);   // podio della settimana scorsa (il gioco paga il premio)
   out._g = ghostTimes_();   // per ogni percorso il tempo del fantasma salvato: il gioco sa se il suo record ce l'ha già
   return out;
 }
