@@ -98,7 +98,10 @@ function doGet(e) {
       const lock = LockService.getScriptLock(); lock.waitLock(10000);
       try {
         if (!claim_(name, String(p.k || ''))) return reply_(p, { error: 'nome già usato', taken: true, boards: boards_() });
-        times_().appendRow([new Date(), name, track, time, resc]);
+        const ts = times_(), lr = ts.getLastRow(), n0 = Math.max(2, lr - 199);
+        const recent = lr >= 2 ? ts.getRange(n0, 2, lr - n0 + 1, 3).getValues() : [];
+        const dup = recent.some(r => String(r[0]).toLowerCase() === name.toLowerCase() && String(r[1]) === track && Math.abs(Number(r[2]) - time) < .05);
+        if (!dup) ts.appendRow([new Date(), name, track, time, resc]);   // lo stesso tempo mandato due volte (rete lenta, invio ripetuto) si scrive una volta sola
       } finally { lock.releaseLock(); }
       return reply_(p, { ok: true, boards: boards_() });
     }
