@@ -9,5 +9,5 @@ Si gioca da telefono (inclina per sterzare) o da computer (frecce o WASD, R rido
 Gioca: https://ilgabbah-ux.github.io/4x4-camp/
 
 
-- sorgente del gioco: `src/game.html`; `python3 src/build.py` costruisce `index.html` (vedi `src/LEGGIMI.md`)
+- sorgente del gioco: le parti in `src/gioco/` (dalla v180); `python3 src/build.py` costruisce `index.html` (vedi `src/LEGGIMI.md`)
 - `classifica/Codice.gs`: Apps Script della classifica online

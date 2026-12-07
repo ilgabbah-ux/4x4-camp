@@ -1,0 +1,144 @@
+
+<div id="app">
+  <canvas id="cv"></canvas><div id="vign"></div>
+  <div id="hud" hidden>
+    <div class="pl spd"><b id="hS">0</b><small>KM/H</small><br><span class="gear" id="hG">ALTA</span></div>
+    <div class="pl mid"><div class="t" id="hT">Sterrato</div><div class="s" id="hI">beccheggio 0° · rollio 0°</div></div>
+    <div class="pl top"><b id="hD">420</b><small>m alla vetta</small></div>
+  </div>
+  <div id="hud2" hidden>
+    <div class="dmg">
+      <span class="pl chip">Gomme<i id="dG"></i></span><span class="pl chip">Coppa<i id="dC"></i></span><span class="pl chip">Semiassi<i id="dS"></i></span><span class="pl chip">Carrozz.<i id="dB"></i></span>
+    </div>
+    <div class="pl gauge" id="gSink" hidden>Affondamento<i id="gSinkI" style="--c:#b07a45"></i></div>
+    <div class="pl gauge" id="gWater" hidden>Acqua al filtro<i id="gWaterI" style="--c:#5aa6c2"></i></div>
+    <div class="pl chip" id="fisB"></div>
+  </div>
+  <div id="pace" hidden><b id="paceI"></b><div><strong id="paceN"></strong><span id="paceD"></span><small id="paceT"></small></div></div>
+  <div id="incl" hidden><div class="ib"><i></i><b class="w0"></b><b class="w1"></b></div><span id="inclT">0°</span><em id="inclW"></em><div id="w4"><u></u><s></s><s></s><s></s><s></s></div></div>
+  <div id="ctl" hidden>
+    <button class="pedal" id="brk">FRENO<small>tieni = retro</small></button>
+    <div class="cen">
+      <button class="cb help" id="chainB" hidden>⛓️ Monta le catene<br><small>fermo · 20 secondi</small></button><button class="cb help" id="ristB" hidden>☕ Caffè corretto<br><small>al ristoro: si sistema il mezzo</small></button><button class="cb help" id="helpB" hidden>Chiama Purcello<br><small>strop · cassa di birra</small></button>
+      <button class="cb win" id="winB" hidden>Verricello</button>
+      <button class="cb drone" id="droneB" hidden>🚁 Foto col drone</button>
+      <button class="cb" id="presB" hidden>Gomme 1,6 bar</button>
+      <button class="cb" id="awdB">4x4 inserita</button><button class="cb" id="lkB">🔓 Bloccaggio</button>
+      <button class="cb" id="lowB">Inserisci ridotte</button><button class="cb" id="lfB" hidden>🐢 Lenta · 10</button>
+    </div>
+    <button class="pedal" id="gas">GAS<small>↓ piano · ↑ tutto</small></button>
+  </div>
+  <div id="drone" hidden><div id="dDrag"></div><div class="dvf"><i></i><i></i><i></i><i></i></div><div id="dFlash"></div>
+    <div class="dtop"><span id="dBat">🔋 40 s</span><span id="dBar"><i></i></span><span id="dAlt">↑ 0 m</span><span id="dWind">💨</span><span id="dShots">📷 0/3</span></div><div id="dLive">Inquadratura…</div>
+    <p class="dhint">Il drone vola da solo attorno al fuoristrada: tocca lo schermo quando arriva il panorama più bello · hai 3 scatti</p>
+    <button id="dShot">📸<small>SCATTA</small></button><button id="dEnd">Fatto</button>
+    <div id="dPics"></div></div>
+  <div id="cockpit" hidden><canvas id="mudc"></canvas>
+    <svg viewBox="0 0 1000 600" preserveAspectRatio="none" class="ckf" id="ckwp" style="visibility:hidden">
+      <g id="wpAll"><g id="wpL" transform="rotate(0 250 360)"><line x1="250" y1="360" x2="560" y2="347" stroke="#0b0b0b" stroke-width="7" stroke-linecap="round"/><line x1="290" y1="355" x2="555" y2="344" stroke="#222" stroke-width="3"/></g>
+      <g id="wpR" transform="rotate(0 610 360)"><line x1="610" y1="360" x2="910" y2="347" stroke="#0b0b0b" stroke-width="7" stroke-linecap="round"/><line x1="650" y1="355" x2="905" y2="344" stroke="#222" stroke-width="3"/></g></g></svg>
+    <svg viewBox="0 0 1000 600" preserveAspectRatio="none" class="ckf" style="display:none">
+      <defs><linearGradient id="dashG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2b2f"/><stop offset=".08" stop-color="#18191c"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient>
+        <linearGradient id="pilG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#101113"/><stop offset=".8" stop-color="#1d1e22"/><stop offset="1" stop-color="#2b2c31"/></linearGradient>
+        <linearGradient id="roofG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3a37"/><stop offset="1" stop-color="#26252a"/></linearGradient>
+        <radialGradient id="gaugeG"><stop offset="0" stop-color="#16181c"/><stop offset=".85" stop-color="#0a0b0d"/><stop offset="1" stop-color="#3a3c42"/></radialGradient></defs>
+      <path d="M0,0 L1000,0 L1000,48 C700,62 300,62 0,48Z" fill="url(#roofG)"/>
+      <path d="M0,0 L96,0 C120,180 160,360 205,500 L0,520Z" fill="url(#pilG)"/><path d="M1000,0 L904,0 C880,180 840,360 795,500 L1000,520Z" fill="url(#pilG)"/>
+      <rect x="440" y="40" width="120" height="42" rx="12" fill="#121316" stroke="#2e3036" stroke-width="3"/><rect x="452" y="50" width="96" height="24" rx="6" fill="#56636e" opacity=".55"/><rect x="494" y="22" width="12" height="22" fill="#1a1b1e"/>
+      <path d="M0,520 C200,488 360,478 500,478 C640,478 800,488 1000,520 L1000,600 L0,600Z" fill="url(#dashG)"/>
+      <path d="M0,522 C200,490 360,480 500,480 C640,480 800,490 1000,522" stroke="#3a3c42" stroke-width="3" fill="none"/>
+      <path d="M150,600 C150,540 180,505 270,500 L420,500 C470,505 490,540 490,600Z" fill="#0f1012"/>
+      <g id="gauges"><circle cx="275" cy="548" r="40" fill="url(#gaugeG)"/><circle cx="385" cy="548" r="40" fill="url(#gaugeG)"/>
+        <g stroke="#cfcac0" stroke-width="2">
+<line x1="250.9583694396574" y1="572.0416305603426" x2="255.20101012677668" y2="567.7989898732234"/><line x1="360.95836943965736" y1="572.0416305603426" x2="365.2010101267767" y2="567.7989898732234"/><line x1="242.66407844596478" y1="558.5065778087483" x2="248.3704175437357" y2="556.6524758424986"/><line x1="352.6640784459648" y1="558.5065778087483" x2="358.3704175437357" y2="556.6524758424986"/><line x1="241.41859641976532" y1="542.6812281886322" x2="247.34472646333614" y2="543.6198349788735"/><line x1="351.4185964197653" y1="542.6812281886322" x2="357.34472646333614" y2="543.6198349788735"/><line x1="247.4934221912518" y1="528.0153014220559" x2="252.34752415750148" y2="531.5420129358107"/><line x1="357.4934221912518" y1="528.0153014220559" x2="362.3475241575015" y2="531.5420129358107"/><line x1="259.5643230088554" y1="517.7057781775954" x2="262.2882660072927" y2="523.0518173227257"/><line x1="369.5643230088554" y1="517.7057781775954" x2="372.2882660072927" y2="523.0518173227257"/><line x1="275.0" y1="514.0" x2="275.0" y2="520.0"/><line x1="385.0" y1="514.0" x2="385.0" y2="520.0"/><line x1="290.4356769911446" y1="517.7057781775954" x2="287.7117339927073" y2="523.0518173227257"/><line x1="400.4356769911446" y1="517.7057781775954" x2="397.7117339927073" y2="523.0518173227257"/><line x1="302.5065778087482" y1="528.0153014220559" x2="297.6524758424985" y2="531.5420129358107"/><line x1="412.5065778087482" y1="528.0153014220559" x2="407.6524758424985" y2="531.5420129358107"/><line x1="308.5814035802347" y1="542.6812281886322" x2="302.65527353666386" y2="543.6198349788735"/><line x1="418.5814035802347" y1="542.6812281886322" x2="412.65527353666386" y2="543.6198349788735"/><line x1="307.3359215540352" y1="558.5065778087481" x2="301.6295824562643" y2="556.6524758424985"/><line x1="417.3359215540352" y1="558.5065778087481" x2="411.6295824562643" y2="556.6524758424985"/><line x1="299.04163056034264" y1="572.0416305603426" x2="294.7989898732233" y2="567.7989898732234"/><line x1="409.04163056034264" y1="572.0416305603426" x2="404.7989898732233" y2="567.7989898732234"/></g>
+        <line id="ndS" x1="275" y1="548" x2="275" y2="516" stroke="#ff4a3a" stroke-width="3" transform="rotate(-135 275 548)"/><line id="ndR" x1="385" y1="548" x2="385" y2="516" stroke="#ff4a3a" stroke-width="3" transform="rotate(-135 385 548)"/>
+        <text x="275" y="575" fill="#9a958c" font-size="11" text-anchor="middle" font-family="sans-serif">km/h</text><text x="385" y="575" fill="#9a958c" font-size="11" text-anchor="middle" font-family="sans-serif">giri x1000</text>
+        <circle cx="330" cy="520" r="4" id="lt4" fill="#3a3"/><circle cx="345" cy="520" r="4" id="ltL" fill="#552"/></g>
+      <path d="M560,600 L585,505 L700,505 L725,600Z" fill="#141518"/><rect x="600" y="515" width="85" height="30" rx="4" fill="#0a0b0c" stroke="#2c2e33"/><text x="642" y="536" fill="#ff8a3a" font-size="14" text-anchor="middle" font-family="monospace" id="ckRad">CB 27.125</text>
+      <circle cx="610" cy="565" r="9" fill="#26282c"/><circle cx="642" cy="565" r="9" fill="#26282c"/><circle cx="674" cy="565" r="9" fill="#26282c"/>
+    </svg>
+    <svg viewBox="-120 -120 240 240" class="ckw" id="ckw" style="display:none"><defs><radialGradient id="whG"><stop offset=".75" stop-color="#202124"/><stop offset="1" stop-color="#0d0d0f"/></radialGradient></defs>
+      <circle r="100" fill="none" stroke="url(#whG)" stroke-width="24"/><circle r="100" fill="none" stroke="#34363b" stroke-width="2" opacity=".7"/>
+      <path d="M-92,-8 C-60,-14 -40,-6 -28,6 L-18,48 L18,48 L28,6 C40,-6 60,-14 92,-8 L92,14 C60,10 44,16 34,28 L22,92 L-22,92 L-34,28 C-44,16 -60,10 -92,14Z" fill="#17181b"/>
+      <circle r="30" fill="#1d1e21" stroke="#2f3136" stroke-width="3"/><rect x="-5" y="-113" width="10" height="14" fill="#d7262b"/></svg>
+    <button id="wipeB">🧽 Tergi</button></div>
+  <div id="tut" hidden><div class="tcard"><span class="tstep" id="tStep"></span><b id="tTitle"></b><p id="tText"></p><div class="tbar"><i id="tProg"></i></div><div class="tbtn"><button id="tSkip">Salta tutorial</button><button id="tNext">Avanti ›</button></div></div></div>
+  <div id="stB" hidden><button id="stL" aria-label="Sterza a sinistra">◀</button><button id="stR" aria-label="Sterza a destra">▶</button></div>
+  <div id="tb" hidden><button id="camB" aria-label="Cambia inquadratura">CAM</button><button id="pauB" aria-label="Pausa">II</button><button id="recB" aria-label="Registra il giro">REC</button></div>
+  <div id="tasks" hidden></div><canvas id="mmap" width="180" height="180" hidden></canvas><div id="obj" class="pl" hidden><div class="on"><b id="objT"></b><span id="objN"></span></div><small id="objS"></small></div>
+  <div id="joy" hidden><i></i></div>
+  <button id="actB" hidden></button><button id="treeB" hidden>🌲 Altro albero</button><button id="unhB" hidden>✖ Sgancia verricello</button><button id="starB" hidden>🌠 Fotografa la stella!</button><button id="reqB" hidden></button><div id="reqC" hidden></div>
+  <button id="goB" class="cb" hidden>Vai al segno giallo</button><button id="skipB">⏭ Salta al mattino</button><button id="unlB" hidden>⏩ Ci pensano gli amici</button>
+  <div id="mini" hidden>
+    <div id="miniF"></div>
+    <div class="mtop"><b id="miniT"></b><span id="miniS"></span></div>
+    <div id="miniG"><div class="gd"><div class="gf"></div><i class="nd"></i><b id="miniE"></b></div><div class="gl"><span>CRUDA</span><span>BRUCIATA</span></div></div>
+    <div class="mrow"><div class="mtrack"><div class="mbar"><div id="miniZ"></div><div id="miniM"><i></i></div></div><div class="timing-l" id="miniL" hidden><span>Cruda</span><span>Cotta</span><span>Bruciata</span></div><div id="miniD"></div></div>
+    <button class="mgo" id="miniB"></button></div>
+  </div>
+  <section id="sheet" hidden><div class="shIn"><p class="eyebrow">Al campo</p><h2 id="shT"></h2><p class="muted" id="shS"></p><div id="shBody"></div><button class="big" id="shGo"></button></div></section>
+  <div id="party" hidden><div id="ptF"></div><div class="mtop"><b>Chi fa più casino</b><span id="ptSc">0</span><span id="ptT"></span></div><div id="ptRes" hidden></div><div id="ptBoard"></div>
+    <div id="jdTrack" class="hwy"><b class="ln" data-k="0" data-n="braccia su"></b><b class="ln" data-k="1" data-n="giro"></b><b class="ln" data-k="2" data-n="battimani"></b><b class="ln" data-k="3" data-n="calcio"></b><div id="ptCount"></div><div id="ptHelp">Le mosse scendono: <b>tocca la corsia</b> quando arrivano sul cerchio in basso</div><div class="rcp"><u data-k="0">🙌</u><u data-k="1">🌀</u><u data-k="2">👏</u><u data-k="3">🦵</u></div><div id="ptBars"></div><div id="ptNotes"></div><div id="ptCombo"></div><div id="ptFev">🔥 FEVER ×1.5 🔥</div><div class="hitl"></div></div>
+    <div id="jdPads"><button class="jp" data-k="0">🙌<small>Braccia su</small></button><button class="jp" data-k="1">🌀<small>Giro</small></button><button class="jp" data-k="2">👏<small>Battimani</small></button><button class="jp" data-k="3">🦵<small>Calcio</small></button></div>
+    <div class="mrow"><button id="ptBevi" class="bevi">BEVI<small id="ptDr"></small></button><span class="phint">le mosse scendono nelle corsie: tocca il tasto dello stesso colore quando arrivano sul cerchio · ⭐ = punti doppi · BEVI: più punti, ma poi barcolli</span></div><div class="gauge sb">Sbronza<i id="ptSbI" style="--c:#e8b13c"></i></div></div>
+  <div id="bal" hidden><div class="mtop"><b>Equilibrio</b><span id="balS"></span></div><div class="bbar"><div class="bsafe"></div><div id="balN"></div></div><p class="phint">la lancetta va dove inclini il telefono (o con le frecce): tienila nel verde</p></div>
+  <button id="hq" hidden aria-label="Come si fa">?</button>
+  <div id="help" hidden><div class="hcard"><div class="hic" id="hpIc"></div><h2 id="hpT"></h2><ul id="hpL"></ul><button class="big" id="hpOk">Ho capito</button><label class="inv"><input type="checkbox" id="hpNo"> Non mostrare più i consigli (resta il pulsante ?)</label></div></div>
+  <div id="toast"></div>
+  <section id="msg" class="screen" hidden>
+    <div class="wrap" style="padding-top:18vh">
+      <p class="eyebrow" id="msgEye"></p><h2 id="msgTitle"></h2><p class="muted" id="msgText"></p><div class="lines" id="msgLines"></div>
+      <button class="big" id="msgCp" hidden>Riparti dal 🚩 punto di controllo</button>
+      <button class="big" id="msgBtn">Torna al garage</button>
+    </div>
+  </section>
+  <section id="pause" class="screen" hidden>
+    <div class="wrap">
+      <p class="eyebrow">Pausa</p><h2>Fermo a bordo traccia</h2>
+      <p class="muted">Se torni al garage perdi il giro: niente compenso, i danni restano.</p>
+      <button class="big" id="pRes">Riprendi</button>
+      <button class="ghost" id="pCp" hidden>🚩 Riparti dall'ultimo punto di controllo</button>
+      <button class="ghost" id="pTut">🎓 Rivedi il tutorial di guida</button>
+      <button class="ghost" id="pRst">Ricomincia il tracciato</button>
+      <button class="ghost" id="pSet">⚙️ Impostazioni</button>
+      <button class="ghost" id="pGar">Torna al garage</button>
+      <button class="ghost inst" id="instB2">📲 Metti il gioco nella Home</button>
+      <div class="sens sm"><span>Come sterzi</span><button data-m="tilt">📱 Inclina</button><button data-m="frecce">◀ ▶ Frecce</button></div>
+      <div class="sens cr"><span>Crawl in ridotte</span><button data-c="1">Sì: gas = velocità</button><button data-c="0">No</button></div>
+      <div class="sens ac"><span>Inquadrature sugli ostacoli</span><button data-a="1">Sì</button><button data-a="0">No</button></div>
+      <div class="sens vb"><span>Vibrazione</span><button data-b="1">Sì</button><button data-b="0">No</button></div>
+      <div class="sens"><span>Sterzo col telefono</span><button data-v=".7">Morbido</button><button data-v="1">Normale</button><button data-v="1.45">Pronto</button></div>
+      <label class="inv"><input type="checkbox" id="invS2"> Inverti lo sterzo col telefono</label>
+    </div>
+  </section>
+  <div id="vdet" hidden></div>
+  <section id="gar" class="screen" hidden>
+    <button id="garMenu" type="button">‹ Menù</button>
+    <div class="show3d" id="show3d"><small>↔ trascina per girare il mezzo</small></div>
+    <div class="wrap">
+      <div class="ghead"><img id="garLogo" alt="4x4 Camp · Ridotte inserite"><div><p class="eyebrow">Garage</p><h2 id="garTr">Il tuo 4x4</h2></div><div class="money"><b id="garM">0 €</b><small>in cassa</small></div></div>
+      <div class="tabs" role="tablist"><button data-t="mezzo" class="on">Mezzo</button><button data-t="elabora">Elabora</button><button data-t="campo">Campo</button><button data-t="officina">Officina</button><button data-t="tracciati">Percorsi</button></div>
+      <div id="garList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <button class="big" id="garGo">Parti<small id="garGoS"></small></button>
+  </section>
+  <div id="loadP"><div class="lpIn"><img id="lpLogo" alt=""><div class="lpBar"><i></i></div><p id="lpTip">Gonfio le gomme…</p></div></div>
+  <div id="over"><canvas id="ovFx"></canvas><div class="ovSweep"></div>
+    <div class="card">
+      <div class="brand"><img id="ovLogo" alt="4x4 Off-Road"><span class="pie">4X4 CAMP</span><span class="sub">off road piemonte</span></div>
+      <p id="ovTxt">Gas dolce e occhio alle ruote: in fondo al giro ti aspettano il campo, il fuoco e gli amici.</p>
+      <div id="ovSave" hidden></div>
+      <button class="big" id="goRes" hidden>Riprendi da dove eri</button><button class="big" id="ovPlay" hidden>🏁 Parti<small id="ovPlayS"></small></button>
+      <div class="ovRow ovNav"><button class="ghost plate" id="ovTrk"><i>🗺️</i><span>Percorsi<small>scegli dove andare</small></span></button><button class="ghost plate" id="go" disabled><i>🔧</i><span>Caricamento…</span></button><button class="ghost plate" id="ovHow"><i>🎓</i><span>Come si gioca<small>tutorial, si può saltare</small></span></button><button class="ghost plate" id="qcB"><i>🔥</i><span>Festa al campo<small>subito al fuoco con gli amici</small></span></button></div>
+      <div id="ovDaily" hidden></div>
+      <div id="ovWeek" hidden></div>
+      <div id="ovMis" hidden></div>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 180</small>
+      <div id="load"></div>
+      <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">

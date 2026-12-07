@@ -1,12 +1,15 @@
 # Sorgente del gioco — LEGGERE PRIMA DI PUBBLICARE
 
-`src/game.html` è **l'unico sorgente valido** del gioco. `index.html` si costruisce da qui.
+Dalla v180 il gioco sta in **`src/gioco/`**, diviso in parti con un nome che dice cosa contengono (percorsi, fisica, campo, festa, classifica…). È **l'unico sorgente valido**: `src/game.html` non esiste più. `index.html` si costruisce unendo le parti in ordine di nome, così come sono (una parte può cominciare a metà di qualcosa che continua dalla precedente: stile, pagina e script restano una pagina sola).
 
 Regola per chiunque (persone o sessioni Claude) pubblichi una versione:
 
-1. `git pull` e partire **sempre** da `src/game.html` di questo repo, mai da una copia locale o da uno zip vecchio.
-2. Modificare `src/game.html`, alzare il numero in «versione N» (deve essere più alto di quello online).
-3. Costruire dalla radice del repo con `python3 src/build.py` (scrive `index.html`) e fare commit **insieme** di `index.html` e `src/game.html`. `python3 src/build.py --check` dice se `index.html` corrisponde al sorgente.
+1. `git pull` e partire **sempre** da `src/gioco/` di questo repo, mai da una copia locale o da uno zip vecchio.
+2. Modificare la parte giusta, alzare il numero in «versione N» (sta in `02-schermate.html`; deve essere più alto di quello online).
+3. Costruire dalla radice del repo con `python3 src/build.py` (scrive `index.html`) e fare commit **insieme** di `index.html` e `src/gioco/`. `python3 src/build.py --check` dice se `index.html` corrisponde al sorgente; `--unito /tmp/gioco.html` scrive anche tutto il gioco in un file solo, comodo per cercare.
+4. Prima del push `git fetch`: se `main` è andato avanti, rimettere le proprie modifiche sopra la versione nuova.
+
+Parti principali: `11-percorsi.js` (TRACKS, ORDER della gara della settimana, UNL dell'ordine di sblocco), `17-fisica-rapier.js`, `18-guida-fisica-classica.js`, `21-festa-ballo.js`, `22-campo-base.js`, `27-garage-menu-percorsi.js`, `28-classifica-online.js`, `29-menu-avvio.js`.
 
 Dalla v154 tutto quello che serve al build sta nel repo, lo zip sorgente non serve più:
 
@@ -22,7 +25,7 @@ Il 19/11/2026 una pubblicazione fatta da un sorgente vecchio (v144) ha cancellat
 
 Rivoli-Pinerolo Easy (`colle`), Mulino Val (`bassa`) e Cima Mares (`mares`) hanno curve e pendenze prese da tracce GPX.
 
-- `gpx2level.py traccia.gpx livelli-gpx/<id>.json` stampa la tabella delle curve (`cx`) e le pendenze delle zone da incollare in `TRACKS` dentro `game.html`.
+- `gpx2level.py traccia.gpx livelli-gpx/<id>.json` stampa la tabella delle curve (`cx`) e le pendenze delle zone da incollare in `TRACKS` dentro `src/gioco/11-percorsi.js`.
 - La traccia viene compressa sulla lunghezza del livello; il dislivello è esagerato in verticale finché la zona più ripida arriva a `max_sl`.
 - Il tipo di fondo delle zone (fango, guadi, pietraie) resta scelto a mano: il GPX non lo dice.
 - I file GPX non stanno nel repo.

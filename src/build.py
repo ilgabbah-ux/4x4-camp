@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Costruisce index.html (il sito su GitHub Pages) da src/game.html.
+"""Costruisce index.html (il sito su GitHub Pages) dalle parti in src/gioco/.
 
 Tutto quello che serve sta nel repo: non occorre più lo zip sorgente.
-  src/game.html            il gioco, unico sorgente da modificare
+  src/gioco/*              il gioco, diviso in parti (dalla v180): l'unico sorgente da modificare.
+                           Il build le unisce in ordine di nome, così come sono: una parte può finire a metà
+                           di qualcosa che continua nella successiva (stile, pagina e script restano un'unica pagina).
+  --unito FILE             scrive anche il gioco unito (senza segnaposto riempiti) in FILE, utile per cercare in un file solo
   src/embed/               file incorporati nella pagina (fuoristrada base, loghi, foto del menù, Terrano)
   src/embed/img/*.webp     card dei percorsi (trk_<id>), garage, arrivo, icone dei ricambi (ic_<pezzo>)
   voci/*.mp3               voci: nella pagina finisce solo l'elenco dei nomi
@@ -22,8 +25,15 @@ def uri(path, mime):
     return 'data:' + mime + ';base64,' + base64.b64encode(open(os.path.join(EMB, path), 'rb').read()).decode()
 
 
+def unito():
+    parti = sorted(glob.glob(os.path.join(SRC, 'gioco', '*')))
+    if not parti:
+        sys.exit('nessuna parte in src/gioco/')
+    return ''.join(open(f, encoding='utf-8').read() for f in parti)
+
+
 def build():
-    s = open(os.path.join(SRC, 'game.html'), encoding='utf-8').read()
+    s = unito()
     voci = sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(ROOT, 'voci', '*.mp3')))
     # card, garage, arrivo e icone restano file a parte (src/embed/img/, pubblicati con il sito): si scaricano
     # quando servono e non si riscaricano a ogni nuova versione della pagina
@@ -39,17 +49,21 @@ def build():
            "'__HERO__'": "'" + uri('hero_emb.webp', 'image/webp') + "'"}
     for k, v in rep.items():
         if s.count(k) != 1:
-            sys.exit('segnaposto %s trovato %d volte in game.html' % (k, s.count(k)))
+            sys.exit('segnaposto %s trovato %d volte nel gioco' % (k, s.count(k)))
         s = s.replace(k, v)
     return HEAD + s + TAIL
 
 
 if __name__ == '__main__':
+    if '--unito' in sys.argv:
+        f = sys.argv[sys.argv.index('--unito') + 1]
+        open(f, 'w', encoding='utf-8').write(unito())
+        print('gioco unito scritto in', f)
     out = build()
     dst = os.path.join(ROOT, 'index.html')
     if '--check' in sys.argv:
         old = open(dst, encoding='utf-8').read()
-        print('index.html è aggiornato' if old == out else 'index.html è DIVERSO dal build di src/game.html')
+        print('index.html è aggiornato' if old == out else 'index.html è DIVERSO dal build di src/gioco/')
         sys.exit(0 if old == out else 1)
     open(dst, 'w', encoding='utf-8').write(out)
     print('index.html scritto: %d caratteri' % len(out))

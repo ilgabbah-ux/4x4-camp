@@ -1,0 +1,163 @@
+function disposeWorld(){ world.userData={}; world.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) for(const m of [].concat(o.material)) m.dispose(); }); world.clear(); waters=[]; snow=null; grassMat=null; }
+function pineGeometry(neve){
+  // pino in unità: alto 1, largo 1; colori per vertice (sotto scuro, punte chiare, neve sopra)
+  const parts=[]; const col=(g,f)=>{ const p=g.attributes.position, n=g.attributes.normal, c=new Float32Array(p.count*3); for(let i=0;i<p.count;i++){ const v=f(p.getY(i),n.getY(i)); c[i*3]=v[0]; c[i*3+1]=v[1]; c[i*3+2]=v[2]; } g.setAttribute('color',new THREE.BufferAttribute(c,3)); return g; };
+  const tr=new THREE.CylinderGeometry(.05,.09,.32,5,1,true); tr.translate(0,.16,0); parts.push(col(tr,()=>[.36,.25,.16]));
+  // abete più vero: 7 palchi di rami con il bordo frastagliato e cadente, punte chiare, interno scuro
+  const L=[[1,.24,.14],[.9,.22,.25],[.78,.21,.36],[.66,.2,.47],[.53,.18,.58],[.4,.17,.69],[.26,.16,.8],[.12,.12,.9]];
+  L.forEach(([r,h,y0],li)=>{ const seg=11, g=new THREE.ConeGeometry(r,h,seg,2,true); g.translate(0,y0+h/2,0); const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){ const y=p.getY(i), x=p.getX(i), z=p.getZ(i), rr=Math.hypot(x,z); if(rr<1e-4) continue; const ang=Math.atan2(z,x), k=(y-y0)/h;
+      const j=1+.22*Math.sin(ang*seg+li*1.7)+.1*Math.sin(ang*3+li), drop=k<.05?(.05+.04*Math.sin(ang*seg))*(1-li*.08):0; p.setX(i,x*(k<.5?j:1)); p.setZ(i,z*(k<.5?j:1)); p.setY(i,y-drop); }
+    g.computeVertexNormals();
+    parts.push(col(g,(y,ny)=>{ const k=(y-y0)/h, t=li/L.length; if(neve) return k>.25?[.9,.93,.98]:[.22,.33,.25]; const b=[lerp(.06,.2,k)+t*.03,lerp(.15,.33,k)+t*.04,lerp(.07,.13,k)]; return b; }));
+    const u=new THREE.ConeGeometry(r*.92,h*.35,seg,1,true); u.rotateX(Math.PI); u.translate(0,y0+h*.12,0); parts.push(col(u,()=>neve?[.15,.2,.17]:[.05,.09,.05])); });
+  return mergeGeometries(parts.map(g=>g.toNonIndexed()));
+}
+// latifoglia (castagno, pioppo): tronco e chioma a palle, colori per vertice
+function leafGeometry(){ const parts=[]; const col=(g,f)=>{ const p=g.attributes.position, n=g.attributes.normal, c=new Float32Array(p.count*3); for(let i=0;i<p.count;i++){ const v=f(n.getY(i)); c[i*3]=v[0]; c[i*3+1]=v[1]; c[i*3+2]=v[2]; } g.setAttribute('color',new THREE.BufferAttribute(c,3)); return g; };
+  const tr=new THREE.CylinderGeometry(.045,.08,.5,6,1,true); tr.translate(0,.25,0); parts.push(col(tr,()=>[.32,.24,.16]));
+  for(const [x,y,z,r] of [[0,.62,0,.42],[.24,.5,.1,.3],[-.22,.54,-.14,.32],[.04,.84,.02,.28],[-.1,.7,.24,.26]]){ const g=new THREE.IcosahedronGeometry(r,1); g.translate(x,y,z); parts.push(col(g,ny=>ny>.3?[.3,.44,.16]:ny<-.3?[.1,.18,.07]:[.2,.33,.12])); }
+  return mergeGeometries(parts.map(g=>g.index?g.toNonIndexed():g)); }
+// cartello di legno con scritta
+function signMesh(t1,t2){ const c=document.createElement('canvas'); c.width=512; c.height=256; const g=c.getContext('2d'); g.fillStyle='#6b4a2a'; g.fillRect(0,0,512,256); g.fillStyle='#8a6238'; for(let i=0;i<5;i++) g.fillRect(0,i*52+4,512,44);
+  g.strokeStyle='#3a2614'; g.lineWidth=10; g.strokeRect(5,5,502,246); g.fillStyle='#f4ead2'; g.textAlign='center'; g.font='bold 54px Barlow Condensed, Arial Narrow, sans-serif'; g.fillText(t1,256,112); g.font='600 40px Barlow Condensed, Arial Narrow, sans-serif'; g.fillText(t2,256,182);
+  const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; const G=new THREE.Group(); const wood=new THREE.MeshStandardMaterial({color:0x5a3e24,roughness:.9});
+  for(const x of [-1.1,1.1]){ const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,2.6,7),wood); p.position.set(x,1.3,0); p.castShadow=true; G.add(p); }
+  const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.3,.08),[wood,wood,wood,wood,new THREE.MeshStandardMaterial({map:tx,roughness:.8}),new THREE.MeshStandardMaterial({map:tx,roughness:.8})]); b.position.y=1.95; b.castShadow=true; G.add(b); return G; }
+// punti di riferimento in vetta e galleria
+function summitFrame(){ const s0=LEN+16, O=new V(CX(s0),0,-s0); const fh=new V((CX(s0+1)-CX(s0-1))/2,0,-1).normalize(), rtv=new V(-fh.z,0,fh.x);
+  return {fh,rtv,at:(d,ds)=>{ const p=O.clone().addScaledVector(rtv,d).addScaledVector(fh,ds); p.y=baseH(p.x,p.z); return p; }}; }
+function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, yaw=Math.atan2(-F.fh.x,-F.fh.z), mk=TR.camp.mark;
+  { const ps=TR.panoS; const x=CX(ps)+5.2, p=new V(x,baseH(x,-ps),-ps);
+    const sg=signMesh('Punto panoramico',PANO[TR.id]||''); sg.scale.setScalar(.8); sg.position.copy(p); sg.rotation.y=Math.PI*.5; W.add(sg);
+    const wood=new THREE.MeshStandardMaterial({color:0x6b4a2a,roughness:.9}); const bench=new THREE.Group(); const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.08,.45),wood); seat.position.y=.45; const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,.4,.06),wood); back.position.set(0,.75,.2); bench.add(seat,back);
+    for(const bx of [-.75,.75]){ const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.45,.4),wood); l.position.set(bx,.22,0); bench.add(l); } bench.position.set(x+1.5,baseH(x+1.5,-ps-2),-ps-2); bench.rotation.y=-Math.PI/2; bench.traverse(m=>{ if(m.isMesh) m.castShadow=true; }); W.add(bench); }
+  const stone=new THREE.MeshStandardMaterial({color:0x8c867c,roughness:.95,flatShading:true,map:groundMap}), put=(o,p,ry=0)=>{ o.position.copy(p); o.rotation.y=yaw+ry; o.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); W.add(o); LMK.push(o); if(o.userData.col!==false){ o.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new V()); const r=Math.min(4,Math.max(sz.x,sz.z)*.42); if(r>.8){ const t={x:o.position.x,z:o.position.z,r,lm:true}; const k=Math.floor(-t.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push(t); } } return o; };
+  const sign=(a,b,p,ry)=>put(signMesh(a,b),p,ry);
+  if(mk==='mulino'){ const g=new THREE.Group(); const wall=new THREE.MeshStandardMaterial({color:0xe9e2d2,roughness:.9}), brick=new THREE.MeshStandardMaterial({color:0x8a4a32,roughness:.9}), dark=new THREE.MeshStandardMaterial({color:0x3a2c24,roughness:.8});
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.9,1.4,8),stone); base.position.y=.7; const tw=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.4,8,8),wall); tw.position.y=5.4; const cap=new THREE.Mesh(new THREE.ConeGeometry(2,2.4,8),brick); cap.position.y=10.6;
+    const gal=new THREE.Mesh(new THREE.TorusGeometry(2.3,.07,4,24),dark); gal.rotation.x=Math.PI/2; gal.position.y=3.4; const door=new THREE.Mesh(new THREE.BoxGeometry(1,1.8,.2),dark); door.position.set(0,1.6,-2.35);
+    for(const [y,a] of [[4.6,0],[6.6,1.6],[8,3.2]]){ const w=new THREE.Mesh(new THREE.BoxGeometry(.5,.7,.15),dark); w.position.set(Math.sin(a)*1.95,y,-Math.cos(a)*1.95); w.rotation.y=-a; g.add(w); }
+    const sails=new THREE.Group(); sails.position.set(0,9.4,-2.1); const sm=new THREE.MeshStandardMaterial({color:0xf0ece0,roughness:.8,side:THREE.DoubleSide}), fr=new THREE.MeshStandardMaterial({color:0x5a3e24,roughness:.9});
+    sails.add(new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.6,10).rotateX(Math.PI/2),dark));
+    for(let i=0;i<4;i++){ const arm=new THREE.Group(); arm.rotation.z=i*Math.PI/2; const sp=new THREE.Mesh(new THREE.BoxGeometry(.18,6.2,.12),fr); sp.position.y=3.1; const sail=new THREE.Mesh(new THREE.PlaneGeometry(1.1,4.8),sm); sail.position.set(.62,3.6,-.05); arm.add(sp,sail);
+      for(let k=0;k<6;k++){ const r=new THREE.Mesh(new THREE.BoxGeometry(1.2,.05,.05),fr); r.position.set(.62,1.4+k*.9,-.08); arm.add(r); } sails.add(arm); }
+    g.add(base,tw,cap,gal,door,sails); put(g,at(-11,9),Math.PI*.15); W.userData.sails=sails; sign('Mulino Val','spiazzo del mulino',at(-4.5,4),.4); }
+  if(mk==='bivacco'){ const g=new THREE.Group(); const roofM=new THREE.MeshStandardMaterial({color:0xb03a2a,roughness:.5,metalness:.4,side:THREE.DoubleSide});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(4,2.4,5),stone); body.position.y=1.2; g.add(body);
+    for(const sx of [-1,1]){ const r=new THREE.Mesh(new THREE.BoxGeometry(2.75,.08,5.5),roofM); r.position.set(sx*1.05,3.12,0); r.rotation.z=sx*-.64; g.add(r); }
+    const gab=new THREE.Shape(); gab.moveTo(-2,0); gab.lineTo(2,0); gab.lineTo(0,1.5); gab.lineTo(-2,0); for(const z of [-2.5,2.5]){ const m=new THREE.Mesh(new THREE.ShapeGeometry(gab),stone); m.position.set(0,2.4,z); g.add(m); }
+    const door=new THREE.Mesh(new THREE.BoxGeometry(.9,1.8,.1),new THREE.MeshStandardMaterial({color:0x5a3a22})); door.position.set(0,.9,-2.52); const win=new THREE.Mesh(new THREE.BoxGeometry(.7,.6,.1),new THREE.MeshStandardMaterial({color:0x223040,metalness:.5,roughness:.2})); win.position.set(1.3,1.5,-2.52); g.add(door,win);
+    put(g,at(-11,8),.3); sign('Bivacco Mombracco','vista Monviso',at(-5,3.5),.4);
+    // il Monviso all'orizzonte
+    const mv=new THREE.ConeGeometry(150,300,5,6); const p=mv.attributes.position, c=new Float32Array(p.count*3); for(let i=0;i<p.count;i++){ const y=p.getY(i), t=(y+150)/300; const cc=new THREE.Color(t>.55+vnoise(i,3)*.1?0xf2f5fa:0x5d6a78).lerp(new THREE.Color(0xc9d6e2),.35); c[i*3]=cc.r; c[i*3+1]=cc.g; c[i*3+2]=cc.b; }
+    mv.setAttribute('color',new THREE.BufferAttribute(c,3)); mv.computeVertexNormals(); const M=new THREE.Mesh(mv,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,fog:false})); M.position.copy(at(-260,320)); M.position.y=hsAt(LEN)+110; M.visible=false; W.add(M); }
+  if(mk==='forte'){ const R=rng(17); const C0=at(-12,9);
+    const wall=(x,z,len,h,rot)=>{ const n=Math.max(1,Math.round(len/2.2)); for(let i=0;i<n;i++){ if(R()<.18) continue; const hh=h*(.45+R()*.55); const b=new THREE.Mesh(new THREE.BoxGeometry(len/n+.05,hh,.9),stone); const lx=-len/2+(i+.5)*len/n; b.position.set(Math.cos(rot)*lx+x,hh/2,-Math.sin(rot)*lx+z); b.rotation.y=rot; g.add(b); } };
+    const g=new THREE.Group(); wall(0,-5,16,3.5,0); wall(0,5,16,3,0); wall(-8,0,10,3.2,Math.PI/2); wall(8,0,10,2.6,Math.PI/2); wall(0,0,8,2.4,0); wall(-3,-2.5,5,2,Math.PI/2);
+    for(let i=0;i<14;i++){ const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+R()*.4,0),stone); r.position.set((R()-.5)*18,.2,(R()-.5)*12); g.add(r); }
+    // finestre ad arco nei muri e torretta a gradoni come nelle foto
+    for(const [x,z,r] of [[-8,-2,Math.PI/2],[-8,2.5,Math.PI/2],[3,-5,0]]){ const w=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,1.0),new THREE.MeshStandardMaterial({color:0x1a1816})); w.position.set(x,1.7,z); w.rotation.y=r; g.add(w); }
+    for(let i=0;i<3;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(2.6-i*.6,1.2,2.6-i*.6),stone); b.position.set(6,3.1+i*1.2,-4); b.rotation.y=.1*i; g.add(b); }
+    put(g,C0,.2);
+    // muro di cinta in rovina lungo la cresta, che scende verso il tracciato
+    { const g2=new THREE.Group(); for(let i=0;i<14;i++){ const hh=1.4+R()*1.8; if(R()<.15) continue; const b=new THREE.Mesh(new THREE.BoxGeometry(2.3,hh,.8),stone); b.position.set(i*2.25,hh/2-.3,Math.sin(i*.4)*.6); b.rotation.y=(R()-.5)*.08; g2.add(b); } put(g2,at(-15,-6),-.35); }
+    sign('Forte Jafferau','2801 m',at(-4.5,3.5),.4); }
+  if(mk==='militare'){ const olive=new THREE.MeshStandardMaterial({color:0x4a5230,roughness:.8,metalness:.2}), dk=new THREE.MeshStandardMaterial({color:0x222420,roughness:.9});
+    const tank=new THREE.Group(); const hull=new THREE.Mesh(new THREE.BoxGeometry(3.2,1,6),olive); hull.position.y=1.05; const tur=new THREE.Mesh(new THREE.BoxGeometry(2.1,.8,2.6),olive); tur.position.set(0,1.95,.3); const gun=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,3.6,10).rotateX(Math.PI/2),olive); gun.position.set(0,2,-2.6);
+    for(const x of [-1.75,1.75]){ const t=new THREE.Mesh(new THREE.BoxGeometry(.7,1,6.4),dk); t.position.set(x,.55,0); tank.add(t); for(let k=0;k<5;k++){ const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.72,12).rotateZ(Math.PI/2),dk); w.position.set(x,.45,-2.4+k*1.2); tank.add(w); } }
+    tank.add(hull,tur,gun); put(tank,at(-10,7),.7);
+    const sand=new THREE.MeshStandardMaterial({color:0x9c8a62,roughness:1}); const bags=new THREE.Group(); for(let r=0;r<3;r++) for(let k=0;k<8;k++){ const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.5,3,8).rotateZ(Math.PI/2),sand); b.scale.z=.7; b.position.set(-2.8+k*.8+(r%2)*.4,.2+r*.36,0); bags.add(b); } put(bags,at(-5,13),.1);
+    const tower=new THREE.Group(); const wood=new THREE.MeshStandardMaterial({color:0x5a4630,roughness:.9}); for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const p=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,5,6),wood); p.position.set(x,2.5,z); tower.add(p); }
+    const pl=new THREE.Mesh(new THREE.BoxGeometry(2.6,.15,2.6),wood); pl.position.y=4.2; const rf=new THREE.Mesh(new THREE.ConeGeometry(2,1,4),olive); rf.position.y=6.2; rf.rotation.y=Math.PI/4; const rail=new THREE.Mesh(new THREE.BoxGeometry(2.6,.8,2.6),new THREE.MeshStandardMaterial({color:0x4a5230,roughness:.9,transparent:true,opacity:.0})); tower.add(pl,rf);
+    for(const [x,z,ry] of [[0,-1.3,0],[0,1.3,0],[-1.3,0,Math.PI/2],[1.3,0,Math.PI/2]]){ const r=new THREE.Mesh(new THREE.BoxGeometry(2.6,.7,.06),olive); r.position.set(x,4.6,z); r.rotation.y=ry; tower.add(r); }
+    put(tower,at(-14,-1),0); sign('Area addestramento','Esercito · Lombardore',at(-4.5,3.5),.4); }
+  if(TR.id==='mares') sign('Cima Mares','1654 m',at(-4.5,3.5),.4);
+  if(mk==='cappella'){ /* cappella intonacata col tetto di lose, campanile a vela e croce */ const g=new THREE.Group(); const wall=new THREE.MeshStandardMaterial({color:0xe6e0d2,roughness:.92}), lose=new THREE.MeshStandardMaterial({color:0x5c5f63,roughness:.85,side:THREE.DoubleSide}), dark=new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.8}), iron=new THREE.MeshStandardMaterial({color:0x2b2d30,metalness:.6,roughness:.5});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(3.6,2.6,4.8),wall); body.position.y=1.3; g.add(body);
+    for(const sx of [-1,1]){ const r=new THREE.Mesh(new THREE.BoxGeometry(2.55,.1,5.4),lose); r.position.set(sx*.98,3.22,0); r.rotation.z=sx*-.66; g.add(r); }
+    const gab=new THREE.Shape(); gab.moveTo(-1.8,0); gab.lineTo(1.8,0); gab.lineTo(0,1.4); gab.lineTo(-1.8,0); for(const z of [-2.4,2.4]){ const m=new THREE.Mesh(new THREE.ShapeGeometry(gab),new THREE.MeshStandardMaterial({color:0xe6e0d2,roughness:.92,side:THREE.DoubleSide})); m.position.set(0,2.6,z); g.add(m); }
+    const bell=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.35),wall); bell.position.set(0,4.45,-2.2); const hole=new THREE.Mesh(new THREE.BoxGeometry(.4,.5,.37),dark); hole.position.set(0,4.5,-2.2); g.add(bell,hole);
+    const cv=new THREE.Mesh(new THREE.BoxGeometry(.07,.8,.07),iron); cv.position.set(0,5.4,-2.2); const ch=new THREE.Mesh(new THREE.BoxGeometry(.45,.07,.07),iron); ch.position.set(0,5.55,-2.2); g.add(cv,ch);
+    const door=new THREE.Mesh(new THREE.BoxGeometry(1,1.9,.1),dark); door.position.set(0,.95,-2.42); const win=new THREE.Mesh(new THREE.CircleGeometry(.28,16),new THREE.MeshStandardMaterial({color:0x223040,metalness:.5,roughness:.2,side:THREE.DoubleSide})); win.position.set(0,2.55,-2.43); win.rotation.y=Math.PI; g.add(door,win);
+    put(g,at(-11,8),.3); sign('Cappella del Bandito','997 m',at(-5,3.5),.4); }
+  if(mk==='sommelier'){ sign('Colle del Sommeiller','3009 m',at(-4.5,3.5),.4);
+    const lake=new THREE.Mesh(new THREE.CircleGeometry(6.5,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2d5f74,roughness:.05,metalness:.1,transparent:true,opacity:.85,normalMap:waterNrm,normalScale:new THREE.Vector2(.25,.25),envMapIntensity:1.3})); lake.position.copy(at(-13,11)).add(new V(0,.04,0)); lake.scale.set(1,1,.7); W.add(lake); waters.push(lake);
+    }
+  // gallerie scavate nella roccia: guscio interno, montagna sopra, imbocchi
+  for(const z of ZONES){ if(z.t!=='galleria') continue; const N=18, R=3.9, pos=[], posO=[], uv=[], rows=[];
+    for(let s=z.a-1;s<=z.b+1;s+=1) rows.push(s);
+    for(const s of rows){ const cx=CX(s), g=baseH(cx,-s); for(let k=0;k<=N;k++){ const a=Math.PI*k/N, j=(vnoise(s*.7,k*1.3)-.5)*.35; pos.push(cx+Math.cos(a)*(R+j),g-1.1+Math.sin(a)*(R*.98+j),-s); uv.push(k/N*Math.PI*R/3,s/3); const Ro=R+3+vnoise(s*.25,k*.7)*4.5; posO.push(cx+Math.cos(a)*Ro*1.7,g-.6+Math.sin(a)*Ro*1.1,-s); } }
+    const idx=[]; for(let r=0;r<rows.length-1;r++) for(let k=0;k<N;k++){ const a=r*(N+1)+k, b=a+1, c=a+N+1, d=c+1; idx.push(a,c,b,b,c,d); }
+    const mk2=(P,side)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:side?0x9a958c:0x6f675d,flatShading:!!side,map:tex('t_parete'),normalMap:groundNrm,normalScale:new THREE.Vector2(.6,.6),roughness:side?.95:.7,side:side?THREE.FrontSide:THREE.BackSide,envMapIntensity:.3})); }; /* roccia vera in foto (t_parete), più scura dentro: la galleria è scavata nella montagna */
+    const inn=mk2(pos,0); inn.material.side=THREE.DoubleSide; inn.receiveShadow=true; W.add(inn); const out=mk2(posO,1); out.material.side=THREE.DoubleSide; out.castShadow=true; out.receiveShadow=true; W.add(out);
+    for(const r of [0,rows.length-1]){ const P=[], I=[]; for(let k=0;k<=N;k++){ const o=(r*(N+1)+k)*3; P.push(pos[o],pos[o+1],pos[o+2],posO[o],posO[o+1],posO[o+2]); } for(let k=0;k<N;k++){ const a=k*2; I.push(a,a+1,a+2,a+1,a+3,a+2); }
+      const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setIndex(I); g.computeVertexNormals(); const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x6e6a63,roughness:.95,side:THREE.DoubleSide,flatShading:true})); m.castShadow=true; W.add(m); }
+    // lampade da cantiere lungo le pareti: si vedono da lontano e danno luce vera vicino al mezzo
+    { const lm=new THREE.MeshStandardMaterial({color:0xffe1a8,emissive:0xffc870,emissiveIntensity:3}); const bx=new THREE.BoxGeometry(.18,.12,.35);
+      for(let s=z.a+4,i=0;s<z.b-2;s+=7,i++){ const sd=i%2?1:-1, cx=CX(s), g=baseH(cx,-s), p=new V(cx+sd*3.15,g+2.1,-s); const m=new THREE.Mesh(bx,lm); m.position.copy(p); W.add(m); GLAMPS.push(p); } }
+    // costoloni di cemento ad arco, rete verde da cantiere su un lato, portali in cemento con i medaglioni tondi
+    { const cm=new THREE.MeshStandardMaterial({color:0x8f897c,roughness:.85,map:groundMap}), net=new THREE.MeshStandardMaterial({color:0x6f8a2a,roughness:.9,transparent:true,opacity:.55,side:THREE.DoubleSide});
+      /* costoloni di cemento tolti: la Galleria dei Saraceni è scavata nella roccia viva, e dalla telecamera sembravano lame chiare di traverso */
+      /* rete verde da cantiere tolta: dal posto di guida sembrava una striscia d'erba lungo il muro */
+      for(const [se,dir] of [[z.a-1,1],[z.b+1,-1]]){ const cx=CX(se), g=baseH(cx,-se), P=new THREE.Group(); const shape=new THREE.Shape(); shape.moveTo(-6.2,-.6); shape.lineTo(6.2,-.6); shape.lineTo(6.2,6.4); shape.lineTo(-6.2,6.4); shape.lineTo(-6.2,-.6);
+        const hole=new THREE.Path(); hole.moveTo(-3.55,-.6); hole.lineTo(-3.55,1.9); hole.absarc(0,1.9,3.55,Math.PI,0,true); hole.lineTo(3.55,-.6); hole.lineTo(-3.55,-.6); shape.holes.push(hole);
+        const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.9,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0xb5ae9e,roughness:.9,map:groundMap})); fr.position.z=-.45; P.add(fr);
+        for(const x of [-4.9,4.9]){ const md=new THREE.Mesh(new THREE.TorusGeometry(.65,.13,6,20),fr.material); md.position.set(x,4.3,.5); P.add(md); const pl=new THREE.Mesh(new THREE.BoxGeometry(1.3,2.6,.25),fr.material); pl.position.set(x,2.2,.5); P.add(pl); }
+        P.position.set(cx,g,-se); P.rotation.y=(dir>0?0:Math.PI)-Math.atan2(CX(se+1)-CX(se-1),2); P.traverse(m=>{ if(m.isMesh){ m.castShadow=m.receiveShadow=true; } }); W.add(P); } }
+    sign('Galleria dei Saraceni','876 m · lampade da cantiere',(()=>{ const s=z.a-6, x=CX(s)+4.2; return new V(x,baseH(x,-s),-s); })(),0); }
+}
+
+const GLAMPS=[]; const tunL=[0,1,2].map(()=>{ const l=new THREE.PointLight(0xffd59a,0,16,1.6); scene.add(l); return l; });
+// ogni percorso il suo paesaggio: montagne, alberi, colori e oggetti del posto
+const STY={
+ colle:{far:150,mid:70,near:28,snow:.72,rock:0x6a7178,slope:0x55673a,haze:0xd2dbe2,dir:-1.2,tree:'misto',vigne:1},
+ bassa:{far:130,mid:60,near:30,snow:.75,rock:0x67706f,slope:0x4a6436,haze:0xc8d6d6,tree:'pino'},
+ trial:{far:150,mid:0,near:0,snow:.6,rock:0x6d7072,slope:0x55673a,haze:0xd6dde2,dir:-1.5,tree:'misto'},
+ lombardore:{far:170,mid:0,near:0,snow:.6,rock:0x7a8088,haze:0xd9dde0,dir:-1.9,tree:'pioppo',militare:1},
+ bandito:{far:170,mid:95,near:45,snow:.7,rock:0x6d7072,slope:0x4f643a,haze:0xccd7dd,dir:-1.3,tree:'castagno'},
+ mares:{far:190,mid:110,near:50,snow:.62,rock:0x6c7072,slope:0x52653a,haze:0xcdd8e0,dir:-1.4,tree:'castagno'},
+ mombracco:{far:160,mid:90,near:45,snow:.68,rock:0x6d7072,slope:0x50613a,haze:0xccd6df,tree:'castagno',quarzite:1,monviso:1},
+ neve:{far:200,mid:120,near:60,snow:.3,rock:0x454b5c,haze:0x1a2440,tree:'pino'},
+ jafferau:{far:260,mid:170,near:80,snow:.45,rock:0x7a756d,slope:0x6b6a48,haze:0xcfd9e4,tree:'larice',ghiaione:1},
+ sommelier:{far:300,mid:200,near:100,snow:.32,rock:0x6e6c68,haze:0xd5e0ea,tree:'larice',ghiaione:1,ghiacciaio:1}};
+function sceneryFor(RT){ const ST=STY[TR.id]||{}, W=world, M=new THREE.Matrix4(), Q=new THREE.Quaternion(), S=new THREE.Vector3(), P=new THREE.Vector3(), col=new THREE.Color();
+  const free=(s,d)=>!(TR.peak&&s>LEN-24&&s<LEN+78&&Math.abs(d)<42)&&!(s<36&&Math.abs(d)<17)&& /* in cima la radura è larga: la telecamera del campo non finisce tra le chiome */ !(TR.panoS&&Math.abs(s-TR.panoS)<38&&Math.abs(d)<26)&&!(inFord(s,6)&&Math.abs(d)<22)&&!(s>LEN-14&&s<LEN+42&&Math.abs(d)<22)&&!(TR.panoS&&d>0&&Math.abs(s-TR.panoS)<120&&d<(TR.theme==='militare'?95:45))&&zoneAt(s).t!=='galleria';
+  // vigne sui pendii (Rivoli-Pinerolo): filari di pali e chioma verde, a gruppi
+  if(ST.vigne){ const N=900, im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),N), pm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.04,.05,1.6,5),new THREE.MeshStandardMaterial({color:0x6b5a44,roughness:1}),N); let n=0, k=0;
+    for(let v=0;v<14&&n<N;v++){ const s0=20+RT()*(LEN-40), side=RT()<.5?-1:1, d0=side*(16+RT()*22); if(!free(s0,d0)) continue; for(let row=0;row<8&&n<N;row++){ const d=d0+side*row*2.4; for(let s=s0;s<s0+22&&n<N;s+=4){ const x=CX(s)+d, z=-s, y=baseH(x,z), ang=Math.atan2(CX(s+1)-CX(s-1),2);
+          M.compose(P.set(x,y+.75,z),Q.setFromEuler(new THREE.Euler(0,-ang,0)),S.set(.55,.9,4.2)); im.setMatrixAt(n,M); col.setHSL(.23+RT()*.05,.45,.28+RT()*.08); im.setColorAt(n,col);
+          M.compose(P.set(x,y+.8,z+2),Q.identity(),S.set(1,1,1)); pm.setMatrixAt(n,M); n++; } } }
+    im.count=pm.count=n; im.castShadow=true; im.receiveShadow=true; W.add(im,pm); }
+  // latifoglie in mezzo ai pini (bosco misto in collina)
+  if(ST.tree==='misto'){ const N=Math.round(900*QS[save.q].trees/2400), im=new THREE.InstancedMesh(leafGeometry(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,envMapIntensity:.5}),N); let n=0;
+    for(let k=0;k<N*3&&n<N;k++){ const s=-30+RT()*(LEN+100), d=(RT()<.5?-1:1)*(HALF+3+Math.pow(RT(),1.5)*55); if(!free(s,d)) continue; const x=CX(s)+d, z=-s, h=5+RT()*6;
+      M.compose(P.set(x,baseH(x,z)-.1,z),Q.setFromEuler(new THREE.Euler(0,RT()*6,0)),S.set(h*.5,h,h*.5)); im.setMatrixAt(n,M); col.setHSL(.17+RT()*.1,.4+RT()*.2,.3+RT()*.12); im.setColorAt(n++,col); if(Math.abs(d)<20) TREES.push({x,z,r:.3}); }
+    im.count=n; im.castShadow=true; im.receiveShadow=true; W.add(im); swapToAsset(im,'latifoglia',1.9,[.95,1,.9]); }
+  // campo militare: new jersey di cemento, sacchetti di sabbia, recinzione con filo spinato e torretta
+  if(ST.militare){ const cem=new THREE.MeshStandardMaterial({color:0xa9a59a,roughness:.95}), sac=new THREE.MeshStandardMaterial({color:0x8c7b55,roughness:1}), leg=new THREE.MeshStandardMaterial({color:0x4a4f42,roughness:.8,metalness:.3});
+    const jg=new THREE.CylinderGeometry(.18,.42,.8,4,1); jg.rotateY(Math.PI/4); jg.scale(1,1,4.2); const ji=new THREE.InstancedMesh(jg,cem,120); let n=0;
+    for(let s=30;s<LEN-20&&n<120;s+=11+RT()*16){ for(const sd of [-1,1]){ if(RT()<.45) continue; const d=sd*(HALF+1.6+RT()*1.5); if(!free(s,d)) continue; const x=CX(s)+d, z=-s, ang=Math.atan2(CX(s+1)-CX(s-1),2); M.compose(P.set(x,baseH(x,z)+.38,z),Q.setFromEuler(new THREE.Euler(0,-ang+(RT()-.5)*.3,0)),S.set(1,1,1)); ji.setMatrixAt(n++,M); } }
+    ji.count=n; ji.castShadow=true; ji.receiveShadow=true; W.add(ji);
+    const sg=new THREE.CapsuleGeometry(.16,.4,3,6); sg.rotateZ(Math.PI/2); sg.scale(1,.7,1); const si=new THREE.InstancedMesh(sg,sac,600); n=0;
+    for(let w=0;w<12&&n<600;w++){ const s=40+RT()*(LEN-80), sd=RT()<.5?-1:1, d=sd*(HALF+5+RT()*10); if(!free(s,d)) continue; const ang=RT()*3;
+      for(let r=0;r<3;r++) for(let c=0;c<8&&n<600;c++){ const off=(c-3.5)*.62+(r%2)*.31; const x=CX(s)+d+Math.cos(ang)*off, z=-s+Math.sin(ang)*off; M.compose(P.set(x,baseH(x,z)+.13+r*.22,z),Q.setFromEuler(new THREE.Euler(0,-ang,0)),S.set(1,1,1)); si.setMatrixAt(n++,M); } }
+    si.count=n; si.castShadow=true; W.add(si);
+    // recinzione: paletti e due fili spinati, dritta lungo il confine del campo
+    const pg=new THREE.CylinderGeometry(.04,.05,1.5,5), pi=new THREE.InstancedMesh(pg,leg,300); n=0; const wires=[];
+    for(const sd of [-1,1]){ const pts=[[],[]]; for(let s=-10;s<LEN+20&&n<300;s+=4){ const d=sd*34, x=CX(s)+d, z=-s, y=baseH(x,z); M.compose(P.set(x,y+.75,z),Q.identity(),S.set(1,1,1)); pi.setMatrixAt(n++,M); pts[0].push(new V(x,y+1.0,z)); pts[1].push(new V(x,y+1.4,z)); } for(const L of pts) wires.push(new THREE.Line(new THREE.BufferGeometry().setFromPoints(L),new THREE.LineBasicMaterial({color:0x3a3a36}))); }
+    pi.count=n; W.add(pi); for(const w of wires) W.add(w);
+    // torretta di guardia
+    for(const s of [LEN*.33,LEN*.72]){ const d=-28, x=CX(s)+d, z=-s, y=baseH(x,z); const T=new THREE.Group(); T.position.set(x,y,z);
+      for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,6,6),leg); l.position.set(a*1.1,3,b*1.1); l.rotation.set(b*.05,0,-a*.05); T.add(l); }
+      const cab=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.8,2.8),new THREE.MeshStandardMaterial({color:0x5b6347,roughness:.9})); cab.position.y=6.9; const roof=new THREE.Mesh(new THREE.ConeGeometry(2.4,1,4),new THREE.MeshStandardMaterial({color:0x3a3d33})); roof.position.y=8.3; roof.rotation.y=Math.PI/4; const win=new THREE.Mesh(new THREE.BoxGeometry(2.85,.5,2.85),new THREE.MeshStandardMaterial({color:0x111111})); win.position.y=7.3; T.add(cab,roof,win); T.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); W.add(T); } }
+  // affioramenti di quarzite bianca (cave del Mombracco)
+  if(ST.quarzite){ const im=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,flatShading:true}),160); let n=0;
+    for(let k=0;k<600&&n<160;k++){ const s=RT()*LEN, d=(RT()<.5?-1:1)*(HALF+5+RT()*40); if(!free(s,d)) continue; const x=CX(s)+d, z=-s, r=1+RT()*3.5; M.compose(P.set(x,baseH(x,z)+r*.15,z),Q.setFromEuler(new THREE.Euler(RT(),RT()*6,RT()*.4)),S.set(r*1.5,r*.6,r)); im.setMatrixAt(n,M); col.setHSL(.1,.05,.72+RT()*.15); im.setColorAt(n++,col); }
+    im.count=n; im.castShadow=true; im.receiveShadow=true; W.add(im); }
+  // ghiaioni e pietraie sui fianchi della montagna (alta valle di Susa)
+  if(ST.ghiaione){ const im=new THREE.InstancedMesh(stoneGeo(1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,envMapIntensity:.35}),900); let n=0;
+    for(let k=0;k<3000&&n<900;k++){ const s=LEN*.25+RT()*LEN*.85, d=(RT()<.5?-1:1)*(HALF+4+Math.pow(RT(),.8)*55); if(!free(s,d)) continue; const x=CX(s)+d, z=-s, r=.3+Math.pow(RT(),2.5)*1.8; M.compose(P.set(x,baseH(x,z)+r*.25,z),Q.setFromEuler(new THREE.Euler(RT()*3,RT()*6,RT()*3)),S.set(r,r*.7,r*1.1)); im.setMatrixAt(n,M); col.setHSL(.08,.06,.45+RT()*.2); im.setColorAt(n++,col); }
+    im.count=n; im.castShadow=true; im.receiveShadow=true; W.add(im); }
+  // nevai: macchie di neve sul terreno alto (colorate nel terreno stesso)
+}
