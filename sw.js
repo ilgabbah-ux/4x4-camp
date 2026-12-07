@@ -1,5 +1,5 @@
 // 4x4 Camp: la pagina e gli script prima dalla rete (così prendi sempre l'ultima versione); il resto subito dalla copia salvata, aggiornata in sottofondo
-const C='camp-v11';
+const C='camp-v12';
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icon-192.png','icon-512.png','manifest.webmanifest']).catch(()=>{}))); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='camp-state').map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 self.addEventListener('fetch',e=>{ const r=e.request; if(r.method!=='GET') return; const u=new URL(r.url);

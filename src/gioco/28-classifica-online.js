@@ -4,8 +4,8 @@ let CODE=(()=>{ try{ let c=localStorage.getItem('ridotte-code'); if(!c){ c=Array
 const cleanNick=n=>String(n||'').replace(/[<>"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
 function jsonp(params){ return new Promise((res,rej)=>{ if(!BOARD_URL){ rej(new Error('off')); return; }
   const cb='__c3d'+Math.random().toString(36).slice(2), sc=document.createElement('script'); const q=new URLSearchParams({...params,callback:cb}).toString();
-  const tm=setTimeout(()=>{ cleanup(); rej(new Error('timeout')); },15000); function cleanup(){ clearTimeout(tm); delete window[cb]; sc.remove(); }
-  window[cb]=d=>{ cleanup(); res(d); }; sc.onerror=()=>{ cleanup(); rej(new Error('net')); }; sc.src=BOARD_URL+'?'+q; document.head.append(sc); }); }
+  const tm=setTimeout(()=>{ cleanup(); rej(new Error('timeout')); },15000); function cleanup(){ clearTimeout(tm); window[cb]=()=>{ try{ delete window[cb]; }catch(e){} }; sc.remove(); } /* v181: una risposta arrivata tardi non trova più una funzione cancellata (dava «Script error.» dai telefoni lenti) */
+  window[cb]=d=>{ cleanup(); res(d); }; sc.onerror=()=>{ cleanup(); rej(new Error('net')); }; sc.crossOrigin='anonymous'; sc.src=BOARD_URL+'?'+q; /* v181: gli errori dello script della classifica arrivano col testo vero, non «Script error.» */ document.head.append(sc); }); }
 let boardData=null;
 const codeOk=c=>/^[a-z0-9]{8}$/.test(c);
 function setCode(c){ c=String(c||'').trim().toLowerCase(); if(!codeOk(c)) return false; CODE=c; try{ localStorage.setItem('ridotte-code',c); }catch(e){} return true; } /* stesso codice su due telefoni = stesso nome in classifica */
