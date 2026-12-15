@@ -1,5 +1,5 @@
 function auInit(){
-  if(AC){ if(AC.state==='suspended') AC.resume(); return; }
+  if(AC){ if(AC.state!=='running'&&AC.state!=='closed'){ try{ AC.resume(); }catch(_){} } return; } /* v183: anche 'interrupted' (iPhone dopo essere usciti dall'app) */
   try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; } setTimeout(()=>{ if(save.voci!==false) vPrefetch(); },0);
   const SR=AC.sampleRate; M=AC.createGain(); M.gain.value=.85; const comp=AC.createDynamicsCompressor(); M.connect(comp); comp.connect(AC.destination);
   const nb=AC.createBuffer(1,SR*2,SR), nd=nb.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1; AC.noise=nb;
