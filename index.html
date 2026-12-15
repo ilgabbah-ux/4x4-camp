@@ -729,15 +729,6 @@ body.incamp #toast small{font-family:var(--fc)}
 #gar .ghead{padding-top:32px} /* spazio per il tasto Menù sopra il logo */
 @media (orientation:landscape) and (max-height:520px){ #over .card{padding:8px 12px!important;gap:5px!important;max-height:calc(100vh - 8px);overflow:auto} #over .brand{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:10px} #over .brand img{width:min(15vw,96px)!important} #over .brand .pie{font-size:19px!important;padding:3px 12px!important;margin:0!important} #over #ovSave{padding-top:5px!important;padding-bottom:5px!important} #over #ovPlay{padding:6px 10px!important;font-size:20px!important} #over #ovDaily{padding-top:5px!important;padding-bottom:5px!important} #over #ovSet{min-height:0!important;padding:2px 8px!important} #over #ovVer{display:none} #over .card::after{display:none!important} } /* in orizzontale logo e nome affiancati: il pannello sta nello schermo */
 @media (orientation:portrait){ #over{padding-top:31vh!important} #over .brand img{width:min(27vw,125px)!important} #over .brand .sub{display:none!important} #over .card{gap:8px!important} } /* in verticale le quattro voci stanno tutte nello schermo senza scorrere */
-/* v184: menù principale sul 3D vero del gioco (il fuoristrada sul percorso scelto), niente più foto ferma */
-#over::before,#ovFx{display:none!important}
-#over::after{background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 26%,rgba(6,7,9,.55) 40%,rgba(6,7,9,.82) 70%,#06070a 100%)!important}
-#over .card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(160deg,rgba(24,26,30,.80),rgba(10,11,13,.88))!important}
-@media (orientation:landscape) and (max-height:520px){ #over::after{background:linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 40%,rgba(6,7,9,.6) 58%,rgba(6,7,9,.85) 100%)!important} }
-#over .card{box-sizing:border-box!important}
-#over .ovNav{grid-template-columns:repeat(var(--nc,2),minmax(0,1fr))!important}#over.nuovo .ovNav{--nc:3}#over .ovNav .plate{min-width:0;overflow:hidden}#over.nuovo .ovNav .plate{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center;gap:4px!important;padding:8px 4px!important}#over.nuovo .ovNav .plate span{align-items:center!important;text-align:center!important}
-@media (orientation:portrait){ #over{padding-top:24vh!important} #over .brand{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:10px;margin:-2px 0 -2px} #over .brand img{width:min(17vw,76px)!important} #over .brand .pie{margin:0!important;font-size:22px!important;padding:4px 12px!important} } /* v184: logo e nome in riga, più spazio al fuoristrada 3D */
-.lpTyre{width:min(46vw,200px);height:min(46vw,200px);margin:-6px 0 -10px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}#loadP .lpIn img{width:min(30vw,140px)}
 </style>
 
 <div id="app">
@@ -875,7 +866,7 @@ body.incamp #toast small{font-family:var(--fc)}
       <div id="ovDaily" hidden></div>
       <div id="ovWeek" hidden></div>
       <div id="ovMis" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 184</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 183</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>
@@ -3871,14 +3862,14 @@ let shA=.6, shDrag=null, shT=0, shS=-1;
 let garTex=null, garOn=false, garHid=[], garFog=null; const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(2.75,2.9,.14,48),new THREE.MeshStandardMaterial({color:0x17181b,metalness:.75,roughness:.38})); pedestal.receiveShadow=true; { const rim=new THREE.Mesh(new THREE.TorusGeometry(2.85,.035,8,96),new THREE.MeshBasicMaterial({color:0xff7a1a})); rim.rotation.x=Math.PI/2; rim.position.y=.06; rim.visible=false; pedestal.add(rim); } pedestal.material.visible=false; pedestal.visible=false; scene.add(pedestal); const garL=new THREE.Group(); { const h=new THREE.HemisphereLight(0xffe6c4,0x241c14,1.25), k=new THREE.DirectionalLight(0xffd9a8,2.4), r=new THREE.DirectionalLight(0x9fc0ff,1.1), f=new THREE.DirectionalLight(0xfff1dc,.9); k.position.set(-4,6,5); r.position.set(6,4,-3); f.position.set(1,2.5,8); garL.add(h,k,k.target,r,r.target,f,f.target); } garL.visible=false; scene.add(garL); let garSun=null; /* lampade dell'officina: calde davanti, neon freddi di lato */ const garShadow=(()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), r=g.createRadialGradient(64,64,6,64,64,64); r.addColorStop(0,'rgba(0,0,0,.85)'); r.addColorStop(.6,'rgba(0,0,0,.45)'); r.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=r; g.fillRect(0,0,128,128); const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})); m.rotation.x=-Math.PI/2; m.scale.set(2.6,4.8,1); m.position.y=.075; m.visible=true; pedestal.add(m); return m; })();
 let garBg=null, garFov=0, garVO=null, garBand=[0,0]; function garScene(on){ if(on===garOn) return; garOn=on; document.body.classList.toggle('ingar',on); if(on){ if(!garTex&&IMGS.garage){ garTex=new THREE.TextureLoader().load(IMGS.garage); garTex.colorSpace=THREE.SRGBColorSpace; garTex.wrapS=garTex.wrapT=THREE.MirroredRepeatWrapping; } if(!garTex) { garOn=false; return; } garHid=scene.children.filter(o=>o.visible&&o!==car&&o!==sun&&o!==sun.target&&o!==hemi&&o!==pedestal&&!o.isLight); garHid.forEach(o=>o.visible=false); garFog=scene.fog; garBg=scene.background; scene.fog=null; scene.background=garTex; pedestal.visible=true; garFov=cam.fov; garSun=[sun.visible,hemi.visible]; sun.visible=false; hemi.visible=false; garL.visible=true; }
   else { garHid.forEach(o=>o.visible=true); garHid=[]; scene.fog=garFog; scene.background=garBg; pedestal.visible=false; garL.visible=false; if(garSun){ sun.visible=garSun[0]; hemi.visible=garSun[1]; garSun=null; } if(garFov){ cam.fov=garFov; cam.updateProjectionMatrix(); } } }
-let ovTop=0, ovN=0; function showroom(dt){ if(builtTrack!==save.track){ buildWorld(save.track); shS=-1; } if(TR.night!==undefined&&skyNow<0) setSky(TR.night?1:0); garScene(!$('#gar').hidden&&!!IMGS.garage);
+function showroom(dt){ if(builtTrack!==save.track){ buildWorld(save.track); shS=-1; } if(TR.night!==undefined&&skyNow<0) setSky(TR.night?1:0); garScene(!$('#gar').hidden&&!!IMGS.garage);
   if(shS<0){ shS=Math.min(14,LEN*.05); const s=shS, x=CX(s), z=-s, dx=CX(s+2)-CX(s-2); st.pos.set(x,height(x,z)+RW+LN-.198-MOUNTY,z); st.q.setFromEuler(new THREE.Euler(0,Math.atan2(-dx,4),0)); st.comp=[.198,.198,.198,.198]; st.steer=0; fw.set(0,0,-1).applyQuaternion(st.q); }
-  shT+=dt; const ovM=!$('#over').hidden&&$('#gar').hidden; if(!shDrag) shA+=dt*(ovM?.11:.22); /* v184: nel menù il 3D vero al posto della foto, giro lento e inquadratura bassa */
+  shT+=dt; if(!shDrag) shA+=dt*.22;
   car.position.copy(st.pos); car.quaternion.copy(st.q); car.visible=true;
   for(let i=0;i<4;i++){ const g=wheels[i]; if(!g) continue; const W=WH[i]; g.position.set(W.vx??W.x,MOUNTY-(LN-.198),W.vz??W.z); g.rotation.set(0,W.f?.25*Math.sin(shT*.5):0,0); }
-  const land=innerWidth>innerHeight, R=ovM?(land?7.2:11.5):land?6.4:7.2, c=st.pos.clone().add(new V(0,ovM?.75:.55,0));
+  const land=innerWidth>innerHeight, R=land?6.4:7.2, c=st.pos.clone().add(new V(0,.55,0));
   const off=land?new V(Math.cos(shA+1.6),0,-Math.sin(shA+1.6)).multiplyScalar(0):new V();
-  let want=c.clone().add(new V(Math.sin(shA)*R,(ovM?1.6:2.1)+Math.sin(shT*.3)*.25,Math.cos(shA)*R)); const gh=height(want.x,want.z)+.8; if(want.y<gh) want.y=gh;
+  let want=c.clone().add(new V(Math.sin(shA)*R,2.1+Math.sin(shT*.3)*.25,Math.cos(shA)*R)); const gh=height(want.x,want.z)+.8; if(want.y<gh) want.y=gh;
   if(garOn){ /* in officina gira il mezzo, non la camera: la foto resta ferma */ if(!car.userData.gc||car.userData.gcR!==curRoot){ car.quaternion.identity(); car.position.copy(st.pos); car.updateMatrixWorld(true); const bb=new THREE.Box3(); car.traverseVisible(o=>{ if(o.isMesh&&!o.isSprite&&o.geometry){ o.geometry.computeBoundingBox&&!o.geometry.boundingBox&&o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } }); const cc=bb.isEmpty()?new V():bb.getCenter(new V()).sub(st.pos); cc.y=0; car.userData.gc=cc; car.userData.gcR=curRoot; } car.quaternion.setFromEuler(new THREE.Euler(0,shA*1.0,0)); car.position.copy(st.pos).sub(car.userData.gc.clone().applyQuaternion(car.quaternion)); pedestal.position.set(st.pos.x,st.pos.y-(RW+LN-.198-MOUNTY)-.07,st.pos.z); pedestal.rotation.y=shA; garL.position.copy(pedestal.position); { /* la foto dell'officina (1600x905) ha la pedana girevole nel pavimento: centro (862,699), mezza larghezza 392 px, vista ad altezza d'uomo con focale ~1331 px.
          La foto viene messa sullo schermo senza deformarla, con la sua pedana sotto il mezzo, e la camera 3D copia quella della foto: così le ruote poggiano sul pavimento vero. */
       const W_=innerWidth, H_=innerHeight, PW=1600, PH_=905, DX=862, DY=699, DA=392, FO=1331, RD=2.9;
@@ -3890,8 +3881,7 @@ let ovTop=0, ovN=0; function showroom(dt){ if(builtTrack!==save.track){ buildWor
       cam.fov=2*Math.atan(H_/(2*FO*sc))*180/Math.PI; garVO=[W_/2-(px0+PW/2*sc),H_/2-(py0+PH_/2*sc),W_,H_]; } }
   if(garOn) cam.position.copy(want); else cam.position.lerp(want,1-Math.pow(.02,dt)); cam.lookAt(c.clone().add(off));
   // il mezzo sta nella parte libera dello schermo (sopra in verticale, a sinistra in orizzontale)
-  if(garOn&&garVO) cam.setViewOffset(innerWidth,innerHeight,garVO[0],garVO[1],innerWidth,innerHeight); else if(ovM){ if((ovN=(ovN+1)%30)===1||!ovTop){ const cd=document.querySelector('#over .card'); ovTop=cd?cd.getBoundingClientRect().top:innerHeight*.3; } cam.setViewOffset(innerWidth,innerHeight,land?innerWidth*.24:0,land?0:Math.max(0,innerHeight/2-ovTop*.52),innerWidth,innerHeight); }
-  else cam.setViewOffset(innerWidth,innerHeight,land?innerWidth*.23:0,land?0:innerHeight*.28,innerWidth,innerHeight);
+  if(garOn&&garVO) cam.setViewOffset(innerWidth,innerHeight,garVO[0],garVO[1],innerWidth,innerHeight); else cam.setViewOffset(innerWidth,innerHeight,land?innerWidth*.23:0,land?0:innerHeight*.28,innerWidth,innerHeight);
   sun.position.copy(st.pos).addScaledVector(SUNDIR,50); sun.target.position.copy(st.pos);
   if(performance.now()>toastT) $('#toast').classList.remove('show');
   ren.render(scene,cam); }
@@ -4572,38 +4562,6 @@ let TERRANO_P=null; try{ TERRANO_P=fetch(EMBASE+TERRANO,{priority:'high'}); TERR
 for(const k in IMGS) if(!/^data:/.test(IMGS[k])) IMGS[k]=EMBASE+IMGS[k]; /* card, garage, arrivo e icone: file a parte (dalla v176) */
 /* schermata di caricamento: foto, battistrada che avanza e un consiglio da fuoristradista */
 { const L=$('#loadP'); if(L){ L.style.backgroundImage=`url(${HERO})`; $('#lpLogo').src=LOGORI; const T=['Sui sassi sgonfia le gomme: la gomma morbida abbraccia la roccia.','In salita ripida metti le ridotte da fermo.','Nel fango profondo vai di slancio: se ti fermi affondi.','Avanti e indietro (dondolare) compatta il fango e ti libera.','Il verricello va su un albero davanti, la fascia salvalbero lo protegge.','Twist e buche: piano, una ruota alla volta.','In controtendenza sterza verso la discesa se senti che si alza.','Al campo in vetta: più veloce scarichi, più guadagni.']; $('#lpTip').textContent='💡 '+T[Math.random()*T.length|0]; } }
-/* v184: caricamento in 3D vero: una gomma tassellata su cerchio beadlock che gira e lancia fango, disegnata da three.js */
-{ const L=$('#loadP'), bar=L&&L.querySelector('.lpBar'); if(bar) try{
-  const cv=document.createElement('canvas'); cv.className='lpTyre'; bar.before(cv); const S=200;
-  const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true}); r.setPixelRatio(Math.min(2,devicePixelRatio||1)); r.setSize(S,S,false); r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.15;
-  const sc=new THREE.Scene(), cm=new THREE.PerspectiveCamera(30,1,.1,50); cm.position.set(0,.55,5.4); cm.lookAt(0,.05,0);
-  sc.add(new THREE.HemisphereLight(0xffe6c4,0x2a1e12,1.1)); { const k=new THREE.DirectionalLight(0xffd6a0,2.6); k.position.set(3,4,5); sc.add(k); const b=new THREE.DirectionalLight(0x8fb4ff,1.6); b.position.set(-4,2,-3); sc.add(b); const f=new THREE.DirectionalLight(0xffffff,1.3); f.position.set(-1,1,6); sc.add(f); }
-  const W=new THREE.Group(), T=new THREE.Group(); W.add(T); W.rotation.y=.8; sc.add(W);
-  const rub=new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.88}), knob=new THREE.MeshStandardMaterial({color:0x202020,roughness:.75});
-  { const P=[]; const R0=.66, R1=.98, w=.36; for(let i=0;i<=12;i++){ const a=-Math.PI/2+i/12*Math.PI; P.push(new THREE.Vector2(R1-.12+Math.cos(a)*.12, Math.sin(a)*w)); } P.unshift(new THREE.Vector2(R0,-w*.9)); P.push(new THREE.Vector2(R0,w*.9));
-    const g=new THREE.LatheGeometry(P,64); g.rotateX(Math.PI/2); T.add(new THREE.Mesh(g,rub)); }
-  { const N=26, bx=new THREE.BoxGeometry(.2,.09,.22), im=new THREE.InstancedMesh(bx,knob,N*2), m=new THREE.Object3D(); let k=0; for(let i=0;i<N;i++) for(const sd of [-1,1]){ const a=(i+(sd>0?.5:0))/N*Math.PI*2; m.position.set(Math.cos(a)*1.0,Math.sin(a)*1.0,sd*.17); m.rotation.set(0,0,a+Math.PI/2); m.rotateY(sd*.35); m.updateMatrix(); im.setMatrixAt(k++,m.matrix); } T.add(im);
-    const sw=new THREE.BoxGeometry(.12,.07,.1), is=new THREE.InstancedMesh(sw,knob,N*2); k=0; for(let i=0;i<N;i++) for(const sd of [-1,1]){ const a=(i+(sd>0?0:.5))/N*Math.PI*2; m.position.set(Math.cos(a)*.9,Math.sin(a)*.9,sd*.34); m.rotation.set(0,0,a+Math.PI/2); m.updateMatrix(); is.setMatrixAt(k++,m.matrix); } T.add(is); }
-  const met=new THREE.MeshStandardMaterial({color:0x7d858d,metalness:.45,roughness:.38}), org=new THREE.MeshStandardMaterial({color:0xf08a1c,metalness:.4,roughness:.4}), bolt=new THREE.MeshStandardMaterial({color:0xd8dde2,metalness:.9,roughness:.25});
-  { const d=new THREE.Mesh(new THREE.CylinderGeometry(.66,.66,.5,40,1,true),met); d.rotation.x=Math.PI/2; T.add(d);
-    const fc=new THREE.Mesh(new THREE.CircleGeometry(.62,40),new THREE.MeshStandardMaterial({color:0x22262a,metalness:.3,roughness:.6})); fc.position.z=.12; T.add(fc);
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.6,.045,10,48),org); ring.position.z=.26; T.add(ring);
-    for(let i=0;i<16;i++){ const a=i/16*Math.PI*2, b=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.05,8),bolt); b.rotation.x=Math.PI/2; b.position.set(Math.cos(a)*.6,Math.sin(a)*.6,.3); T.add(b); }
-    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2, sp=new THREE.Mesh(new THREE.BoxGeometry(.46,.13,.08),bolt); sp.position.set(Math.cos(a)*.3,Math.sin(a)*.3,.16); sp.rotation.z=a; T.add(sp); }
-    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.14,24),met); hub.rotation.x=Math.PI/2; hub.position.z=.2; T.add(hub);
-    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.05,16),org); cap.rotation.x=Math.PI/2; cap.position.z=.28; T.add(cap);
-    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2+.26, n=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,.05,6),bolt); n.rotation.x=Math.PI/2; n.position.set(Math.cos(a)*.12,Math.sin(a)*.12,.27); T.add(n); } }
-  const sh=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), q=g.createRadialGradient(32,32,2,32,32,32); q.addColorStop(0,'rgba(0,0,0,.7)'); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.fillRect(0,0,64,64); const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=-1.08; sc.add(m); return m; })();
-  const NM=40, mudG=new THREE.IcosahedronGeometry(.05,0), mud=new THREE.InstancedMesh(mudG,new THREE.MeshStandardMaterial({color:0x6b4626,roughness:1}),NM), MP=[], mo=new THREE.Object3D(); sc.add(mud);
-  for(let i=0;i<NM;i++) MP.push({t:9});
-  let last=performance.now(), tt=0, acc=0;
-  const loop=now=>{ if(!L.isConnected||L.classList.contains('done')){ r.dispose(); try{ r.forceContextLoss(); }catch(_){} return; } requestAnimationFrame(loop); if(document.hidden) return;
-    const dt=Math.min(.05,(now-last)/1000); last=now; tt+=dt; T.rotation.z-=dt*5.2; const hop=Math.abs(Math.sin(tt*3.1))*.06; W.position.y=hop; W.rotation.x=Math.sin(tt*1.3)*.04; sh.scale.setScalar(1-hop*1.5);
-    acc+=dt*28; while(acc>1){ acc--; const p=MP.find(q=>q.t>1.1); if(!p) break; const wp=new THREE.Vector3(-.35+Math.random()*.2,-.95,(Math.random()-.5)*.5).applyEuler(W.rotation); Object.assign(p,{t:0,x:wp.x,y:wp.y+hop,z:wp.z,vx:-1.6-Math.random()*1.8,vy:1.2+Math.random()*1.8,vz:(Math.random()-.5)*.8,s:.6+Math.random()*1.2}); }
-    for(let i=0;i<NM;i++){ const p=MP[i]; p.t+=dt; if(p.t>1.1){ mo.scale.setScalar(0); } else { p.vy-=6*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt; mo.position.set(p.x,p.y,p.z); mo.rotation.set(p.t*7,p.t*5,0); mo.scale.setScalar(p.s*(1-p.t/1.1*.5)); } mo.updateMatrix(); mud.setMatrixAt(i,mo.matrix); } mud.instanceMatrix.needsUpdate=true;
-    r.render(sc,cm); };
-  requestAnimationFrame(loop);
-} catch(e){ } }
 if(window.top!==window&&!/github\.io$/.test(location.hostname)) $('#olk').hidden=false;
 $('#over').style.setProperty('--hero',`url(${HERO})`); $('#ovLogo').src=LOGORI; /* foto e logo dentro la pagina: si vedono anche dove le immagini esterne non arrivano */ $('#ovLogo').onerror=()=>{ $('#ovLogo').src=LOGO4; }; $('#garLogo').src=LOGORI;
 buildWorld(TRACKS[save.track]&&!(TRACKS[save.track].locked&&TRACKS[save.track].locked())?save.track:'colle'); setSky(TR.night?1:0);
