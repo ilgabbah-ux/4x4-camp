@@ -59,8 +59,8 @@ function ovMis(){ const E=$('#ovMis'); if(!E) return; const M=misToday(), nd=Obj
 /* gara della settimana: chi la finisce prende comunque un premio, una volta a settimana */
 const WJOIN=200;
 function weekJoin(id){ const k=weekK(); if(id!==weekTr(k)||save.wJoin===k) return; save.wJoin=k; payPrize(WJOIN,'🏁 Hai fatto la gara della settimana',`+${eur(WJOIN)} per esserci · il podio di domenica prende fino a +${eur(WPRIZE[0])}`,12000); }
-/* partita veloce: un tratto di 2 minuti con la sua classifica */
-const SPRINTS={sp_gal:{tr:'jafferau',a:168,b:285,name:'Galleria dei Saraceni',sub:'dal piazzale del forte attraverso la galleria al buio'},sp_bandito:{tr:'bandito',a:246,b:350,name:'Mulattiera del Bandito',sub:'guado e mulattiera di pietre fino al fango del bosco'}};
+/* gara veloce: un assaggio di circa un minuto (60 m) con la sua classifica; v185 accorciata da 2 minuti */
+const SPRINTS={sp_gal:{tr:'jafferau',a:210,b:272,name:'Galleria dei Saraceni',sub:'nel buio della galleria fino all\'uscita'},sp_bandito:{tr:'bandito',a:246,b:306,name:'Mulattiera del Bandito',sub:'il guado e la rampa fino alle pietre della mulattiera'}};
 let sprintGo=null;
 function sprintStart(id){ const S=SPRINTS[id]; if(!S) return; save.track=S.tr; persist(); sprintGo=id; $('#garGo').click(); }
 function sprintEnd(){ const S=st.sprint; if(!S||st.done) return; st.done=true; st.running=false; clearResume(); dropWinch(); const t=st.time-S.t0, P=SPRINTS[S.id];
