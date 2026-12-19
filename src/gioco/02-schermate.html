@@ -123,6 +123,10 @@
     <button class="big" id="garGo">Parti<small id="garGoS"></small></button>
   </section>
   <div id="loadP"><div class="lpIn"><img id="lpLogo" alt=""><div class="lpBar"><i></i><b class="lpGo"></b></div><p id="lpTip">Gonfio le gomme…</p></div></div>
+  <script>/* v186: cornice, gomma, sfondo e logo del caricamento subito, prima che arrivi tutto il gioco (prima comparivano solo alla fine) */
+  (function(){ var B=/github\.io$/.test(location.hostname)?'':'https://ilgabbah-ux.github.io/4x4-camp/', I=B+'src/embed/img/', R=document.documentElement.style, L=document.getElementById('loadP');
+  R.setProperty('--ui_barra','url('+I+'ui_barra.webp)'); R.setProperty('--ui_gomma','url('+I+'ui_gomma.webp)');
+  if(innerHeight>innerWidth) L.style.backgroundImage='url('+I+'load_v.webp)'; document.getElementById('lpLogo').src=B+'src/embed/logo_ri.webp'; })();</script>
   <div id="over"><canvas id="ovFx"></canvas><div class="ovSweep"></div>
     <div class="card">
       <div class="brand"><img id="ovLogo" alt="4x4 Off-Road"><span class="pie">4X4 CAMP</span><span class="sub">off road piemonte</span></div>
@@ -134,7 +138,7 @@
       <div id="ovDaily" hidden></div>
       <div id="ovWeek" hidden></div>
       <div id="ovMis" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 185</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 186</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>
