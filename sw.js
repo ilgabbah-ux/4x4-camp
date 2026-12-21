@@ -3,7 +3,7 @@ const C='camp-v14';
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icon-192.png','icon-512.png','manifest.webmanifest']).catch(()=>{}))); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='camp-state').map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 self.addEventListener('fetch',e=>{ const r=e.request; if(r.method!=='GET') return; const u=new URL(r.url);
-  const same=u.origin===location.origin, cdn=/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)/.test(u.host); if(!same&&!cdn) return; if(u.pathname.includes('/classifica')) return;
+  const same=u.origin===location.origin, cdn=/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)/.test(u.host); if(!same&&!cdn) return; if(u.pathname.includes('/classifica')||u.pathname.startsWith('/radio-edt/')) return; /* la Radio EDT non si salva nella copia del gioco */
   const fresh=same&&(r.mode==='navigate'||/\.(html|webmanifest|js)$|\/$/.test(u.pathname));
   const net=()=>fetch(fresh?new Request(r,{cache:'no-cache'}):r).then(res=>{ if(res.ok){ const cp=res.clone(); caches.open(C).then(c=>c.put(r,cp)); } return res; });
   if(fresh){ e.respondWith(net().catch(()=>caches.match(r).then(m=>m||caches.match('./')))); return; }
