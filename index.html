@@ -1285,12 +1285,39 @@ function leafGeometry(){ const parts=[]; const col=(g,f)=>{ const p=g.attributes
   const tr=new THREE.CylinderGeometry(.045,.08,.5,6,1,true); tr.translate(0,.25,0); parts.push(col(tr,()=>[.32,.24,.16]));
   for(const [x,y,z,r] of [[0,.62,0,.42],[.24,.5,.1,.3],[-.22,.54,-.14,.32],[.04,.84,.02,.28],[-.1,.7,.24,.26]]){ const g=new THREE.IcosahedronGeometry(r,1); g.translate(x,y,z); parts.push(col(g,ny=>ny>.3?[.3,.44,.16]:ny<-.3?[.1,.18,.07]:[.2,.33,.12])); }
   return mergeGeometries(parts.map(g=>g.index?g.toNonIndexed():g)); }
-// cartello di legno con scritta
-function signMesh(t1,t2){ const c=document.createElement('canvas'); c.width=512; c.height=256; const g=c.getContext('2d'); g.fillStyle='#6b4a2a'; g.fillRect(0,0,512,256); g.fillStyle='#8a6238'; for(let i=0;i<5;i++) g.fillRect(0,i*52+4,512,44);
-  g.strokeStyle='#3a2614'; g.lineWidth=10; g.strokeRect(5,5,502,246); g.fillStyle='#f4ead2'; g.textAlign='center'; g.font='bold 54px Barlow Condensed, Arial Narrow, sans-serif'; g.fillText(t1,256,112); g.font='600 40px Barlow Condensed, Arial Narrow, sans-serif'; g.fillText(t2,256,182);
-  const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; const G=new THREE.Group(); const wood=new THREE.MeshStandardMaterial({color:0x5a3e24,roughness:.9});
-  for(const x of [-1.1,1.1]){ const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,2.6,7),wood); p.position.set(x,1.3,0); p.castShadow=true; G.add(p); }
-  const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.3,.08),[wood,wood,wood,wood,new THREE.MeshStandardMaterial({map:tx,roughness:.8}),new THREE.MeshStandardMaterial({map:tx,roughness:.8})]); b.position.y=1.95; b.castShadow=true; G.add(b); return G; }
+// cartello di legno in 3D: due assi spesse con le scritte incise e dipinte, cornice, tettuccio a due falde, pali squadrati piantati tra i sassi
+let SGN=null;
+function sgnGrain(g,w,h,base,seed){ let r=seed||7; const rnd=()=>((r=(r*16807)%2147483647)/2147483647); g.fillStyle=base; g.fillRect(0,0,w,h);
+  for(let i=0;i<w*h/900;i++){ const y=rnd()*h, a=.04+rnd()*.12, ph=rnd()*6, am=1+rnd()*3; g.strokeStyle=rnd()<.5?`rgba(40,22,8,${a})`:`rgba(255,220,170,${a*.6})`; g.lineWidth=.6+rnd()*1.8; g.beginPath(); for(let x=0;x<=w;x+=8) g[x?'lineTo':'moveTo'](x,y+Math.sin(x/w*6.28*2+ph)*am); g.stroke(); }
+  for(let k=0;k<w*h/60000;k++){ const x=rnd()*w, y=rnd()*h, rx=4+rnd()*8; for(let j=5;j>0;j--){ g.strokeStyle=`rgba(50,28,10,${.12+j*.04})`; g.lineWidth=1; g.beginPath(); g.ellipse(x,y,rx*j/3,rx*j/7,0,0,6.29); g.stroke(); } } }
+function sgnShared(){ if(SGN) return SGN; const c=document.createElement('canvas'); c.width=c.height=256; sgnGrain(c.getContext('2d'),256,256,'#9a7448',11);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; const tv=t.clone(); tv.center.set(.5,.5); tv.rotation=Math.PI/2; tv.repeat.set(1,3); tv.needsUpdate=true;
+  SGN={ post:new THREE.MeshStandardMaterial({color:0x7a5a3a,map:tv,roughness:.92}), frame:new THREE.MeshStandardMaterial({color:0x6e4a2a,map:t,roughness:.88}), roof:new THREE.MeshStandardMaterial({color:0x5a3c22,map:t,roughness:.9}),
+    edge:new THREE.MeshStandardMaterial({color:0x7d5a36,map:t,roughness:.9}), iron:new THREE.MeshStandardMaterial({color:0x2a2622,metalness:.6,roughness:.5}), rock:new THREE.MeshStandardMaterial({color:0x8c867c,roughness:.95,flatShading:true,map:groundMap}),
+    post_g:new THREE.BoxGeometry(.14,2.95,.14), bolt_g:new THREE.CylinderGeometry(.025,.025,.03,8).rotateX(Math.PI/2) }; return SGN; }
+function signMesh(t1,t2){ const S=sgnShared(), W=2.56, H=1.26, PH=.6, GAP=.06, D=.06, Y0=1.32, FR=.09;
+  const c=document.createElement('canvas'); c.width=1024; c.height=504; const g=c.getContext('2d'); sgnGrain(g,1024,504,'#a47a4a',t1.length*31+7);
+  const b=document.createElement('canvas'); b.width=1024; b.height=504; const k=b.getContext('2d'); k.fillStyle='#fff'; k.fillRect(0,0,1024,504);
+  const fit=(t,sz,wt,max)=>{ let f=sz; do{ g.font=`${wt} ${f}px Barlow Condensed, Arial Narrow, sans-serif`; f-=4; } while(g.measureText(t).width>max&&f>30); k.font=g.font; return g.font; };
+  const carve=(t,y,sz,wt)=>{ fit(t,sz,wt,880); g.textAlign=k.textAlign='center'; g.textBaseline=k.textBaseline='middle'; g.fillStyle='rgba(30,16,6,.85)'; g.fillText(t,514,y+4); g.fillStyle='#f2e6c8'; g.fillText(t,512,y); k.fillStyle='#606060'; k.fillText(t,512,y); };
+  carve(t1,126,120,'bold'); if(t2) carve(t2,378,82,'600');
+  const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=4; const bm=new THREE.CanvasTexture(b);
+  const face=new THREE.MeshStandardMaterial({map:tx,bumpMap:bm,bumpScale:2.2,roughness:.86});
+  const G=new THREE.Group();
+  for(const x of [-1.2,1.2]){ const p=new THREE.Mesh(S.post_g,S.post); p.position.set(x,1.38,-.1); G.add(p);
+    const cap=new THREE.Mesh(new THREE.ConeGeometry(.11,.08,4).rotateY(Math.PI/4),S.frame); cap.position.set(x,2.9,-.1); G.add(cap);
+    for(const [dx,dz,r,sy] of [[-.16,.06,.17,.6],[.14,-.08,.14,.7],[.02,.17,.12,.55]]){ const st=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),S.rock); st.position.set(x+dx,r*sy*.5,-.1+dz); st.scale.y=sy; st.rotation.set(dx*9,dz*7,0); G.add(st); } }
+  for(let i=0;i<2;i++){ const g2=new THREE.BoxGeometry(W,PH,D), uv=g2.attributes.uv, v0=1-(i*(PH+GAP)+PH)/H, v1=1-i*(PH+GAP)/H;
+    for(let j=16;j<24;j++) uv.setY(j,v0+uv.getY(j)*(v1-v0)); const m=new THREE.Mesh(g2,[S.edge,S.edge,S.edge,S.edge,face,face]); m.position.set(0,Y0+H-PH/2-i*(PH+GAP),0); m.rotation.z=(i?-.004:.003); G.add(m); }
+  { const bt=new THREE.Mesh(new THREE.BoxGeometry(W,.2,.04),S.roof); bt.position.set(0,Y0+H-PH-GAP/2,-.05); G.add(bt); } /* traversa dietro la fessura tra le assi */
+  const bar=(w,h,x,y)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,D+.07),S.frame); m.position.set(x,y,0); G.add(m); };
+  bar(W+FR*2,FR,0,Y0+H+FR/2); bar(W+FR*2,FR,0,Y0-FR/2); bar(FR,H,-W/2-FR/2,Y0+H/2); bar(FR,H,W/2+FR/2,Y0+H/2);
+  for(const x of [-W/2-FR/2,W/2+FR/2]) for(const y of [Y0-FR/2,Y0+H+FR/2]) for(const z of [.065,-.065]){ const bo=new THREE.Mesh(S.bolt_g,S.iron); bo.position.set(x,y,z); G.add(bo); }
+  const RL=W+.55, RW=.36, ry=Y0+H+FR+.16;
+  for(const s of [-1,1]){ const r=new THREE.Mesh(new THREE.BoxGeometry(RL,.045,RW),S.roof); r.position.set(0,ry,s*RW*.42); r.rotation.x=s*.55; G.add(r); }
+  const ridge=new THREE.Mesh(new THREE.BoxGeometry(RL+.04,.07,.07),S.frame); ridge.position.set(0,ry+.11,0); ridge.rotation.x=Math.PI/4; G.add(ridge);
+  for(const x of [-1.2,1.2]){ const br=new THREE.Mesh(new THREE.BoxGeometry(.06,.32,.06),S.frame); br.position.set(x,ry-.08,0); G.add(br); }
+  return G; }
 // punti di riferimento in vetta e galleria
 function summitFrame(){ const s0=LEN+16, O=new V(CX(s0),0,-s0); const fh=new V((CX(s0+1)-CX(s0-1))/2,0,-1).normalize(), rtv=new V(-fh.z,0,fh.x);
   return {fh,rtv,at:(d,ds)=>{ const p=O.clone().addScaledVector(rtv,d).addScaledVector(fh,ds); p.y=baseH(p.x,p.z); return p; }}; }
