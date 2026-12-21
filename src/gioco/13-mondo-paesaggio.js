@@ -87,12 +87,29 @@ function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, 
   // gallerie scavate nella roccia: guscio interno, montagna sopra, imbocchi
   for(const z of ZONES){ if(z.t!=='galleria') continue; const N=18, R=3.9, pos=[], posO=[], uv=[], rows=[];
     for(let s=z.a-1;s<=z.b+1;s+=1) rows.push(s);
-    for(const s of rows){ const cx=CX(s), g=baseH(cx,-s); for(let k=0;k<=N;k++){ const a=Math.PI*k/N, j=(vnoise(s*.7,k*1.3)-.5)*.35; pos.push(cx+Math.cos(a)*(R+j),g-1.1+Math.sin(a)*(R*.98+j),-s); uv.push(k/N*Math.PI*R/3,s/3); const Ro=R+3+vnoise(s*.25,k*.7)*4.5; posO.push(cx+Math.cos(a)*Ro*1.7,g-.6+Math.sin(a)*Ro*1.1,-s); } }
+    for(const s of rows){ const cx=CX(s), g=baseH(cx,-s); for(let k=0;k<=N;k++){ const a=Math.PI*k/N, j=(vnoise(s*.7,k*1.3)-.5)*.35; pos.push(cx+Math.cos(a)*(R+j),g-1.1+Math.sin(a)*(R*.98+j),-s); uv.push(k/N*Math.PI*R/3,s/3); const Ro=R+3+vnoise(s*.25,k*.7)*4.5; posO.push(cx+Math.cos(a)*Ro*1.7,g-.6+Math.sin(a)*Ro*1.35,-s); } }
     const idx=[]; for(let r=0;r<rows.length-1;r++) for(let k=0;k<N;k++){ const a=r*(N+1)+k, b=a+1, c=a+N+1, d=c+1; idx.push(a,c,b,b,c,d); }
     const mk2=(P,side)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:side?0x9a958c:0x6f675d,flatShading:!!side,map:tex('t_parete'),normalMap:groundNrm,normalScale:new THREE.Vector2(.6,.6),roughness:side?.95:.7,side:side?THREE.FrontSide:THREE.BackSide,envMapIntensity:.3})); }; /* roccia vera in foto (t_parete), più scura dentro: la galleria è scavata nella montagna */
-    const inn=mk2(pos,0); inn.material.side=THREE.DoubleSide; inn.receiveShadow=true; W.add(inn); const out=mk2(posO,1); out.material.side=THREE.DoubleSide; out.castShadow=true; out.receiveShadow=true; W.add(out);
-    for(const r of [0,rows.length-1]){ const P=[], I=[]; for(let k=0;k<=N;k++){ const o=(r*(N+1)+k)*3; P.push(pos[o],pos[o+1],pos[o+2],posO[o],posO[o+1],posO[o+2]); } for(let k=0;k<N;k++){ const a=k*2; I.push(a,a+1,a+2,a+1,a+3,a+2); }
-      const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); { const cx0=CX(rows[r]), U=[]; for(let q=0;q<P.length;q+=3) U.push((P[q]-cx0)/3,P[q+1]/3); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); } g.setIndex(I); g.computeVertexNormals(); const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x9a958c,map:tex('t_parete'),normalMap:groundNrm,normalScale:new THREE.Vector2(.6,.6),roughness:.95,side:THREE.DoubleSide,envMapIntensity:.3})); m.castShadow=m.receiveShadow=true; W.add(m); } /* v188: le facce della montagna intorno agli imbocchi erano senza foto (tinta unita marrone, segnalato da Moreno): ora roccia t_parete come il resto, a riquadri di 3 m */
+    const inn=mk2(pos,0); inn.material.side=THREE.DoubleSide; inn.receiveShadow=true; W.add(inn);
+    /* v188: agli imbocchi niente parete verticale (era una lastra marrone senza foto): come nelle foto vere la montagna scende a pendio
+       dal portale fino al dorso della galleria, roccia con chiazze d'erba. Il dorso esterno parte KO metri dentro, il pendio lo raccorda all'imbocco */
+    const NR=rows.length, KO=Math.min(8,Math.floor((NR-1)/3));
+    { const P2=[], U2=[], I2=[]; for(let r=KO;r<NR-KO;r++) for(let k=0;k<=N;k++){ const o=(r*(N+1)+k)*3; P2.push(posO[o],posO[o+1],posO[o+2]); U2.push(uv[(r*(N+1)+k)*2],uv[(r*(N+1)+k)*2+1]); }
+      for(let r=0;r<NR-2*KO-1;r++) for(let k=0;k<N;k++){ const a=r*(N+1)+k, b=a+1, c=a+N+1, d=c+1; I2.push(a,c,b,b,c,d); }
+      const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P2,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U2,2)); g.setIndex(I2); g.computeVertexNormals();
+      const out=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x9a958c,map:tex('t_parete'),normalMap:groundNrm,normalScale:new THREE.Vector2(.6,.6),roughness:.95,side:THREE.DoubleSide,envMapIntensity:.3})); out.castShadow=true; out.receiveShadow=true; W.add(out); }
+    for(const [r0,dir] of [[0,1],[NR-1,-1]]){ const r1=r0+dir*KO, M=6, P=[], U=[], C=[], I=[], cx0=CX(rows[r0]), g0=baseH(cx0,-rows[r0]);
+      for(let k=0;k<=N;k++){ const oi=(r0*(N+1)+k)*3; P.push(pos[oi],pos[oi+1],pos[oi+2]-dir*1.5); U.push((pos[oi]-cx0)/3,(pos[oi+1]-g0)/3); C.push(1,1,1); } /* primo anello: la volta della galleria, così tra l'arco della facciata e la volta c'è roccia e non un buco */
+      for(let j=0;j<=M;j++){ const t=j/M, tz=Math.pow(t,.7); for(let k=0;k<=N;k++){ const oi=(r0*(N+1)+k)*3, oo=(r1*(N+1)+k)*3, a=Math.PI*k/N;
+        const sx=cx0+Math.cos(a)*6.5, sy=g0-.6+Math.sin(a)*7.1, sz=pos[oi+2]-dir*1.5; /* il pendio parte da dietro la facciata di cemento (12,4 × 6,4 m): la facciata resta incassata nella montagna */
+        const x=lerp(sx,posO[oo],t), y=lerp(sy,posO[oo+1],t), z=lerp(sz,posO[oo+2],tz), bl=Math.sin(Math.PI*t), nz=vnoise(k*.9+r0,j*1.7)-.5, cxz=CX(-z);
+        const rx=x-cxz, ry=y-(g0-1.1), rl=Math.hypot(rx,ry)||1, bump=bl*(.9+nz*1.6); /* gobbe di roccia: il pendio non è liscio */
+        P.push(x+rx/rl*bump,Math.max(y+ry/rl*bump,baseH(x,z)-.4),z); U.push((x-cxz)/3,(y-g0)/3+(-z-rows[r0])*dir/3);
+        const gr=t>.15&&Math.sin(a)>.3?clamp((vnoise(k*.6+7,j*1.1+r0)-.38)*3.2,0,1):0; /* erba sui tratti meno ripidi, come sopra il portale vero */
+        C.push(lerp(1,.55,gr),lerp(1,.72,gr),lerp(1,.38,gr)); } }
+      for(let j=0;j<M+1;j++) for(let k=0;k<N;k++){ const a=j*(N+1)+k, b=a+1, c=a+N+1, d=c+1; I.push(a,c,b,b,c,d); }
+      const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setAttribute('color',new THREE.Float32BufferAttribute(C,3)); g.setIndex(I); g.computeVertexNormals();
+      const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xd2cbbd,vertexColors:true,map:tex('t_parete'),normalMap:groundNrm,normalScale:new THREE.Vector2(.7,.7),roughness:.95,side:THREE.DoubleSide,envMapIntensity:.3})); m.castShadow=m.receiveShadow=true; W.add(m); }
     // lampade da cantiere lungo le pareti: si vedono da lontano e danno luce vera vicino al mezzo
     { const lm=new THREE.MeshStandardMaterial({color:0xffe1a8,emissive:0xffc870,emissiveIntensity:3}); const bx=new THREE.BoxGeometry(.18,.12,.35);
       for(let s=z.a+4,i=0;s<z.b-2;s+=7,i++){ const sd=i%2?1:-1, cx=CX(s), g=baseH(cx,-s), p=new V(cx+sd*3.15,g+2.1,-s); const m=new THREE.Mesh(bx,lm); m.position.copy(p); W.add(m); GLAMPS.push(p); } }
