@@ -12,7 +12,7 @@ const joy={x:0,y:0,on:false}; { const J=$('#joy'), K=J.querySelector('i'); const
   J.addEventListener('pointerdown',e=>{ e.preventDefault(); joy.on=true; try{J.setPointerCapture(e.pointerId);}catch(_){} mv(e); }); J.addEventListener('pointermove',e=>{ if(joy.on) mv(e); });
   for(const t of ['pointerup','pointercancel','lostpointercapture']) J.addEventListener(t,()=>{ joy.on=false; joy.x=joy.y=0; K.style.setProperty('--jx','0px'); K.style.setProperty('--jy','0px'); }); }
 function updCamp(dt){
-  if(cs&&cs.lanL){ const n=cs.night||0; cs.lanL.intensity=n>.35?3.2*n:0; if(cs.obj_bulbs) cs.obj_bulbs.emissiveIntensity=n>.35?2.4:.3; }
+  if(cs&&cs.lanL){ const n=cs.night||0; cs.lanL.intensity=n>.35&&cs.lanL.userData.fol[0].visible?3.2*n:0; if(cs.obj_bulbs) cs.obj_bulbs.emissiveIntensity=n>.35?2.4:.3; }
   if(cs&&cs.step>0&&!cs.party&&!cs.sleeping&&save.voci){ cs.chatT=(cs.chatT??25)-dt; if(cs.chatT<0){ cs.chatT=40+Math.random()*40; const L=[['Costa','c_pesce'],['Mirco','m_ballo'],['Purcello','p_cassa'],['Costa','c_trote'],['Gusta','gu_c1','«Questa legna la trincio io, scansatevi»'],['Gusta','gu_c2','«Al Ranch la festa dura fino a mattina»'],['Renard','r_c1','«Domani sistemo tutto. Forse»'],['Linus','l_c1','«Mi sono bruciato col marshmallow. Classico»'],['Giacu','gi_c1','«Chi ha portato le birre? Io ho portato la sete»'],['Daniel','d_c1','«Aspettate, foto col drone prima di mangiare!»'],['Mirco','m_c1','«Stasera ballo come se non ci fosse un domani… e infatti domani non lavoro»'],['Costa','c_c1','«Salsiccia? No grazie, io aspetto il pesce»'],['Purcello','p_c1','«Chi perde a ballare dorme in tenda col Gusta»'],['Gabbah','g_c1','«Questa è la vita, ragazzi»']]; const U=cs.chatU||(cs.chatU=[]); const LL=L.filter(x=>!U.includes(x[1])); const q=(LL.length?LL:L)[Math.random()*(LL.length||L.length)|0]; U.push(q[1]); if(U.length>8) U.shift(); if(q[2]&&vBusy<performance.now()) toast('🔥 '+q[0],q[2]); say(q[0],'',q[1]); } }
   document.body.classList.toggle('incamp',!!cs&&cs.step>=0); { const show=!!cs&&cs.step>=0&&!cs.party&&!cs.mini&&!cs.walk&&!cs.sleeping; $('#tasks').hidden=!show; $('#mmap').hidden=!show; if(show) drawMap(); } $('#joy').hidden=!(cs&&cs.step>=0&&!cs.mini&&!cs.sleeping&&!cs.walk&&!cs.party&&$('#sheet').hidden);
   cs.t+=dt; cs.stepT+=dt; updUnload(dt); updPack(dt); updReq(dt); updStars(dt);
@@ -76,7 +76,7 @@ function updCamp(dt){
   cs.obj.ember.material.opacity=cs.lit?.55+Math.sin(cs.t*5)*.15:cs.fire*.3; cs.obj.halo.material.opacity=f*(.22+Math.sin(cs.t*13)*.04);
   if(cs.lit&&Math.random()<.3) emit(cs.C.clone().add(new V((Math.random()-.5)*.4,.8,(Math.random()-.5)*.4)),new V((Math.random()-.5)*.6,2.5+Math.random()*2,(Math.random()-.5)*.6),[1,.6,.2],{s:.04,life:1.2,k:3});
   if((cs.lit||cs.fire>0)&&Math.random()<dt*(cs.lit?5:9)) emit(cs.C.clone().add(new V(0,1.1,0)),new V((Math.random()-.5)*.3,.9,(Math.random()-.5)*.3),cs.lit?[.35,.33,.32]:[.75,.74,.72],{k:3,s:.5,g:4,a:.28,life:4});
-  if(cs.cool){ const nl=sstep(.35,.7,cs.night); cs.cool.userData.ll.intensity=nl*3; cs.cool.userData.lb.material.emissiveIntensity=nl*2; }
+  if(cs.cool){ const nl=sstep(.35,.7,cs.night); cs.cool.userData.ll.intensity=cs.cool.visible?nl*3:0; for(const L of [cs.cool.userData.ll,cs.lanL]) if(L&&L.userData.fol){ const [o,y]=L.userData.fol; L.position.copy(o.position); L.position.y+=y; } cs.cool.userData.lb.material.emissiveIntensity=nl*2; }
   updParts(dt);
   // fuoristrada fermo col freno a mano
   updPark(dt);

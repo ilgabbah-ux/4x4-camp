@@ -1,5 +1,5 @@
 let friendsDrink=false;
-function startParty(id){ const G=MUSIC.find(m=>m.id===id)||MUSIC[0]; setMoves(G.id); if(G.mp3) partySong(G.mp3); else musicStart(id);
+function startParty(id){ const G=MUSIC.find(m=>m.id===id)||MUSIC[0]; setMoves(G.id); if(G.id==='radio'&&AC) radioStart(.6); else if(G.mp3) partySong(G.mp3); else musicStart(id);
   cs.party={t:0,dur:42,score:[0,0,0,0],next:0,hit:new Set(),cd:0,notes:[],dance:0,drinks:0,id,maxc:0,np:0,nok:0,nm:0}; document.body.classList.add('partyOn'); $('#ptRes').hidden=true; $('#party').classList.remove('fever'); $('#ptSc').textContent='0';
   $('#party').hidden=false; $('#ctl').hidden=true; $('#obj').hidden=true; if(cs.obj.mk) cs.obj.mk.visible=false;
   const B=$('#ptBoard'); B.innerHTML=''; ['Tu',...FRIENDS.map(f=>f.n)].forEach((n,i)=>{ const r=el('div','prow2'+(i?'':' me')); r.append(el('span','',n)); const b=el('i'); b.append(el('u')); r.append(b); B.append(r); });
@@ -16,7 +16,8 @@ const MOVES={
  liscio:[['💃','casqué',11],['🌀','giro',1],['🙇','inchino',12],['👞','passo',6]],
  balcan:[['🎺','tromba',8],['🙌','braccia su',0],['🦵','calcio',3],['🌀','giro',1]],
  reggae:[['✌️','pace',9],['🌊','onda',13],['🙌','braccia su',0],['👣','passo',6]],
- techno:[['👊','pugno',9],['🤖','robot',5],['🙌','mani su',0],['🦘','salto',7]]};
+ techno:[['👊','pugno',9],['🤖','robot',5],['🙌','mani su',0],['🦘','salto',7]],
+ radio:[['🤘','corna',0],['🌀','giro',1],['👏','battimani',2],['🦘','salto',7]]};
 let MV=MOVES.v_folk; const MI=k=>k===4?'🍺 BEVI 🍺':MV[k][0]; const COLF=['ROSSA','BLU','GIALLA','VERDE'], COLM=['rosso','blu','giallo','verde'];
 const LNAM=k=>k===4?'dove vuoi 🍺':COLF[k]+' '+MV[k][0];
 function setMoves(id){ MV=MOVES[id]||MOVES.v_folk; MV.forEach((m,k)=>{ const l=document.querySelector(`#jdTrack .ln[data-k="${k}"]`), u=document.querySelector(`#jdTrack .rcp u[data-k="${k}"]`), b=document.querySelector(`.jp[data-k="${k}"]`); if(l) l.dataset.n=m[1]; if(u) u.textContent=m[0]; if(b) b.innerHTML=m[0]+'<small>'+m[1]+'</small>'; }); }

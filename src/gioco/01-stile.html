@@ -252,12 +252,13 @@ p{margin:0;line-height:1.5}
 .mudsp{position:absolute;pointer-events:none;z-index:-1;opacity:.85}
 @media (orientation:landscape) and (max-height:520px){ #over::before{background:var(--hero) 0 50%/auto 110vh no-repeat,#0b0b0c} #over::after{background:linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 30%,rgba(10,10,11,.85) 55%,#0b0b0c 75%)} }
 #tut{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 120px);z-index:8;width:min(calc(100vw - 32px),460px);pointer-events:none}
-.tcard{pointer-events:auto;background:linear-gradient(180deg,rgba(24,24,26,.96),rgba(12,12,13,.96));border:2px solid #d7262b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:6px}
+.tcard{pointer-events:auto;background:linear-gradient(180deg,rgba(24,24,26,.62),rgba(12,12,13,.62));transition:opacity .4s;border:2px solid #d7262b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:6px}
 .tstep{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#ff5a5f;font-weight:700}#tTitle{font-family:var(--fd);font-size:22px}#tText{font-size:15px;line-height:1.35;color:#e8e3d8}
 .tbar{height:5px;border-radius:3px;background:#2a2a2c;overflow:hidden}.tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d7262b,#ff5a5f);transition:width .3s}
 .tbtn{display:flex;justify-content:space-between;gap:8px}.tbtn button{padding:8px 14px;border-radius:10px;font-weight:700;background:rgba(255,255,255,.07)}#tNext{background:#d7262b;color:#fff}
 .tglow{outline:3px solid #ffd84a!important;outline-offset:3px;animation:tg 1s infinite alternate}@keyframes tg{to{outline-color:rgba(255,216,74,.2)}}
-@media (orientation:landscape) and (max-height:520px){ #tut{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:min(calc(100vw - 2*clamp(100px,15vw,140px) - 60px),440px)} #tText{font-size:13px} #tTitle{font-size:18px} }
+body.drv .tcard{opacity:.5} /* v187: in marcia il tutorial si fa più trasparente: il fuoristrada si vede */
+@media (orientation:landscape) and (max-height:520px){ #tut{top:var(--hb,92px);bottom:auto;width:min(calc(100vw - 2*clamp(100px,15vw,140px) - 60px),440px)} #tText{font-size:13px} #tTitle{font-size:18px} }
 #joy{position:absolute;z-index:3;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.02));border:2px solid rgba(255,255,255,.35);touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff6b6f,#b81d22);box-shadow:0 4px 0 #5e0c0f;transform:translate(var(--jx,0),var(--jy,0))}
 body.incamp .pedal{display:none}
