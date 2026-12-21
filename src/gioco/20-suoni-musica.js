@@ -323,7 +323,7 @@ function musicVol(v){ if(MUS) MUS.vol=v; if(MUS&&MUS.out&&AC) MUS.out.gain.setTa
    palinsesto del giorno in pal/AAAA-MM-GG.json agganciato all'orologio di Roma, tutti sentono lo stesso pezzo nello stesso momento.
    Due lettori audio che si passano il testimone, collegati al mixer del gioco (così le voci degli amici la abbassano e la pausa la ammutolisce). */
 const RBASE=/github\.io$/.test(location.hostname)?'/radio-edt/':'https://ilgabbah-ux.github.io/radio-edt/';
-const RDAY=new Map(); let RTL=[], RADIO=null;
+const RDAY=new Map(); let RTL=[], RADIO=null, radioWanted=false;
 const rRome=ms=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date(ms));
 const rAdd=(d,n)=>{ const x=new Date(d+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); };
 async function rLoad(d){ if(RDAY.has(d)) return RDAY.get(d);

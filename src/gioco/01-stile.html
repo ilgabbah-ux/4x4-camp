@@ -154,6 +154,7 @@ p{margin:0;line-height:1.5}
 #stB button.down{background:var(--segnale);color:#1a1209}
 .olink{color:var(--segnale);font-weight:700;font-size:16px}
 #tb{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 112px);display:flex;flex-direction:column;gap:6px;z-index:3}
+#radB{font-size:18px!important}#radB.on{background:#d7262b!important;border-color:#ff8a8d!important}
 #recB.on{background:#c0392b!important;animation:pul 1s infinite alternate}
 #tb button{pointer-events:auto;width:46px;height:46px;border-radius:12px;background:rgba(12,18,13,.72);border:1px solid rgba(239,230,210,.2);font-weight:700;font-size:12px;letter-spacing:.04em}
 .cb{min-height:40px;font-size:14px}
@@ -625,8 +626,8 @@ body.incamp #toast{border-left:3px solid #d7262b;border-radius:10px;font-family:
 body.incamp #toast small{font-family:var(--fc)}
 
 /* menu iniziale v113: logo sotto il mezzo, pulsanti tutti uguali, polvere solo sull'immagine */
-#ovSet{font:700 14px/1 var(--fc);color:#cfc9bd;background:none;border:0;padding:6px 10px;width:auto!important;margin:0 auto!important;min-height:0;opacity:.85}
-#ovSet.on{color:#f2b43b}
+#ovSet,#ovRad{font:700 14px/1 var(--fc);color:#cfc9bd;background:none;border:0;padding:6px 10px;width:auto!important;margin:0 auto!important;min-height:0;opacity:.85}
+#ovSet.on,#ovRad.on{color:#f2b43b}
 .inIc{font-size:56px;line-height:1}.inDots{display:flex;gap:6px}.inDots i{width:8px;height:8px;border-radius:50%;background:#555}.inDots i.on{background:#f2c230}
 /* menu 4x4: canvas allineato alla foto (stesso zoom lento), lamiera mandorlata, bulloni, battistrada, scossone e schizzi alla partenza */
 #ovFx{inset:-3%!important;width:106%!important;height:106%!important;animation:kb 30s ease-in-out infinite alternate;z-index:0!important}
@@ -710,7 +711,7 @@ body.incamp #toast small{font-family:var(--fc)}
 #garMenu{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:max(8px,env(safe-area-inset-top,0px));z-index:6;width:auto!important;min-height:34px!important;padding:6px 12px!important;border-radius:10px;font:800 13px/1 var(--fc)!important;letter-spacing:.04em;text-transform:uppercase;background:rgba(12,13,15,.74)!important;color:#f1ece2!important;border:1px solid rgba(255,255,255,.24)!important;transform:none!important;box-shadow:none!important}
 #gar.det #garMenu{display:none}
 #gar .ghead{padding-top:32px} /* spazio per il tasto Menù sopra il logo */
-@media (orientation:landscape) and (max-height:520px){ #over .card{padding:8px 12px!important;gap:5px!important;max-height:calc(100vh - 8px);overflow:auto} #over .brand{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:10px} #over .brand img{width:min(15vw,96px)!important} #over .brand .pie{font-size:19px!important;padding:3px 12px!important;margin:0!important} #over #ovSave{padding-top:5px!important;padding-bottom:5px!important} #over #ovPlay{padding:6px 10px!important;font-size:20px!important} #over #ovDaily{padding-top:5px!important;padding-bottom:5px!important} #over #ovSet{min-height:0!important;padding:2px 8px!important} #over #ovVer{display:none} #over .card::after{display:none!important} } /* in orizzontale logo e nome affiancati: il pannello sta nello schermo */
+@media (orientation:landscape) and (max-height:520px){ #over .card{padding:8px 12px!important;gap:5px!important;max-height:calc(100vh - 8px);overflow:auto} #over .brand{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:10px} #over .brand img{width:min(15vw,96px)!important} #over .brand .pie{font-size:19px!important;padding:3px 12px!important;margin:0!important} #over #ovSave{padding-top:5px!important;padding-bottom:5px!important} #over #ovPlay{padding:6px 10px!important;font-size:20px!important} #over #ovDaily{padding-top:5px!important;padding-bottom:5px!important} #over #ovSet,#over #ovRad{min-height:0!important;padding:2px 8px!important} #over #ovVer{display:none} #over .card::after{display:none!important} } /* in orizzontale logo e nome affiancati: il pannello sta nello schermo */
 @media (orientation:portrait){ #over{padding-top:31vh!important} #over .brand img{width:min(27vw,125px)!important} #over .brand .sub{display:none!important} #over .card{gap:8px!important} } /* in verticale le quattro voci stanno tutte nello schermo senza scorrere */
 /* v184: menù in stile metallo e fango, pezzi grafici fatti con Higgsfield (src/embed/img/ui_*.webp) */
 #over .card{background:linear-gradient(180deg,rgba(8,8,9,.55),rgba(8,8,9,.25)),var(--ui_bg) center/cover,#0d0d0e!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:2px solid #3c3f44!important;box-shadow:0 0 0 1px #000,inset 0 2px 0 rgba(255,140,40,.35),0 20px 50px rgba(0,0,0,.7)!important;box-sizing:border-box!important}
@@ -734,7 +735,7 @@ body.incamp #toast small{font-family:var(--fc)}
 #ovSprint>span:nth-child(2){flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:6px 10px;border-radius:6px 0 0 6px}#ovSprint>span:nth-child(2) b{font:italic 900 20px/1 var(--fc);text-transform:uppercase;letter-spacing:.03em}
 #ovSprint .spGo{align-self:stretch;justify-content:center;background:linear-gradient(180deg,#26282c,#141518);padding:6px 8px;border-radius:0 6px 6px 0;margin-left:0!important}
 #ovSprint .go{background:none!important;border:0!important;border-image:var(--ui_giallo) 60 90 fill / 12px 16px stretch!important;padding:8px 12px!important;font:italic 800 13px/1 var(--fc)!important;text-transform:uppercase;color:#1a1505!important}
-#over #ovSet{font:italic 700 14px/1 var(--fc);text-transform:uppercase;letter-spacing:.05em}
+#over #ovSet,#over #ovRad{font:italic 700 14px/1 var(--fc);text-transform:uppercase;letter-spacing:.05em}
 #loadP{background-size:cover!important;background-position:center 30%,22% 50%!important}
 #over #ovPlay .pT{display:flex;align-items:center;gap:12px}#over #ovPlay .flag{width:50px;height:46px;background:var(--ui_ic_bandiera) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 #over #ovPlay small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important}
