@@ -85,6 +85,7 @@ function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, 
     const lake=new THREE.Mesh(new THREE.CircleGeometry(6.5,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2d5f74,roughness:.05,metalness:.1,transparent:true,opacity:.85,normalMap:waterNrm,normalScale:new THREE.Vector2(.25,.25),envMapIntensity:1.3})); lake.position.copy(at(-13,11)).add(new V(0,.04,0)); lake.scale.set(1,1,.7); W.add(lake); waters.push(lake);
     }
   // gallerie scavate nella roccia: guscio interno, montagna sopra, imbocchi
+  const SAR=(a,k)=>{ const c=Math.cos(a), sn=Math.sin(a); return [5.4*k*Math.sign(c)*Math.pow(Math.abs(c),.6),-.6+(5.5*k)*Math.pow(Math.abs(sn),.6)]; }; /* sagoma della facciata dei portali: rettangolo con le spalle arrotondate, 10,8 × 4,9 m sopra la strada */
   for(const z of ZONES){ if(z.t!=='galleria') continue; const N=18, R=3.9, pos=[], posO=[], uv=[], rows=[];
     for(let s=z.a-1;s<=z.b+1;s+=1) rows.push(s);
     for(const s of rows){ const cx=CX(s), g=baseH(cx,-s); for(let k=0;k<=N;k++){ const a=Math.PI*k/N, j=(vnoise(s*.7,k*1.3)-.5)*.35; pos.push(cx+Math.cos(a)*(R+j),g-1.1+Math.sin(a)*(R*.98+j),-s); uv.push(k/N*Math.PI*R/3,s/3); const Ro=R+3+vnoise(s*.25,k*.7)*4.5; posO.push(cx+Math.cos(a)*Ro*1.7,g-.6+Math.sin(a)*Ro*1.35,-s); } }
@@ -99,9 +100,10 @@ function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, 
       const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P2,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U2,2)); g.setIndex(I2); g.computeVertexNormals();
       const out=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x9a958c,map:tex('t_parete'),normalMap:groundNrm,normalScale:new THREE.Vector2(.6,.6),roughness:.95,side:THREE.DoubleSide,envMapIntensity:.3})); out.castShadow=true; out.receiveShadow=true; W.add(out); }
     for(const [r0,dir] of [[0,1],[NR-1,-1]]){ const r1=r0+dir*KO, M=6, P=[], U=[], C=[], I=[], cx0=CX(rows[r0]), g0=baseH(cx0,-rows[r0]);
-      for(let k=0;k<=N;k++){ const oi=(r0*(N+1)+k)*3; P.push(pos[oi],pos[oi+1],pos[oi+2]-dir*1.5); U.push((pos[oi]-cx0)/3,(pos[oi+1]-g0)/3); C.push(1,1,1); } /* primo anello: la volta della galleria, così tra l'arco della facciata e la volta c'è roccia e non un buco */
-      for(let j=0;j<=M;j++){ const t=j/M, tz=Math.pow(t,.7); for(let k=0;k<=N;k++){ const oi=(r0*(N+1)+k)*3, oo=(r1*(N+1)+k)*3, a=Math.PI*k/N;
-        const sx=cx0+Math.cos(a)*6.5, sy=g0-.6+Math.sin(a)*7.1, sz=pos[oi+2]-dir*1.5; /* il pendio parte da dietro la facciata di cemento (12,4 × 6,4 m): la facciata resta incassata nella montagna */
+      const se0=rows[r0], th=(dir>0?0:Math.PI)-Math.atan2(CX(se0+1)-CX(se0-1),2), cT=Math.cos(th), sT=Math.sin(th), Wp=(lx,ly,lz)=>[cx0+lx*cT+lz*sT,g0+ly,-se0-lx*sT+lz*cT]; /* stesse coordinate della facciata (girata come la strada) */
+      for(const [kk,lz] of [[.97,-.5],[1.05,.75]]) for(let k=0;k<=N;k++){ const [ox,oy]=SAR(Math.PI*k/N,kk), q=Wp(ox,oy,lz); P.push(...q); U.push(ox/3,oy/3); C.push(1,1,1); } /* v189: anello dietro la facciata e labbro di roccia appena davanti ai suoi bordi: la facciata è incassata nella montagna, non appoggiata */
+      for(let j=1;j<=M;j++){ const t=j/M, tz=Math.pow(t,.7); for(let k=0;k<=N;k++){ const oi=(r0*(N+1)+k)*3, oo=(r1*(N+1)+k)*3, a=Math.PI*k/N;
+        const [lx0,ly0]=SAR(a,1.05), [sx,sy0,sz]=Wp(lx0,ly0,.75), sy=sy0; /* il pendio parte dal labbro intorno alla facciata */
         const x=lerp(sx,posO[oo],t), y=lerp(sy,posO[oo+1],t), z=lerp(sz,posO[oo+2],tz), bl=Math.sin(Math.PI*t), nz=vnoise(k*.9+r0,j*1.7)-.5, cxz=CX(-z);
         const rx=x-cxz, ry=y-(g0-1.1), rl=Math.hypot(rx,ry)||1, bump=bl*(.9+nz*1.6); /* gobbe di roccia: il pendio non è liscio */
         P.push(x+rx/rl*bump,Math.max(y+ry/rl*bump,baseH(x,z)-.4),z); U.push((x-cxz)/3,(y-g0)/3+(-z-rows[r0])*dir/3);
@@ -117,10 +119,12 @@ function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, 
     { const cm=new THREE.MeshStandardMaterial({color:0x8f897c,roughness:.85,map:groundMap}), net=new THREE.MeshStandardMaterial({color:0x6f8a2a,roughness:.9,transparent:true,opacity:.55,side:THREE.DoubleSide});
       /* costoloni di cemento tolti: la Galleria dei Saraceni è scavata nella roccia viva, e dalla telecamera sembravano lame chiare di traverso */
       /* rete verde da cantiere tolta: dal posto di guida sembrava una striscia d'erba lungo il muro */
-      for(const [se,dir] of [[z.a-1,1],[z.b+1,-1]]){ const cx=CX(se), g=baseH(cx,-se), P=new THREE.Group(); const shape=new THREE.Shape(); shape.moveTo(-6.2,-.6); shape.lineTo(6.2,-.6); shape.lineTo(6.2,6.4); shape.lineTo(-6.2,6.4); shape.lineTo(-6.2,-.6);
-        const hole=new THREE.Path(); hole.moveTo(-3.55,-.6); hole.lineTo(-3.55,1.9); hole.absarc(0,1.9,3.55,Math.PI,0,true); hole.lineTo(3.55,-.6); hole.lineTo(-3.55,-.6); shape.holes.push(hole);
-        const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.9,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0xb5ae9e,roughness:.9,map:groundMap})); fr.position.z=-.45; P.add(fr);
-        for(const x of [-4.9,4.9]){ const md=new THREE.Mesh(new THREE.TorusGeometry(.65,.13,6,20),fr.material); md.position.set(x,4.3,.5); P.add(md); const pl=new THREE.Mesh(new THREE.BoxGeometry(1.3,2.6,.25),fr.material); pl.position.set(x,2.2,.5); P.add(pl); }
+      for(const [se,dir] of [[z.a-1,1],[z.b+1,-1]]){ const cx=CX(se), g=baseH(cx,-se), P=new THREE.Group(); const shape=new THREE.Shape(); /* v189: facciata come quella vera: più bassa e stretta, spalle arrotondate, foro uguale alla volta della galleria */
+        for(let k=0;k<=24;k++){ const [x,y]=SAR(Math.PI*k/24,1); if(k) shape.lineTo(x,y); else shape.moveTo(x,y); } const ha=Math.asin(.5/3.85); for(let k=0;k<=24;k++){ const an=Math.PI-ha-(Math.PI-2*ha)*k/24; shape.lineTo(Math.cos(an)*3.85,-1.1+Math.sin(an)*3.85); } shape.lineTo(5.4,-.6); /* sagoma a U: il foro dell'arco fa parte del contorno (un foro che tocca il bordo non si triangola) */
+        const fg=new THREE.ExtrudeGeometry(shape,{depth:.9,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:1}); { const u=fg.attributes.uv; for(let q=0;q<u.count;q++) u.setXY(q,u.getX(q)*.55,u.getY(q)*.55); }
+        const fm=new THREE.MeshStandardMaterial({color:0xebe5d9,roughness:.88,map:tex('t_parete'),normalMap:groundNrm,normalScale:new THREE.Vector2(.25,.25)}); const fr=new THREE.Mesh(fg,fm); fr.position.z=-.45; P.add(fr);
+        const rim=new THREE.Mesh(new THREE.TorusGeometry(4.05,.2,6,28,Math.PI-2*ha),fm); rim.rotation.z=ha; rim.position.set(0,-1.1,.5); P.add(rim); /* cornice dell'arco */
+        for(const x of [-4.1,4.1]){ const md=new THREE.Mesh(new THREE.TorusGeometry(.5,.12,6,20),fm); md.position.set(x,3.1,.5); P.add(md); const dk=new THREE.Mesh(new THREE.CircleGeometry(.5,20),new THREE.MeshStandardMaterial({color:0xc9c2b2,roughness:.95})); dk.position.set(x,3.1,.47); P.add(dk); } /* medaglioni tondi */
         P.position.set(cx,g,-se); P.rotation.y=(dir>0?0:Math.PI)-Math.atan2(CX(se+1)-CX(se-1),2); P.traverse(m=>{ if(m.isMesh){ m.castShadow=m.receiveShadow=true; } }); W.add(P); } }
     sign('Galleria dei Saraceni','876 m · lampade da cantiere',(()=>{ const s=z.a-6, x=CX(s)+4.2; return new V(x,baseH(x,-s),-s); })(),0); }
 }
