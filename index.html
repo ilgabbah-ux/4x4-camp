@@ -776,6 +776,25 @@ body.incamp #toast small{font-family:var(--fc)}
 #loadP .lpGo{position:absolute;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;background:var(--ui_gomma) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7));animation:lpRoll 6s cubic-bezier(.2,.7,.3,1) forwards,lpSpin .5s linear infinite}
 @keyframes lpRoll{from{left:calc(6.8% + 86.4% * .05)}to{left:calc(6.8% + 86.4% * .92)}}@keyframes lpSpin{to{rotate:360deg}}
 @keyframes lpTread{to{background-position:0 0,28px 0}}
+/* v190: comandi a tasti (Impostazioni → Comandi di guida): marce normali/ridotte a sinistra, freno e gas a destra */
+#marce{display:none}
+.sens.cm small{display:block;font-size:11px;font-weight:600;opacity:.8;line-height:1.2}
+body.tasti #lowB{display:none}
+body.tasti #ctl{display:grid;grid-template:"marce cen brk" auto "marce cen gas" auto / auto minmax(0,1fr) auto;gap:10px;align-items:end}
+body.tasti #marce{grid-area:marce;display:flex;flex-direction:column;gap:8px;width:clamp(86px,25vw,120px);pointer-events:none}
+body.tasti .cen{grid-area:cen;justify-self:center;width:100%}body.tasti #brk{grid-area:brk}body.tasti #gas{grid-area:gas}
+#marce button{pointer-events:auto;touch-action:manipulation;height:clamp(52px,9vh,70px);border-radius:14px;font:800 14px/1 var(--fc);letter-spacing:.03em;text-transform:uppercase;color:#efe6d2;background:rgba(20,22,18,.55);border:2px solid rgba(239,230,210,.35);backdrop-filter:blur(2px)}
+#marce button.on{background:#d7262b;border-color:#ff5a5f;color:#fff}
+body.tasti #brk{height:clamp(76px,12vh,100px)}body.tasti #gas{height:clamp(100px,16vh,130px)}
+body.tasti:not(.incamp) #stB{justify-content:flex-start;gap:8px;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 2*clamp(52px,9vh,70px) + 20px)}
+body.tasti:not(.incamp) #stB button{width:clamp(60px,17vw,76px)}
+body.incamp #marce{display:none!important}
+@media (orientation:landscape) and (max-height:520px){
+ body.tasti #ctl{grid-template:"marce cen brk gas" auto / auto minmax(0,1fr) auto auto}
+ body.tasti #marce{width:clamp(96px,14vw,130px)}#marce button{height:clamp(40px,13vh,54px)}
+ body.tasti #brk,body.tasti #gas{height:clamp(96px,34vh,140px)!important}
+ body.tasti:not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 2*clamp(40px,13vh,54px) + 18px)}
+}
 </style>
 
 <div id="app">
@@ -796,6 +815,7 @@ body.incamp #toast small{font-family:var(--fc)}
   <div id="pace" hidden><b id="paceI"></b><div><strong id="paceN"></strong><span id="paceD"></span><small id="paceT"></small></div></div>
   <div id="incl" hidden><div class="ib"><i></i><b class="w0"></b><b class="w1"></b></div><span id="inclT">0°</span><em id="inclW"></em><div id="w4"><u></u><s></s><s></s><s></s><s></s></div></div>
   <div id="ctl" hidden>
+    <div id="marce" role="group" aria-label="Marce"><button data-g="alta">Normali</button><button data-g="ridotte">Ridotte</button></div>
     <button class="pedal" id="brk">FRENO<small>tieni = retro</small></button>
     <div class="cen">
       <button class="cb help" id="chainB" hidden>⛓️ Monta le catene<br><small>fermo · 20 secondi</small></button><button class="cb help" id="ristB" hidden>☕ Caffè corretto<br><small>al ristoro: si sistema il mezzo</small></button><button class="cb help" id="helpB" hidden>Chiama Purcello<br><small>strop · cassa di birra</small></button>
@@ -883,6 +903,7 @@ body.incamp #toast small{font-family:var(--fc)}
       <button class="ghost" id="pSet">⚙️ Impostazioni</button>
       <button class="ghost" id="pGar">Torna al garage</button>
       <button class="ghost inst" id="instB2">📲 Metti il gioco nella Home</button>
+      <div class="sens cm"><span>Comandi di guida</span><button data-k="pedali">Pedali<small>come sempre</small></button><button data-k="tasti">Tasti<small>marce a sinistra, gas a destra</small></button></div>
       <div class="sens sm"><span>Come sterzi</span><button data-m="tilt">📱 Inclina</button><button data-m="frecce">◀ ▶ Frecce</button></div>
       <div class="sens cr"><span>Crawl in ridotte</span><button data-c="1">Sì: gas = velocità</button><button data-c="0">No</button></div>
       <div class="sens ac"><span>Inquadrature sugli ostacoli</span><button data-a="1">Sì</button><button data-a="0">No</button></div>
@@ -918,7 +939,7 @@ body.incamp #toast small{font-family:var(--fc)}
       <div id="ovDaily" hidden></div>
       <div id="ovWeek" hidden></div>
       <div id="ovMis" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 189</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 190</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>
@@ -2672,7 +2693,7 @@ function toggleLock(){ if(!st.lock&&Math.abs(st.vel.dot(fw))>6){ toast('Rallenta
 function updLockB(){ const B=$('#lkB'); if(!B) return; B.textContent=st.lock?'🔒 Bloccato':'🔓 Blocco'; B.classList.toggle('lk',!!st.lock); }
 $('#lkB').addEventListener('click',toggleLock);
 function toggleLow(){ if(st.vel.length()>1){ toast('Fermati prima','le ridotte si inseriscono da fermo'); return; } st.gear=st.gear==='alta'?'ridotte':'alta'; if(st.gear==='ridotte') st.awd=true; toast(st.gear==='ridotte'?'Ridotte inserite':'Marce alte',st.gear==='ridotte'?'tanta forza, fino a 25 km/h':'fino a 80 km/h'); }
-$('#lowB').addEventListener('click',toggleLow); function toggleLF(){ save.lowFast=!save.lowFast; persist(); toast(save.lowFast?'🐇 Ridotte veloci':'🐢 Ridotte lente',save.lowFast?'fino a '+Math.round(Math.max(2.5,ENG.vl*.97)*3.6)+' km/h: per i tratti facili':'fino a 10 km/h: per ostacoli e pietraie'); } $('#lfB').addEventListener('click',toggleLF);
+$('#lowB').addEventListener('click',toggleLow); for(const b of $('#marce').children) b.addEventListener('click',()=>{ if(st.gear!==b.dataset.g) toggleLow(); }); function toggleLF(){ save.lowFast=!save.lowFast; persist(); toast(save.lowFast?'🐇 Ridotte veloci':'🐢 Ridotte lente',save.lowFast?'fino a '+Math.round(Math.max(2.5,ENG.vl*.97)*3.6)+' km/h: per i tratti facili':'fino a 10 km/h: per ostacoli e pietraie'); } $('#lfB').addEventListener('click',toggleLF);
 const PURC=['Ancora piantato? Aggancio la strop, tu metti in folle… e mi devi una cassa di birra!','Aggancio la strop, tu metti in folle!','Ti tiro fuori io, come sempre.','Ancora piantato? Una cassa di birra, eh!','Tieni dritto e non frenare!','Lo sapevo, ero già qui dietro la curva.'];
 function doUprig(){ const e=new THREE.Euler().setFromQuaternion(st.q,'YXZ'); /* ti rimette in piedi su un punto sicuro PRIMA del passaggio dove ti sei ribaltato: prima ti posava dov'eri, anche in mezzo a un twist, e ripartivi già piantato */ const s0=clamp(-st.pos.z,2,LEN-2); let sU=s0; if(zoneAt(s0).t!=='galleria'&&!safeOk(s0,0)){ out: for(const [lv,far] of [[0,12],[1,25],[2,25],[0,70],[1,70],[2,70]]) for(let d=1;d<=far;d++){ if(s0-d>2&&safeOk(s0-d,lv)){ sU=s0-d; break out; } } } const mv=sU!==s0, x=CX(sU), dx=CX(sU+2)-CX(sU-2), p1=mv?new V(x,0,-sU):new V(st.pos.x+(x-st.pos.x)*(zoneAt(st.s).t==='galleria'?1:.6),0,st.pos.z); p1.y=height(p1.x,p1.z)+RW+LN-.198-MOUNTY+.05; st.uprig={t:0,mv,lift:.9+Math.min(2.2,(s0-sU)*.06),p0:st.pos.clone(),q0:st.q.clone(),p1,q1:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.atan2(-dx,4),0))}; 
 }
@@ -4147,7 +4168,7 @@ const TUT=[
  {t:'Il gas',x:'Tutorial veloce: 6 passi, lo salti quando vuoi e lo rivedi dalla pausa (II). Tieni premuto il pedale verde GAS: in basso vai piano, in alto dai tutto. Arriva a 10 km/h.',el:'#gas',ok:()=>Math.abs(st.vel.dot(fw))*3.6>10},
  {t:'Lo sterzo',x:matchMedia('(pointer:coarse)').matches?'Inclina il telefono a destra e a sinistra come un volante (o trascina il dito sullo schermo).':'Usa le frecce ◀ ▶ o A/D per sterzare.',ok:()=>Math.abs(st.steer)>.25},
  {t:'Freno e retromarcia',x:'Il pedale rosso FRENO frena; tenuto premuto da fermo fa la retromarcia. Fermati del tutto.',el:'#brk',ok:()=>Math.abs(st.vel.dot(fw))<.6&&st.brkOn},
- {t:'Le ridotte',x:'Da fermo premi INSERISCI RIDOTTE: più forza, meno velocità. Servono in salita, nelle pietraie e nel fango.',el:'#lowB',ok:()=>st.gear==='ridotte'},
+ {t:'Le ridotte',x:'Da fermo premi RIDOTTE: più forza, meno velocità. Servono in salita, nelle pietraie e nel fango.',get el(){ return save.ctlMode==='tasti'?'#marce':'#lowB'; },ok:()=>st.gear==='ridotte'},
  {t:'4x4, bloccaggio e gomme',x:'Tieni la 4x4 inserita nel fango e sui sassi; il BLOCCAGGIO si mette nei twist e sui gradoni. Da fermo puoi sgonfiare le gomme per avere più presa.',el:'#awdB',btn:true,ok:()=>false},
  {t:'Se resti bloccato',x:'Purcello ti tira fuori (costa una birra), col verricello fai da solo, se ti ribalti ti rimettono in piedi. A un terzo e a due terzi ci sono i 🚩 punti di controllo. CAM cambia la vista. In cima: campo e festa. Buon giro!',btn:true,ok:()=>false,last:true}];
 let tutI=-1, tutT=0;
@@ -4162,7 +4183,7 @@ function hud(sp){ if(!(st.hbT>0)){ st.hbT=1; const r=$('#hud').getBoundingClient
   $('#hS').textContent=Math.round(Math.abs(sp)*3.6); { /* in marcia i tasti si fanno trasparenti e lasciano vedere strada e retrovisore; da fermo o a passo d'uomo tornano pieni */ const fast=Math.abs(sp)>2.4&&!st.done&&!st.winch&&!st.rescue; st.drvT=fast?(st.drvT||0)+1:0; document.body.classList.toggle('drv',st.drvT>18); }
   const g=$('#hG'); g.textContent=(st.gear==='ridotte'?'RIDOTTE':'ALTA')+' · '+PRESS[pressure]+' bar'; g.classList.toggle('low',st.gear==='ridotte');
   $('#awdB').textContent=st.awd?'4x4':'2WD'; $('#awdB').classList.toggle('on',!st.awd);
-  $('#lowB').textContent=st.gear==='ridotte'?'Ridotte ✓':'Ridotte'; { const lf=$('#lfB'), on=st.gear==='ridotte'&&save.crawl!==false; if(lf.hidden===on) lf.hidden=!on; const tx=save.lowFast?'🐇 '+Math.round(Math.max(2.5,ENG.vl*.97)*3.6):'🐢 10'; if(lf.textContent!==tx) lf.textContent=tx; lf.classList.toggle('on',!!save.lowFast); } $('#lowB').classList.toggle('on',st.gear==='ridotte');
+  $('#lowB').textContent=st.gear==='ridotte'?'Ridotte ✓':'Ridotte'; { const lf=$('#lfB'), on=st.gear==='ridotte'&&save.crawl!==false; if(lf.hidden===on) lf.hidden=!on; const tx=save.lowFast?'🐇 '+Math.round(Math.max(2.5,ENG.vl*.97)*3.6):'🐢 10'; if(lf.textContent!==tx) lf.textContent=tx; lf.classList.toggle('on',!!save.lowFast); } $('#lowB').classList.toggle('on',st.gear==='ridotte'); for(const b of $('#marce').children) b.classList.toggle('on',b.dataset.g===st.gear);
   $('#presB').textContent=`Gomme ${PRESS[pressure]} bar`; $('#presB').hidden=!(Math.abs(sp)<1&&!st.done&&!st.winch);
   { const z=zoneAt(st.s); $('#hT').textContent=(z.lab&&st.surf!=='erba'?z.lab:LABEL[st.surf])||''; }
   { const tp=TIPS[st.surf]; $('#hI').textContent=`${e.x>0?'▲':'▼'} ${Math.abs(Math.round(e.x*57.3))}° · rollio ${Math.abs(Math.round(e.z*57.3))}°`+(tp?' · '+tp:''); $('#hT').parentNode.classList.toggle('warn',HARDS.has(st.surf)); }
@@ -4247,14 +4268,15 @@ function startRun(){ auInit(); clipStop(false); st.clipT=0; st.sprint=null; { co
   $('#hud').hidden=false; $('#hud2').hidden=false; $('#ctl').hidden=false; $('#tb').hidden=false; $('#lowB').hidden=false;
   clearSplats(); placeFriendCars(); for(const o of OBST){ o.said=false; o.cut=0; } st.camCut=null; st.snowSaid=false; st.dmgW={}; st.dmg0={...st.dmg}; st.ippoSaid=0; st.cumSaid=0; st.cumWarn=0; st.chainsOn=false; st.chainsT=0; $('#chainB').hidden=true; st.ristDone=0; st.ristSaid=0; st.ristMiss=0; st.ristW=0; st.lock=false; if(typeof updLockB==='function') updLockB(); st.flipSeq=null; pur.visible=false; strop.visible=false; TR._pudO=null; st.pudSaid=0; Object.assign(st,{chk:null,uprig:null,drone:null,droneDone:false,panoSaid:false,awd:true,progS:0,progT:0,running:true,done:false,rescue:null,time:0,dirt:save.dirt||0,water:0,sink:0,rescues:0,paused:false,gear:'alta',dmg:{...save.dmg}}); reset(4); campMode=false; ghostStart(); clearRuts(); skyNow=-1; setSky(TR.night?1:0); lightsUpd(); $('#hq').hidden=false; setTimeout(()=>{ if(!save.tutDone) tutStart(); else showHelp('guida'); },400); }
 // pausa
-function sensUI(){ document.querySelectorAll('.sens:not(.sm):not(.cr):not(.vb):not(.ac) button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(save.sens||1))); }
-function optUI(){ document.querySelectorAll('.sens.sm button').forEach(b=>b.classList.toggle('on',b.dataset.m===(save.steerMode||'tilt'))); document.querySelectorAll('.sens.cr button').forEach(b=>b.classList.toggle('on',(b.dataset.c==='1')===(save.crawl!==false))); document.querySelectorAll('.sens.vb button').forEach(b=>b.classList.toggle('on',(b.dataset.b==='1')===(save.vib!==false))); document.querySelectorAll('.sens.ac button').forEach(b=>b.classList.toggle('on',(b.dataset.a==='1')===(save.autoCam!==false))); }
+function sensUI(){ document.querySelectorAll('.sens:not(.cm):not(.sm):not(.cr):not(.vb):not(.ac) button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(save.sens||1))); }
+function optUI(){ const cm=save.ctlMode==='tasti'?'tasti':'pedali'; document.body.classList.toggle('tasti',cm==='tasti'); document.querySelectorAll('.sens.cm button').forEach(b=>b.classList.toggle('on',b.dataset.k===cm)); document.querySelectorAll('.sens.sm button').forEach(b=>b.classList.toggle('on',b.dataset.m===(save.steerMode||'tilt'))); document.querySelectorAll('.sens.cr button').forEach(b=>b.classList.toggle('on',(b.dataset.c==='1')===(save.crawl!==false))); document.querySelectorAll('.sens.vb button').forEach(b=>b.classList.toggle('on',(b.dataset.b==='1')===(save.vib!==false))); document.querySelectorAll('.sens.ac button').forEach(b=>b.classList.toggle('on',(b.dataset.a==='1')===(save.autoCam!==false))); }
+document.querySelectorAll('.sens.cm button').forEach(b=>b.addEventListener('click',()=>{ save.ctlMode=b.dataset.k; persist(); optUI(); const t=save.ctlMode==='tasti'; toast(t?'Comandi a tasti':'Comandi a pedali',t?'marce a sinistra, freno e gas a destra':'freno a sinistra, gas a destra'); }));
 document.querySelectorAll('.sens.ac button').forEach(b=>b.addEventListener('click',()=>{ save.autoCam=b.dataset.a==='1'; persist(); optUI(); }));
-document.querySelectorAll('.sens.sm button').forEach(b=>b.addEventListener('click',()=>{ save.steerMode=b.dataset.m; persist(); optUI(); toast(b.dataset.m==='frecce'?'Sterzo con le frecce':'Sterzo inclinando il telefono',b.dataset.m==='frecce'?'◀ ▶ sopra i pedali':'come un volante'); }));
+document.querySelectorAll('.sens.sm button').forEach(b=>b.addEventListener('click',()=>{ save.steerMode=b.dataset.m; persist(); optUI(); toast(b.dataset.m==='frecce'?'Sterzo con le frecce':'Sterzo inclinando il telefono',b.dataset.m==='frecce'?(save.ctlMode==='tasti'?'◀ ▶ sopra le marce':'◀ ▶ sopra i pedali'):'come un volante'); }));
 document.querySelectorAll('.sens.cr button').forEach(b=>b.addEventListener('click',()=>{ save.crawl=b.dataset.c==='1'; persist(); optUI(); }));
 document.querySelectorAll('.sens.vb button').forEach(b=>b.addEventListener('click',()=>{ save.vib=b.dataset.b==='1'; persist(); optUI(); vib(40); }));
 setTimeout(optUI,0);
-document.querySelectorAll('.sens:not(.sm):not(.cr):not(.vb):not(.ac) button').forEach(b=>b.addEventListener('click',()=>{ save.sens=+b.dataset.v; persist(); sensUI(); toast('Sterzo '+b.textContent.toLowerCase(),'vale anche per le prossime uscite'); })); sensUI();
+document.querySelectorAll('.sens:not(.cm):not(.sm):not(.cr):not(.vb):not(.ac) button').forEach(b=>b.addEventListener('click',()=>{ save.sens=+b.dataset.v; persist(); sensUI(); toast('Sterzo '+b.textContent.toLowerCase(),'vale anche per le prossime uscite'); })); sensUI();
 function clearTouches(){ drag=null; dragS=0; for(const k of ['gas','brk','l','r']) pad[k]=false; document.querySelectorAll('.down').forEach(e=>e.classList.remove('down')); $('#gas').style.setProperty('--gv','0%'); }
 addEventListener('blur',()=>clearTouches());
 function pause(){ clearTouches(); try{ if(AC&&AC.state==='running') AC.suspend(); }catch(_){}  if(!(st.running&&!st.done)&&!(campMode&&cs&&!cs.sleeping)) return; if(!$('#msg').hidden||!$('#gar').hidden) return; st.paused=true; snapshot(); $('#invS2').checked=!!tilt.inv; $('#pCp').hidden=!(st.chk&&!campMode&&st.running&&!st.done&&!st.rescue&&!st.flipSeq&&!st.drone); radioLbl(); $('#pause').hidden=false; }
@@ -4276,7 +4298,7 @@ for(const ev of ['pointerdown','touchend','keydown']) document.addEventListener(
 /* ---------- Consigli: una scheda chiara la prima volta che serve, e il pulsante ? per rivederla ---------- */
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const HELP={
- guida:{ic:'🚙',t:'Come si guida',l:TOUCH?['<b>Sterzo:</b> inclina il telefono a destra e a sinistra (oppure trascina il dito sullo schermo).','<b>GAS</b> verde per andare: <b>premi in basso sul pedale per andare piano</b> (sassi, guadi), in alto per il gas pieno.','<b>GAS</b> verde per andare, <b>FRENO</b> rosso per frenare. Tienilo premuto da fermo e vai in <b>retromarcia</b>.','<b>Ridotte:</b> inseriscile da fermo prima di salite, pietraie e fango. Più forza, meno velocità.','A un terzo e a due terzi del percorso ci sono i 🚩 <b>punti di controllo</b>: se ti pianti o rompi il mezzo riparti da lì (anche dalla pausa II). Sterzo troppo duro o troppo nervoso? In <b>pausa (II)</b> scegli Morbido, Normale o Pronto.','<b>4x4 inserita / Solo posteriore:</b> a due ruote motrici vai più svelto sullo sterrato, ma nel fango ti pianti.','<b>REC</b> in alto a destra registra il giro: alla fine lo condividi o lo salvi.','Arriva in vetta senza rompere il mezzo: in alto vedi i danni di gomme, coppa, semiassi e carrozzeria.']
+ guida:{ic:'🚙',t:'Come si guida',l:TOUCH?['<b>Sterzo:</b> inclina il telefono a destra e a sinistra (oppure trascina il dito sullo schermo).','<b>GAS</b> verde per andare: <b>premi in basso sul pedale per andare piano</b> (sassi, guadi), in alto per il gas pieno.','Preferisci i tasti? In <b>⚙️ Impostazioni</b> scegli <b>Comandi di guida: Tasti</b>: marce normali e ridotte a sinistra, freno e gas a destra.','<b>GAS</b> verde per andare, <b>FRENO</b> rosso per frenare. Tienilo premuto da fermo e vai in <b>retromarcia</b>.','<b>Ridotte:</b> inseriscile da fermo prima di salite, pietraie e fango. Più forza, meno velocità.','A un terzo e a due terzi del percorso ci sono i 🚩 <b>punti di controllo</b>: se ti pianti o rompi il mezzo riparti da lì (anche dalla pausa II). Sterzo troppo duro o troppo nervoso? In <b>pausa (II)</b> scegli Morbido, Normale o Pronto.','<b>4x4 inserita / Solo posteriore:</b> a due ruote motrici vai più svelto sullo sterrato, ma nel fango ti pianti.','<b>REC</b> in alto a destra registra il giro: alla fine lo condividi o lo salvi.','Arriva in vetta senza rompere il mezzo: in alto vedi i danni di gomme, coppa, semiassi e carrozzeria.']
    :['<b>Frecce o WASD:</b> su gas, giù freno (tieni giù da fermo = retromarcia), destra e sinistra sterzo.','<b>R</b> ridotte (da fermo) · <b>V</b> verricello · <b>P</b> pressione gomme · <b>C</b> inquadratura.','Arriva in vetta senza rompere il mezzo: in alto vedi i danni.']},
  fango:{ic:'🟫',t:'Fango',l:['Entra con un po\' di slancio e tieni il gas <b>costante</b>.','Se le ruote girano a vuoto sale la barra <b>Affondamento</b>: molla il gas, un po\' di retro e riparti.','Gomme basse (1,0 bar) e gomme M/T aiutano tanto.']},
  fangoProf:{ic:'🕳️',t:'Fango profondo',l:['Qui ci si pianta facile: <b>ridotte inserite</b> e slancio prima di entrare.','Se resti fermo compare <b>Chiama Purcello</b>: ti tira fuori con la strop.','Col verricello (garage) ti tiri fuori da solo.']},
@@ -4638,7 +4660,7 @@ $('#ovAlb').addEventListener('click',e=>{ e.stopPropagation(); albumOpen(); }); 
 $('#ovSet').addEventListener('click',e=>{ e.stopPropagation(); openSet(); });
 $('#pSet').addEventListener('click',()=>openSet());
 /* tutte le impostazioni in un posto solo: dal menu e dalla pausa */
-function openSet(){ let E=$('#setP'); if(!E){ E=document.createElement('section'); E.id='setP'; E.innerHTML='<div class="wrap"><div class="sh"><b>⚙️ Impostazioni</b><button id="setX">Fatto</button></div><div id="setL"></div><div id="setC"><p class="sec">Comandi</p></div><div id="setM"></div></div>'; document.body.append(E);
+function openSet(){ let E=$('#setP'); if(!E){ E=document.createElement('section'); E.id='setP'; E.innerHTML='<div class="wrap"><div class="sh"><b>⚙️ Impostazioni</b><button id="setX">Fatto</button></div><div id="setC"><p class="sec">Comandi</p></div><div id="setL"></div><div id="setM"></div></div>'; document.body.append(E);
     const C=E.querySelector('#setC'); document.querySelectorAll('#pause .sens, #pause label.inv').forEach(n=>C.append(n)); const M=E.querySelector('#setM'); M.append(el('p','sec','Altro')); const row=el('div','setRow'); row.append($('#ovMus'),$('#instB')); M.append(row); E.querySelector('#setX').onclick=()=>{ E.hidden=true; }; }
   const L=E.querySelector('#setL'); L.innerHTML='';
   L.append(el('p','sec','Qualità grafica')); { const sg=el('div','seg'); for(const [k,q] of Object.entries(QS)){ const bt=el('button',save.q===k?'on':''); bt.append(q.n,el('small','',k==='alta'?'telefoni recenti':k==='media'?'quasi tutti':'telefoni vecchi')); bt.addEventListener('click',()=>{ save.q=k; save.qManual=true; persist(); applyQuality(); openSet(); }); sg.append(bt); } L.append(sg); }

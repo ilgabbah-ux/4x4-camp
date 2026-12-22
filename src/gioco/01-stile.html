@@ -758,4 +758,23 @@ body.incamp #toast small{font-family:var(--fc)}
 #loadP .lpGo{position:absolute;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;background:var(--ui_gomma) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7));animation:lpRoll 6s cubic-bezier(.2,.7,.3,1) forwards,lpSpin .5s linear infinite}
 @keyframes lpRoll{from{left:calc(6.8% + 86.4% * .05)}to{left:calc(6.8% + 86.4% * .92)}}@keyframes lpSpin{to{rotate:360deg}}
 @keyframes lpTread{to{background-position:0 0,28px 0}}
+/* v190: comandi a tasti (Impostazioni → Comandi di guida): marce normali/ridotte a sinistra, freno e gas a destra */
+#marce{display:none}
+.sens.cm small{display:block;font-size:11px;font-weight:600;opacity:.8;line-height:1.2}
+body.tasti #lowB{display:none}
+body.tasti #ctl{display:grid;grid-template:"marce cen brk" auto "marce cen gas" auto / auto minmax(0,1fr) auto;gap:10px;align-items:end}
+body.tasti #marce{grid-area:marce;display:flex;flex-direction:column;gap:8px;width:clamp(86px,25vw,120px);pointer-events:none}
+body.tasti .cen{grid-area:cen;justify-self:center;width:100%}body.tasti #brk{grid-area:brk}body.tasti #gas{grid-area:gas}
+#marce button{pointer-events:auto;touch-action:manipulation;height:clamp(52px,9vh,70px);border-radius:14px;font:800 14px/1 var(--fc);letter-spacing:.03em;text-transform:uppercase;color:#efe6d2;background:rgba(20,22,18,.55);border:2px solid rgba(239,230,210,.35);backdrop-filter:blur(2px)}
+#marce button.on{background:#d7262b;border-color:#ff5a5f;color:#fff}
+body.tasti #brk{height:clamp(76px,12vh,100px)}body.tasti #gas{height:clamp(100px,16vh,130px)}
+body.tasti:not(.incamp) #stB{justify-content:flex-start;gap:8px;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 2*clamp(52px,9vh,70px) + 20px)}
+body.tasti:not(.incamp) #stB button{width:clamp(60px,17vw,76px)}
+body.incamp #marce{display:none!important}
+@media (orientation:landscape) and (max-height:520px){
+ body.tasti #ctl{grid-template:"marce cen brk gas" auto / auto minmax(0,1fr) auto auto}
+ body.tasti #marce{width:clamp(96px,14vw,130px)}#marce button{height:clamp(40px,13vh,54px)}
+ body.tasti #brk,body.tasti #gas{height:clamp(96px,34vh,140px)!important}
+ body.tasti:not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 2*clamp(40px,13vh,54px) + 18px)}
+}
 </style>
