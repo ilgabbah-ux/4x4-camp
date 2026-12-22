@@ -838,6 +838,29 @@ body.panoOn #toast{top:46%}
  body.tasti #marce button{height:clamp(36px,11vh,46px)}
  body.tasti:not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 3*clamp(36px,11vh,46px) + 22px)}
 }
+#inclW:empty{display:none}#hud .pl.mid{overflow:hidden}
+/* v193: niente più riquadri uno sopra l'altro. I tasti (?, CAM, pausa, REC, radio) hanno un posto fisso; barre e avvisi stanno dove i tasti non arrivano */
+@media (orientation:portrait){
+ #hq,#tb{top:calc(var(--hb,76px) + 4px)!important}
+ #hud2{top:calc(var(--hb,76px) + 4px)!important;padding-left:calc(max(12px,env(safe-area-inset-left,0px)) + 54px);padding-right:calc(max(12px,env(safe-area-inset-right,0px)) + 54px)}
+ #hud2 .dmg{display:grid;grid-template-columns:1fr 1fr}
+ #incl{top:calc(var(--hb,76px) + 62px)!important}
+ #pace{top:calc(var(--hb2,110px) + 10px)!important;max-width:min(calc(100vw - 144px),300px)}
+ body:not(.incamp):not(.panoOn) #toast{top:max(30%,min(52%,calc(var(--hb2,110px) + 160px)))}
+ #droneB{max-width:calc(100vw - 150px)}#inclW{width:48px;text-align:center;line-height:1.1}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #tb{top:calc(env(safe-area-inset-top,0px) + 4px)}
+ #hq{top:calc(env(safe-area-inset-top,0px) + 4px);right:calc(max(12px,env(safe-area-inset-right,0px)) + 184px)}
+ #hud2{top:calc(env(safe-area-inset-top,0px) + 50px);left:max(50%,calc(max(12px,env(safe-area-inset-left,0px)) + 356px))}
+ #pace{top:calc(max(var(--hb2,46px),env(safe-area-inset-top,0px) + 46px) + 6px)}
+ #ctl .cen{top:calc(var(--hb,52px) + 3px);max-width:358px}
+ body:not(.incamp):not(.panoOn) #toast{top:calc(max(var(--hc,130px),var(--hb2,46px),var(--hp,0px)) + 38px)}
+ #incl{top:calc(var(--hc,130px) + 2px);flex-direction:row;align-items:flex-start;gap:8px}#w4{margin-top:0}#inclW{position:absolute;left:0;top:37px;width:66px;line-height:1}
+ body:not(.tasti):has(#stB:not([hidden])) #incl{left:calc(max(14px,env(safe-area-inset-left,0px)) + 74px)}
+ #droneB{top:calc(var(--hc,130px) + 6px)}
+ body:not(.tasti):not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + clamp(96px,34vh,140px) + 8px)}
+}
 </style>
 
 <div id="app">
@@ -982,7 +1005,7 @@ body.panoOn #toast{top:46%}
       <div id="ovDaily" hidden></div>
       <div id="ovWeek" hidden></div>
       <div id="ovMis" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 192</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 193</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>
@@ -1217,7 +1240,8 @@ ren.setPixelRatio(Math.min(QS[save.q].pr,devicePixelRatio||1)); ren.shadowMap.en
 ren.outputColorSpace=THREE.SRGBColorSpace; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.12;
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xb9cfe0,60,250);
-THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor )','fogColor, fogFactor * 0.62 )');
+THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor )','fogColor, fogFactor * ( 0.62 + 0.33 * ( 1.0 - smoothstep( 100.0, 400.0, fogFar ) ) ) )'); /* v193: con la nebbia fitta le cose lontane svaniscono davvero, invece di fermarsi a sagome grigie; col sereno il tetto resta 0.62 */
+const panoFog={value:0}; /* v193: quanta foschia del meteo copre il panorama in foto e il fondovalle */
 const cam=new THREE.PerspectiveCamera(60,1,.1,1500);
 const hemi=new THREE.HemisphereLight(0xcfe2ff,0x6a5638,.42); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,2.2); sun.castShadow=QS[save.q].sh>0; ren.shadowMap.enabled=QS[save.q].sh>0; sun.shadow.mapSize.set(QS[save.q].sh||512,QS[save.q].sh||512);
@@ -1931,7 +1955,7 @@ function buildWorld(id){ try{ garScene(false); }catch(e){}
       T2.count=m; T2.receiveShadow=true; world.add(T2); }
   }
   { const pn=neve?'neve':TR.flat?'pianura':(TR.theme==='alpino'||TR.id==='colle')?'alpi':'colli'; HAZE.set({neve:0x7e8aa3,pianura:0x93a487,alpi:0x9cb0c8,colli:0x8f776c}[pn]); HAZEK=neve?0:pn==='alpi'?.6:.7; } /* la foschia prende la tinta del panorama fotografico che c'è dietro */
-  if(TR.panoS){ const ps=TR.panoS, y=TR.theme==='militare'?hsAt(ps)-26:Math.min(hsAt(ps)-122,hsAt(Math.max(0,ps-420))-70), vt=tex('valle'); vt.wrapS=vt.wrapT=THREE.MirroredRepeatWrapping; vt.repeat.set(3.2,3.2); const vf=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:neve?0xdfe6ee:0xffffff,map:vt,roughness:1,envMapIntensity:.4,fog:false})); vf.material.onBeforeCompile=sh=>{ if(neve) sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=diffuse*mix(.3,1.05,smoothstep(.02,.4,dot(sampledDiffuseColor.rgb,vec3(.33)))); /* v192: valle innevata con boschi e campi, non un piano grigio */'); sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3('+(neve?'.07,.1,.18':HAZE.r.toFixed(3)+','+HAZE.g.toFixed(3)+','+HAZE.b.toFixed(3))+'),clamp(length(vViewPosition)/2600.,0.,.4));'); }; vf.position.set(CX(ps)+1700,y,-ps); /* fondovalle: foschia leggera e sua, non la nebbia della pista che lo faceva sembrare un lago grigio */ world.add(vf); world.userData.valle=vf; }
+  if(TR.panoS){ const ps=TR.panoS, y=TR.theme==='militare'?hsAt(ps)-26:Math.min(hsAt(ps)-122,hsAt(Math.max(0,ps-420))-70), vt=tex('valle'); vt.wrapS=vt.wrapT=THREE.MirroredRepeatWrapping; vt.repeat.set(3.2,3.2); const vf=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:neve?0xdfe6ee:0xffffff,map:vt,roughness:1,envMapIntensity:.4})); { const k='valle'+neve+HAZE.getHexString(); vf.material.customProgramCacheKey=()=>k; } vf.material.onBeforeCompile=sh=>{ sh.uniforms.panoFog=panoFog; sh.fragmentShader='uniform float panoFog;\n'+sh.fragmentShader.replace('#include <fog_fragment>',''); if(neve) sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=diffuse*mix(.3,1.05,smoothstep(.02,.4,dot(sampledDiffuseColor.rgb,vec3(.33)))); /* v192: valle innevata con boschi e campi, non un piano grigio */'); sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3('+(neve?'.07,.1,.18':HAZE.r.toFixed(3)+','+HAZE.g.toFixed(3)+','+HAZE.b.toFixed(3))+'),clamp(length(vViewPosition)/2600.,0.,.4));\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,panoFog);'); }; vf.position.set(CX(ps)+1700,y,-ps); /* fondovalle: foschia leggera e sua, non la nebbia della pista che lo faceva sembrare un lago grigio */ world.add(vf); world.userData.valle=vf; }
   // foschia nelle valli: veli bassi dove il terreno scende sotto la pista
   if(save.q!=='bassa'&&!neve){ const RM=rng(77+TR.id.length), mat=new THREE.MeshBasicMaterial({map:blobTex,color:TR.night?0x55606e:0xe8edf0,transparent:true,opacity:WX==='nebbia'||WX==='pioggia'?.42:.2,depthWrite:false,fog:true}); const mist=[]; 
     for(let k=0;k<400&&mist.length<26;k++){ const ss=RM()*LEN, d=(RM()<.5?-1:1)*(70+RM()*90), x=CX(ss)+d, z=-ss, h=baseH(x,z); if(h>hsAt(ss)-12) continue; /* veli di foschia solo lontano e in basso: vicino sembravano un lago piatto */ const sz=30+RM()*45, m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz*.7).rotateX(-Math.PI/2),mat); m.position.set(x,h+2+RM()*4,z); m.rotation.y=RM()*6; m.renderOrder=2; m.material=mat.clone(); m.userData.op=mat.opacity; world.add(m); mist.push(m); }
@@ -1943,7 +1967,7 @@ function buildWorld(id){ try{ garScene(false); }catch(e){}
   // catene di montagne sullo sfondo: creste vere con canaloni, nevai e foschia, diverse per ogni zona del Piemonte
   { const ST=STY[TR.id]||STY.colle, RM=rng(3+TR.id.length); const hz=neve?new THREE.Color(0x1a2440):new THREE.Color(ST.haze||0xc9d6e2);
     { const pn=neve?'neve':TR.flat?'pianura':(TR.theme==='alpino'||TR.id==='colle')?'alpi':'colli', pt=tex('pan_'+pn+'.webp',false); pt.wrapS=THREE.RepeatWrapping; pt.repeat.set(3,1); pt.anisotropy=4; const R=950, H=340, y0=hsAt(LEN/2)-120;
-      const cyl=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,96,1,true),new THREE.MeshBasicMaterial({map:pt,transparent:true,alphaTest:.02,side:THREE.BackSide,fog:false,depthWrite:false,color:TR.night?0x47506a:0xf2f2f2})); cyl.position.set(CX(LEN/2),y0+H/2,-LEN/2); cyl.renderOrder=-1; cyl.frustumCulled=false; world.add(cyl); world.userData.pano=cyl; }
+      const cyl=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,96,1,true),new THREE.MeshBasicMaterial({map:pt,transparent:true,alphaTest:.02,side:THREE.BackSide,depthWrite:false,color:TR.night?0x47506a:0xf2f2f2})); cyl.material.onBeforeCompile=sh=>{ sh.uniforms.panoFog=panoFog; sh.fragmentShader='uniform float panoFog;\n'+sh.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,panoFog);'); }; /* v193: le montagne in foto prendono la stessa foschia di pendii e alberi */ cyl.position.set(CX(LEN/2),y0+H/2,-LEN/2); cyl.renderOrder=-1; cyl.frustumCulled=false; world.add(cyl); world.userData.pano=cyl; }
     for(const [R0,H0,amp,hzK,seed] of []){ if(!H0) continue;
       const NA=320, NR=7, P=[], C=[], I=[], cx=CX(LEN/2), cz=-LEN/2, rock=new THREE.Color(neve?0x3f4658:ST.rock||0x5f6b73), grassC=new THREE.Color(ST.slope||0x4f5f3c), snowC=new THREE.Color(neve?0xdfe6f2:0xf3f6fa);
       for(let a=0;a<=NA;a++){ const an=a/NA*Math.PI*2; let ridge=0, f=1, w=1; for(let o=0;o<5;o++){ const n=vnoise(an*3*f+seed*13.7,o*7.1+seed); ridge+=w*(1-Math.abs(n*2-1)); f*=2.15; w*=.5; } ridge=Math.pow(ridge/1.9,1.6);
@@ -1963,9 +1987,10 @@ function buildWorld(id){ try{ garScene(false); }catch(e){}
   // neve che cade
   if(neve){ const N=2200, g=new THREE.BufferGeometry(), p=new Float32Array(N*3); for(let i=0;i<N;i++){ p[i*3]=(Math.random()-.5)*60; p[i*3+1]=Math.random()*24; p[i*3+2]=(Math.random()-.5)*60; }
     g.setAttribute('position',new THREE.BufferAttribute(p,3)); snow=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.09,transparent:true,opacity:.85,depthWrite:false})); snow.frustumCulled=false; world.add(snow); }
-  scene.fog.near=neve?25:150; scene.fog.far=neve?150:TR.theme==='alpino'?1700:1500; /* col sereno la foschia è leggera: le montagne lontane tengono il loro colore invece di diventare lastre grigie davanti al panorama */
+  fogBase(); /* col sereno la foschia è leggera: le montagne lontane tengono il loro colore invece di diventare lastre grigie davanti al panorama */
   clearRuts(); envT=-9; skyNow=-1;
 }
+function fogBase(){ const neve=TR.theme==='neve'; scene.fog.near=neve?25:150; scene.fog.far=neve?150:TR.theme==='alpino'?1700:1500; } /* v193: vale anche quando si rifà lo stesso percorso, prima dal secondo giro la foschia tornava grigia e vicina */
 const grassU={value:0}, carU={value:new THREE.Vector4(0,0,0,-1)};
 const GBEND=`
  { vec2 ip=instanceMatrix[3].xz; vec2 v=ip-carP.xy; vec2 f=vec2(sin(carP.z),cos(carP.z)); float al=dot(v,f), ac=dot(v,vec2(-f.y,f.x));
@@ -4256,7 +4281,12 @@ function tutEnd(){ tutI=-1; $('#tut').hidden=true; document.querySelectorAll('.t
 function tutUpd(dt){ if(tutI<0) return; const S=TUT[tutI]; tutT+=dt; if(S&&!S.btn&&tutT>.6&&S.ok()){ auBurst(1800,.12,.15,'bandpass',3); toast('✔ '+S.t,'fatto!'); tutI++; tutShow(); } }
 $('#tNext').addEventListener('click',()=>{ tutI++; tutShow(); }); $('#tSkip').addEventListener('click',tutEnd);
 $('#pTut').addEventListener('click',()=>{ $('#pRes').click(); tutStart(); });
-function hud(sp){ if(!(st.hbT>0)){ st.hbT=1; const r=$('#hud').getBoundingClientRect(); if(r.height){ document.body.style.setProperty('--hb',Math.round(r.bottom+5)+'px'); const r2=$('#hud2').getBoundingClientRect(); if(r2.height) document.body.style.setProperty('--hb2',Math.round(r2.bottom)+'px'); } } st.hbT-=.016; if(save.steerMode==='frecce'&&!campMode){ const show=st.running&&!st.done&&!st.drone; if($('#stB').hidden===show) $('#stB').hidden=!show; }
+/* v193: dove finiscono i riquadri in alto (--hb), le barre (--hb2) e i tasti sotto l'HUD (--hc): si rimisura appena cambiano, anche girando il telefono */
+function hudMis(){ const B=document.body.style, r=$('#hud').getBoundingClientRect(); if(!r.height) return; B.setProperty('--hb',Math.round(r.bottom+5)+'px');
+  let y=r.bottom; for(const e of $('#hud2').children){ const q=e.getBoundingClientRect(); if(q.height&&!e.classList.contains('quiet')) y=Math.max(y,q.bottom); } B.setProperty('--hb2',Math.round(y)+'px');
+  const c=$('#ctl .cen').getBoundingClientRect(); if(c.height) B.setProperty('--hc',Math.round(c.bottom)+'px'); B.setProperty('--hp',Math.round($('#pace').getBoundingClientRect().bottom)+'px'); }
+if(window.ResizeObserver){ const o=new ResizeObserver(hudMis); for(const k of ['#hud','#hud2','#ctl .cen','#pace']) o.observe($(k)); } addEventListener('resize',hudMis);
+function hud(sp){ if(!(st.hbT>0)){ st.hbT=1; hudMis(); } st.hbT-=.016; if(save.steerMode==='frecce'&&!campMode){ const show=st.running&&!st.done&&!st.drone; if($('#stB').hidden===show) $('#stB').hidden=!show; }
   const e=new THREE.Euler().setFromQuaternion(st.q,'YXZ');
   $('#hS').textContent=Math.round(Math.abs(sp)*3.6); { /* in marcia i tasti si fanno trasparenti e lasciano vedere strada e retrovisore; da fermo o a passo d'uomo tornano pieni */ const fast=Math.abs(sp)>2.4&&!st.done&&!st.winch&&!st.rescue; st.drvT=fast?(st.drvT||0)+1:0; document.body.classList.toggle('drv',st.drvT>18); }
   const g=$('#hG'); g.textContent=({alta:'NORMALI',lente:'🐢 RIDOTTE',veloci:save.crawl===false?'RIDOTTE':'🐇 RIDOTTE'}[gearNow()])+' · '+PRESS[pressure]+' bar'; g.classList.toggle('low',st.gear==='ridotte');
@@ -4342,7 +4372,7 @@ function ghPlay(car,data){ const F=data.f, f=st.time/(data.dt||.25), i=Math.floo
   car.position.set(lerp(a[0],b[0],k)/1000,lerp(a[1],b[1],k)/1000,lerp(a[2],b[2],k)/1000); car.quaternion.set(a[3]/1000,a[4]/1000,a[5]/1000,a[6]/1000).normalize().slerp(new THREE.Quaternion(b[3]/1000,b[4]/1000,b[5]/1000,b[6]/1000).normalize(),k); }
 function ghostUpd(dt){ if(st.done) return; st.ghT+=dt; if(st.ghT>=.25){ st.ghT-=.25; const p=st.pos, q=st.q; st.ghRec.push([p.x,p.y,p.z,q.x,q.y,q.z,q.w].map(v=>Math.round(v*1000))); }
   if(ghostCar&&ghostData){ ghPlay(ghostCar,ghostData); st.ghGap=-ghostCar.position.z-st.s; } if(ghost2) ghPlay(ghost2.car,ghost2.data); }
-function startRun(){ auInit(); clipStop(false); st.clipT=0; st.sprint=null; { const R=$('#msgRetry'); if(R) R.hidden=true; } garScene(false); $('#unlB').hidden=true; $('#goB').hidden=true; if(TRACKS[save.track]?.panoS&&typeof loadAmico==='function') ['purcello','costa','linus'].forEach(n=>loadAmico(n)); /* gli amici del punto panoramico si caricano subito */ st.daily=dailyGo; dailyGo=null; st.fog0=null; rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; cam.clearViewOffset(); shS=-1; if(cs) clearCamp(); setTimeout(()=>{ if(st.running&&!campMode&&(radioWanted||save.musGuida!==false)&&AC) { if(radioWanted) radioStart(.5); else if(TRACK_MP3[save.track]) mp3Start(TRACK_MP3[save.track],.32); else musicStart(TRACK_SONG[save.track]||'rock',.2); } },600); WX=save.meteo; if(WX==='random'){ const ks=Object.keys(METEO).filter(k=>k!=='random'), w=ks.map(k=>k==='sereno'?3:k==='temporale'?1:1.6); let r=Math.random()*w.reduce((a,b)=>a+b,0), q=0; while(r>w[q]){ r-=w[q]; q++; } WX=ks[q]; st.wxRnd=true; setTimeout(()=>toast('🎲 Meteo a sorpresa',METEO[WX].ic+' '+METEO[WX].n+' · '+METEO[WX].txt),900); } else st.wxRnd=false; if(builtTrack!==save.track) buildWorld(save.track); else { scene.fog.near=TR.theme==='neve'?25:90; scene.fog.far=TR.theme==='neve'?150:TR.theme==='alpino'?760:640; } applyUpgrades(); pressure=save.pressure;
+function startRun(){ auInit(); clipStop(false); st.clipT=0; st.sprint=null; { const R=$('#msgRetry'); if(R) R.hidden=true; } garScene(false); $('#unlB').hidden=true; $('#goB').hidden=true; if(TRACKS[save.track]?.panoS&&typeof loadAmico==='function') ['purcello','costa','linus'].forEach(n=>loadAmico(n)); /* gli amici del punto panoramico si caricano subito */ st.daily=dailyGo; dailyGo=null; st.fog0=null; rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; cam.clearViewOffset(); shS=-1; if(cs) clearCamp(); setTimeout(()=>{ if(st.running&&!campMode&&(radioWanted||save.musGuida!==false)&&AC) { if(radioWanted) radioStart(.5); else if(TRACK_MP3[save.track]) mp3Start(TRACK_MP3[save.track],.32); else musicStart(TRACK_SONG[save.track]||'rock',.2); } },600); WX=save.meteo; if(WX==='random'){ const ks=Object.keys(METEO).filter(k=>k!=='random'), w=ks.map(k=>k==='sereno'?3:k==='temporale'?1:1.6); let r=Math.random()*w.reduce((a,b)=>a+b,0), q=0; while(r>w[q]){ r-=w[q]; q++; } WX=ks[q]; st.wxRnd=true; setTimeout(()=>toast('🎲 Meteo a sorpresa',METEO[WX].ic+' '+METEO[WX].n+' · '+METEO[WX].txt),900); } else st.wxRnd=false; if(builtTrack!==save.track) buildWorld(save.track); else fogBase(); applyUpgrades(); pressure=save.pressure;
   $('#hud').hidden=false; $('#hud2').hidden=false; $('#ctl').hidden=false; $('#tb').hidden=false;
   clearSplats(); placeFriendCars(); for(const o of OBST){ o.said=false; o.cut=0; } st.camCut=null; st.snowSaid=false; st.dmgW={}; st.dmg0={...st.dmg}; st.ippoSaid=0; st.cumSaid=0; st.cumWarn=0; st.chainsOn=false; st.chainsT=0; $('#chainB').hidden=true; st.ristDone=0; st.ristSaid=0; st.ristMiss=0; st.ristW=0; st.lock=false; if(typeof updLockB==='function') updLockB(); st.flipSeq=null; pur.visible=false; strop.visible=false; TR._pudO=null; st.pudSaid=0; Object.assign(st,{chk:null,uprig:null,drone:null,droneDone:false,panoSaid:false,awd:true,progS:0,progT:0,running:true,gearWant:null,gearSaid:0,droneWant:0,done:false,rescue:null,time:0,dirt:save.dirt||0,water:0,sink:0,rescues:0,paused:false,gear:'alta',dmg:{...save.dmg}}); reset(4); campMode=false; ghostStart(); clearRuts(); skyNow=-1; setSky(TR.night?1:0); lightsUpd(); $('#hq').hidden=false; setTimeout(()=>{ if(!save.tutDone) tutStart(); else showHelp('guida'); },400); }
 // pausa
@@ -4475,10 +4505,14 @@ function weatherUpd(dt){ { const M=world.userData.mist; if(M) for(const m of M){
   if(wet){ const a=rain.geometry.attributes.position.array, c=cam.position; for(let i=0;i<RAINN;i++){ const o=i*6; let y=a[o+1]-dt*16; let x=a[o]+dt*1.5, z=a[o+2]; if(y<c.y-6) y+=24; let dx=x-c.x, dz=z-c.z; if(dx>25) x-=50; else if(dx<-25) x+=50; if(dz>25) z-=50; else if(dz<-25) z+=50; a[o]=x; a[o+1]=y; a[o+2]=z; a[o+3]=x-.08; a[o+4]=y-.55; a[o+5]=z; } rain.geometry.attributes.position.needsUpdate=true; }
   if(WX==='temporale'){ boltT-=dt; if(boltT<0){ boltT=5+Math.random()*9; flash=1; setTimeout(()=>{ auBurst(80,2.2,.9,'lowpass',.7); auBurst(200,1.2,.4,'lowpass',.5); },400+Math.random()*1500); } }
   if(flash>0){ flash=Math.max(0,flash-dt*3.5); const f=flash>.6||(flash>.2&&flash<.35)?1:0; hemi.intensity=hemiBase+f*3; } }
-function weatherSky(){ if(WX==='sereno'||!TR) return; const grey=new THREE.Color(WX==='nebbia'?0xb8bfc6:0x5c6670);
-  skyU.top.value.lerp(grey,.75); skyU.bot.value.lerp(grey.clone().multiplyScalar(1.15),.7); skyU.cloud.value=1; skyU.cloudCol.value.lerp(new THREE.Color(.45,.48,.52),.7); skyU.sunSize.value*=.15;
-  sun.intensity*=WX==='nebbia'?.55:WX==='temporale'?.25:.45; scene.fog.color.copy(skyU.bot.value); for(const o of [world.userData.pano,world.userData.valle]) if(o){ if(!o.userData.c0) o.userData.c0=o.material.color.clone(); o.material.color.copy(o.userData.c0).lerp(skyU.bot.value,WX==='nebbia'?.8:.68); }
-  if(WX==='nebbia'){ scene.fog.near=4; scene.fog.far=55; } else { scene.fog.near=Math.min(scene.fog.near,45); scene.fog.far=Math.min(scene.fog.far,WX==='temporale'?300:400); } }
+/* colore del cielo come esce sullo schermo (ACES come il disegno): la foschia non passa dal tone mapping, senza questo era più chiara del cielo */
+function acesCol(c){ const k=ren.toneMappingExposure/.6, r=c.r*k, g=c.g*k, b=c.b*k, f=v=>(v*(v+.0245786)-.000090537)/(v*(.983729*v+.432951)+.238081);
+  const x=f(.59719*r+.35458*g+.04823*b), y=f(.076*r+.90834*g+.01566*b), z=f(.0284*r+.13383*g+.83777*b), q=v=>clamp(v,0,1);
+  return new THREE.Color(q(1.60475*x-.53108*y-.07367*z),q(-.10208*x+1.10813*y-.00605*z),q(-.00327*x-.07276*y+1.07602*z)); }
+function weatherSky(){ panoFog.value=WX==='nebbia'?.93:WX==='temporale'?.6:WX==='pioggia'?.5:0; if(WX==='sereno'||!TR) return; const nk=lerp(1,.06,sstep(.5,1,skyNow)), grey=new THREE.Color(WX==='nebbia'?0xb8bfc6:0x5c6670).multiplyScalar(nk); /* di notte anche nebbia e nuvole sono scure */
+  skyU.top.value.lerp(grey,.75); skyU.bot.value.lerp(grey.clone().multiplyScalar(1.15),.7); skyU.cloud.value=1; skyU.cloudCol.value.lerp(new THREE.Color(.45,.48,.52).multiplyScalar(nk),.7); skyU.sunSize.value*=.15;
+  sun.intensity*=WX==='nebbia'?.55:WX==='temporale'?.25:.45; scene.fog.color.copy(acesCol(skyU.bot.value));
+  if(WX==='nebbia'){ scene.fog.near=4; scene.fog.far=110; } else { scene.fog.near=Math.min(scene.fog.near,45); scene.fog.far=Math.min(scene.fog.far,WX==='temporale'?300:400); } }
 /* ---------- Garage ---------- */
 const UPG={
   at:{cat:'mezzo',g:'Gomme',name:'Gomme A/T',price:350,desc:'All terrain: più presa su fango, sassi e neve, e ancora buone sullo sterrato.',fx:'fango +20% · pietraia +12% · neve +20%'},

@@ -820,4 +820,27 @@ body.panoOn #toast{top:46%}
  body.tasti #marce button{height:clamp(36px,11vh,46px)}
  body.tasti:not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 3*clamp(36px,11vh,46px) + 22px)}
 }
+#inclW:empty{display:none}#hud .pl.mid{overflow:hidden}
+/* v193: niente più riquadri uno sopra l'altro. I tasti (?, CAM, pausa, REC, radio) hanno un posto fisso; barre e avvisi stanno dove i tasti non arrivano */
+@media (orientation:portrait){
+ #hq,#tb{top:calc(var(--hb,76px) + 4px)!important}
+ #hud2{top:calc(var(--hb,76px) + 4px)!important;padding-left:calc(max(12px,env(safe-area-inset-left,0px)) + 54px);padding-right:calc(max(12px,env(safe-area-inset-right,0px)) + 54px)}
+ #hud2 .dmg{display:grid;grid-template-columns:1fr 1fr}
+ #incl{top:calc(var(--hb,76px) + 62px)!important}
+ #pace{top:calc(var(--hb2,110px) + 10px)!important;max-width:min(calc(100vw - 144px),300px)}
+ body:not(.incamp):not(.panoOn) #toast{top:max(30%,min(52%,calc(var(--hb2,110px) + 160px)))}
+ #droneB{max-width:calc(100vw - 150px)}#inclW{width:48px;text-align:center;line-height:1.1}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #tb{top:calc(env(safe-area-inset-top,0px) + 4px)}
+ #hq{top:calc(env(safe-area-inset-top,0px) + 4px);right:calc(max(12px,env(safe-area-inset-right,0px)) + 184px)}
+ #hud2{top:calc(env(safe-area-inset-top,0px) + 50px);left:max(50%,calc(max(12px,env(safe-area-inset-left,0px)) + 356px))}
+ #pace{top:calc(max(var(--hb2,46px),env(safe-area-inset-top,0px) + 46px) + 6px)}
+ #ctl .cen{top:calc(var(--hb,52px) + 3px);max-width:358px}
+ body:not(.incamp):not(.panoOn) #toast{top:calc(max(var(--hc,130px),var(--hb2,46px),var(--hp,0px)) + 38px)}
+ #incl{top:calc(var(--hc,130px) + 2px);flex-direction:row;align-items:flex-start;gap:8px}#w4{margin-top:0}#inclW{position:absolute;left:0;top:37px;width:66px;line-height:1}
+ body:not(.tasti):has(#stB:not([hidden])) #incl{left:calc(max(14px,env(safe-area-inset-left,0px)) + 74px)}
+ #droneB{top:calc(var(--hc,130px) + 6px)}
+ body:not(.tasti):not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + clamp(96px,34vh,140px) + 8px)}
+}
 </style>
