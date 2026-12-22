@@ -54,9 +54,16 @@ function signMesh(t1,t2){ const S=sgnShared(), W=2.56, H=1.26, PH=.6, GAP=.06, D
 // punti di riferimento in vetta e galleria
 function summitFrame(){ const s0=LEN+16, O=new V(CX(s0),0,-s0); const fh=new V((CX(s0+1)-CX(s0-1))/2,0,-1).normalize(), rtv=new V(-fh.z,0,fh.x);
   return {fh,rtv,at:(d,ds)=>{ const p=O.clone().addScaledVector(rtv,d).addScaledVector(fh,ds); p.y=baseH(p.x,p.z); return p; }}; }
+/* v191: segnale 📸 sospeso sul punto panoramico, si vede da lontano */
+let panoPin=null;
+function panoPinMesh(){ const c=document.createElement('canvas'); c.width=256; c.height=320; const g=c.getContext('2d'); g.fillStyle='#f2c230'; g.beginPath(); g.arc(128,120,116,0,7); g.fill(); g.beginPath(); g.moveTo(70,214); g.lineTo(186,214); g.lineTo(128,312); g.fill(); g.fillStyle='#1f4f7a'; g.beginPath(); g.arc(128,120,102,0,7); g.fill();
+  g.fillStyle='#fff'; g.beginPath(); g.roundRect?g.roundRect(62,82,132,86,14):g.rect(62,82,132,86); g.fill(); g.fillRect(100,64,56,24); g.fillStyle='#1f4f7a'; g.beginPath(); g.arc(128,125,31,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(128,125,18,0,7); g.fill(); g.fillStyle='#f2c230'; g.fillRect(172,92,13,10);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,fog:false,depthWrite:false})); s.scale.set(1.9,2.4,1); return s; }
 function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, yaw=Math.atan2(-F.fh.x,-F.fh.z), mk=TR.camp.mark;
   { const ps=TR.panoS; const x=CX(ps)+5.2, p=new V(x,baseH(x,-ps),-ps);
-    const sg=signMesh('Punto panoramico',PANO[TR.id]||''); sg.scale.setScalar(.8); sg.position.copy(p); sg.rotation.y=Math.PI*.5; W.add(sg);
+    const sg=signMesh('Punto panoramico',PANO[TR.id]||''); sg.scale.setScalar(.8); sg.position.copy(p); sg.rotation.y=-.5; W.add(sg); /* v191: girato verso chi arriva, prima si vedeva di taglio */
+    panoPin=panoPinMesh(); panoPin.position.set(x,p.y+4.4,-ps); panoPin.userData.y=p.y+4.4; W.add(panoPin);
+    const sa=ps-32; if(sa>12&&zoneAt(sa).t!=='galleria'&&zoneAt(sa).t!=='acqua'){ const xa=CX(sa)+5.2, s2=signMesh('Foto col drone','fermati tra 30 metri'); s2.scale.setScalar(.7); s2.position.set(xa,baseH(xa,-sa),-sa); s2.rotation.y=-.4; W.add(s2); }
     const wood=new THREE.MeshStandardMaterial({color:0x6b4a2a,roughness:.9}); const bench=new THREE.Group(); const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.08,.45),wood); seat.position.y=.45; const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,.4,.06),wood); back.position.set(0,.75,.2); bench.add(seat,back);
     for(const bx of [-.75,.75]){ const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.45,.4),wood); l.position.set(bx,.22,0); bench.add(l); } bench.position.set(x+1.5,baseH(x+1.5,-ps-2),-ps-2); bench.rotation.y=-Math.PI/2; bench.traverse(m=>{ if(m.isMesh) m.castShadow=true; }); W.add(bench); }
   const stone=new THREE.MeshStandardMaterial({color:0x8c867c,roughness:.95,flatShading:true,map:groundMap}), put=(o,p,ry=0)=>{ o.position.copy(p); o.rotation.y=yaw+ry; o.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); W.add(o); LMK.push(o); if(o.userData.col!==false){ o.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new V()); const r=Math.min(4,Math.max(sz.x,sz.z)*.42); if(r>.8){ const t={x:o.position.x,z:o.position.z,r,lm:true}; const k=Math.floor(-t.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push(t); } } return o; };

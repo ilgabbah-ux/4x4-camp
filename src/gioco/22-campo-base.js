@@ -118,7 +118,7 @@ function startCamp(){ if(ghostCar){ ghostCar.visible=false; ghostData=null; } if
   rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; man.userData.axe.visible=false; man.userData.saw.visible=false;
   man.visible=false;
   campMode=true; st.running=false; first=true; dropWinch(); document.body.classList.remove('drv');
-  $('#stB').hidden=true; $('#hud').hidden=$('#hud2').hidden=true; $('#ctl').hidden=true; $('#lowB').hidden=true; $('#lfB').hidden=true; $('#helpB').hidden=true; $('#tb').hidden=true; $('#winB').hidden=true; $('#presB').hidden=true;
+  $('#stB').hidden=true; $('#hud').hidden=$('#hud2').hidden=true; $('#ctl').hidden=true; $('#helpB').hidden=true; $('#tb').hidden=true; $('#winB').hidden=true; $('#presB').hidden=true;
   $('#gas').firstChild.textContent='AVANTI'; $('#gas').querySelector('small').textContent='cammina'; $('#brk').firstChild.textContent='INDIETRO'; $('#brk').querySelector('small').textContent='passo indietro';
   $('#obj').hidden=false; $('#objT').textContent='Si parcheggia'; $('#objS').textContent='il fuoristrada va a bordo radura'; $('#objN').textContent='';
   cs.obj.mk.visible=false; cs.step=-1;
@@ -315,7 +315,7 @@ function endCamp(){ clearResume(); $('#unlB').hidden=true; $('#goB').hidden=true
     [['Compenso uscita',eur(r.base),'pos'],['Bonus tempo',eur(r.timeB),'pos'],...(r.clean?[['Giro pulito',eur(r.clean),'pos']]:[]),...(r.resc?[[`Birre a Purcello (${st.rescues})`,'−'+eur(r.resc),'neg']]:[]),[cs.skipped?'Campo saltato':'Serata al campo',eur(bonus2),'pos'],['Totale',eur(tot),'tot'],['In cassa',eur(save.money),'']],'Torna al garage','VETTA!');
 }
 function clearCamp(){ rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; $("#tasks").hidden=true; $("#mmap").hidden=true; setAwning(0); $("#starB").hidden=true; $("#reqB").hidden=true; $("#reqC").hidden=true; reqMk=null; document.body.classList.remove("incamp"); $('#joy').hidden=true; musicStop(); for(const id of ['#sheet','#party','#bal']) $(id).hidden=true; while(campGroup.children.length) campGroup.remove(campGroup.children[0]); man.visible=false; man.userData.logs.visible=false; man.rotation.set(0,0,0); cs=null; campMode=false; setSky(0);
-  $('#obj').hidden=true; $('#actB').hidden=true; $('#goB').hidden=true; $('#mini').hidden=true; $('#lowB').hidden=false;
+  $('#obj').hidden=true; $('#actB').hidden=true; $('#goB').hidden=true; $('#mini').hidden=true;
   $('#gas').firstChild.textContent='GAS'; $('#gas').querySelector('small').textContent='acceleratore'; $('#brk').firstChild.textContent='FRENO'; $('#brk').querySelector('small').textContent='tieni = retro'; }
 // cielo: 0 giorno · .45 tramonto · 1 notte   [t, alto, orizzonte, sole, ambiente, colore sole, nuvole]
 const SKY=[[0,'4f86c6','e4dcc8',2.6,.42,'fff0d8','ffffff'],[.45,'2c3656','e2864a',1.1,.25,'ffb070','f0b48a'],[1,'03060f','141c33',.04,.05,'8899ff','2a3348']];
