@@ -139,15 +139,16 @@ function updWalk(dt){ const W=cs.walk, U=man.userData; W.t+=dt; const d=cs.drunk
 // amici: fuoristrada parcheggiati e omini sulle sedie attorno al fuoco
 // i fuoristrada degli amici aspettano in vetta già dall'inizio del giro (e non ci si passa attraverso)
 const fcars=new THREE.Group(); scene.add(fcars);
-function placeFriendCars(){ while(fcars.children.length) fcars.remove(fcars.children[0]);
+function placeFriendCars(){ while(fcars.children.length) fcars.remove(fcars.children[0]); WALLS=WALLS.filter(w=>!w.amico);
   for(const [k,L] of TREEB) TREEB.set(k,L.filter(t=>!t.car));
   const src=pur.children[0]; if(!src) return; setTimeout(()=>{ for(const n of ['pajero_sport','terrano_grigio']) if(!VMOD[n].root) loadVModel(n); },10000); /* i mezzi degli amici stanno in vetta: si scaricano dopo la partenza */
   const s0=LEN+16, O=new V(CX(s0),0,-s0), fh=new V((CX(s0+1)-CX(s0-1))/2,0,-1).normalize(), rtv=new V(-fh.z,0,fh.x);
   const at=(d,ds)=>{ const p=O.clone().addScaledVector(rtv,d).addScaledVector(fh,ds); p.y=height(p.x,p.z); return p; };
   [[FRIENDS[0].car,at(-6.5,-4),.35,'pajero_sport'],[FRIENDS[1].car,at(12.8,-9.5),-.5,'terrano_grigio']].forEach(([col,p,rot,mn])=>{ const mc=modelCarClone(mn); if(!mc&&curRoot) return; /* modello dell'amico non ancora arrivato: meglio nessun mezzo che quattro ruote senza scocca (compare appena il modello è caricato) */ const c=mc||src.clone(true); c.traverse(o=>{ if(o.isMesh&&o.material&&o.material.name==='MAT_body'){ o.material=o.material.clone(); o.material.color.set(col); } });
-    const g=new THREE.Group(); g.add(c); g.position.copy(p); const ry=Math.atan2(-fh.x,-fh.z)+rot, ff=new V(-Math.sin(ry),0,-Math.cos(ry)), rr=new V(-ff.z,0,ff.x);
+    const g=new THREE.Group(); g.add(c); const bb=new THREE.Box3().setFromObject(c); g.position.copy(p); const ry=Math.atan2(-fh.x,-fh.z)+rot, ff=new V(-Math.sin(ry),0,-Math.cos(ry)), rr=new V(-ff.z,0,ff.x);
     const hw=(a,b)=>{ const q=p.clone().addScaledVector(ff,a).addScaledVector(rr,b); return baseH(q.x,q.z); }, hFL=hw(1.3,-.8), hFR=hw(1.3,.8), hRL=hw(-1.2,-.8), hRR=hw(-1.2,.8);
     g.position.y=(hFL+hFR+hRL+hRR)/4+RW+LN-.198-MOUNTY; g.rotation.order='YXZ'; g.rotation.y=ry; g.rotation.x=Math.atan2((hFL+hFR)-(hRL+hRR),2*2.5); g.rotation.z=Math.atan2((hFR+hRR)-(hFL+hRL),2*1.6); fcars.add(g);
+    /* v196: ingombro vero del modello, per l'omino a piedi (il fuoristrada in marcia usa i cerchi in TREEB qui sotto) */ { const q=(bb.min.z+bb.max.z)/2; addWall(p.x-ff.x*q,p.z-ff.z*q,Math.min(.95,(bb.max.x-bb.min.x)/2),(bb.max.z-bb.min.z)/2,ry); WALLS[WALLS.length-1].amico=true; }
     const f=new V(0,0,-1).applyAxisAngle(new V(0,1,0),g.rotation.y);
     for(const o of [-1.5,0,1.5]){ const t={x:p.x+f.x*o,z:p.z+f.z*o,r:.75,car:true}; const k=Math.floor(-t.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push(t); } }); }
 function addFriends(at,C,chairs){ cs.fr=[];

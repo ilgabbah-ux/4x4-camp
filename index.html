@@ -1021,7 +1021,7 @@ body:has(#pause:not([hidden])) #toast small,body:has(#msg:not([hidden])) #toast 
       <div id="ovDaily" hidden></div>
       <div id="ovWeek" hidden></div>
       <div id="ovMis" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 195</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 196</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>
@@ -2011,8 +2011,12 @@ function buildWorld(id){ try{ garScene(false); }catch(e){}
       const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,fog:false})); m.position.set(CX(LEN)+260,hsAt(LEN)+70,-LEN-380); m.rotation.y=.4; world.add(m); } }
   sceneryFor(RT);
   // ometto di pietre in vetta
-  if(TR.camp.mark==='cairn'||TR.camp.mark==='sommelier'){ const mat=new THREE.MeshStandardMaterial({color:0x9a958a,roughness:.9,flatShading:true}); const sV=LEN+4, x0=CX(sV)+8;
-    for(let k=0;k<5;k++){ const g=new THREE.IcosahedronGeometry(.6-k*.09,0); const m=new THREE.Mesh(g,mat); m.position.set(x0,baseH(x0,-sV)+.3+k*.55,-sV); m.castShadow=true; world.add(m); } }
+  if(TR.camp.mark==='cairn'||TR.camp.mark==='sommelier'){ const mat=rockSkin(new THREE.MeshStandardMaterial({color:0x8d887e,roughness:.95,envMapIntensity:.35}),1.1,.2), sV=LEN+4, x0=CX(sV)+8, y0=baseH(x0,-sV), RO=rng(23);
+    /* v196: sassi piatti impilati con la roccia in foto (prima cinque poliedri grigi), e ci si gira intorno */
+    const sasso=(x,y,z,r,h)=>{ const m=new THREE.Mesh(stoneGeo(2),mat); m.scale.set(r*(1+RO()*.2),h,r*(.85+RO()*.2)); m.rotation.y=RO()*6.3; m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; world.add(m); };
+    let y=y0; for(let k=0;k<8;k++){ const r=.68-k*.07, h=.27-k*.014; sasso(x0+(RO()-.5)*.12,y+h*.45,-sV+(RO()-.5)*.12,r,h); y+=h*1.02; }
+    for(let k=0;k<6;k++){ const a=k/6*6.28+RO()*.5, X=x0+Math.cos(a)*.75, Z=-sV+Math.sin(a)*.75, r=.2+RO()*.14; sasso(X,baseH(X,Z)+r*.3,Z,r,r*.8); }
+    addWall(x0,-sV,.6,.6,0); }
   // neve che cade
   if(neve){ const N=2200, g=new THREE.BufferGeometry(), p=new Float32Array(N*3); for(let i=0;i<N;i++){ p[i*3]=(Math.random()-.5)*60; p[i*3+1]=Math.random()*24; p[i*3+2]=(Math.random()-.5)*60; }
     g.setAttribute('position',new THREE.BufferAttribute(p,3)); snow=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.09,transparent:true,opacity:.85,depthWrite:false})); snow.frustumCulled=false; world.add(snow); }
@@ -2808,7 +2812,7 @@ const gasT={v:0,l:0}; function gasTasti(){ const n=performance.now(), dt=Math.mi
 /* più di 50 gradi non è una sterzata: stai girando il telefono da verticale a orizzontale (o viceversa). Le ruote restano dritte e, se il telefono si ferma così, quella diventa la posizione nuova */
 function tiltTurn(){ if(Math.abs(tilt.ang)<50){ tilt.big=0; return false; } const n=performance.now(); if(!tilt.big) tilt.big=n; else if(n-tilt.big>900){ tilt.big=0; calibrate(300); } return true; }
 function readInput(){ tiltLock(); if(save.ctlMode==='tasti'&&!campMode) gasTasti(); const kl=keys.has('arrowleft')||keys.has('a'), kr=keys.has('arrowright')||keys.has('d'); let s=0;
-  if(kl||kr||pad.l||pad.r) s=((kr||pad.r)?1:0)-((kl||pad.l)?1:0); else if(drag&&Math.abs(dragS)>.15&&!campMode) s=dragS; else if(drag&&campMode&&Math.abs(dragS)>.02) s=dragS; else if(tilt.ok&&!(save.steerMode==='frecce'&&!campMode)){ tilt.sm=lerp(tilt.sm,tiltTurn()?0:tilt.ang,.4); const g=tilt.sm, a=Math.abs(g); const k=save.sens||1, dz=1.8/Math.sqrt(k); s=a<dz?0:Math.sign(g)*Math.pow(clamp((a-dz)/(16/k),0,1),1.15); }
+  if(kl||kr||pad.l||pad.r) s=((kr||pad.r)?1:0)-((kl||pad.l)?1:0); else if(drag&&Math.abs(dragS)>.15&&!campMode) s=dragS; else if(drag&&campMode&&Math.abs(dragS)>.02) s=dragS; else if(tilt.ok&&(campMode?cs&&cs.walk:save.steerMode!=='frecce')){ /* v196: al campo l'inclinazione serve solo per l'equilibrio andando a letto; prima, a telefono storto, l'omino fermo girava su se stesso */ tilt.sm=lerp(tilt.sm,tiltTurn()?0:tilt.ang,.4); const g=tilt.sm, a=Math.abs(g); const k=save.sens||1, dz=1.8/Math.sqrt(k); s=a<dz?0:Math.sign(g)*Math.pow(clamp((a-dz)/(16/k),0,1),1.15); }
   return {gas:pad.gas?(pad.gasV||1):(keys.has('arrowup')||keys.has('w'))?(keys.has('shift')?.45:1):0, brk:(pad.brk||keys.has('arrowdown')||keys.has('s')||keys.has(' '))?1:0, steer:s}; }
 function toggleAwd(){ if(st.gear==='ridotte'&&st.awd){ toast('Prima togli le ridotte','in ridotte si va sempre a 4 ruote motrici'); return; } st.awd=!st.awd; toast(st.awd?'4x4 inserita':'Solo trazione posteriore',st.awd?'tirano tutte e quattro le ruote':'più veloce sullo sterrato, ma niente presa nel fango'); auBurst(500,.15,.25,'lowpass'); }
 $('#awdB').addEventListener('click',toggleAwd);
@@ -3466,15 +3470,16 @@ function updWalk(dt){ const W=cs.walk, U=man.userData; W.t+=dt; const d=cs.drunk
 // amici: fuoristrada parcheggiati e omini sulle sedie attorno al fuoco
 // i fuoristrada degli amici aspettano in vetta già dall'inizio del giro (e non ci si passa attraverso)
 const fcars=new THREE.Group(); scene.add(fcars);
-function placeFriendCars(){ while(fcars.children.length) fcars.remove(fcars.children[0]);
+function placeFriendCars(){ while(fcars.children.length) fcars.remove(fcars.children[0]); WALLS=WALLS.filter(w=>!w.amico);
   for(const [k,L] of TREEB) TREEB.set(k,L.filter(t=>!t.car));
   const src=pur.children[0]; if(!src) return; setTimeout(()=>{ for(const n of ['pajero_sport','terrano_grigio']) if(!VMOD[n].root) loadVModel(n); },10000); /* i mezzi degli amici stanno in vetta: si scaricano dopo la partenza */
   const s0=LEN+16, O=new V(CX(s0),0,-s0), fh=new V((CX(s0+1)-CX(s0-1))/2,0,-1).normalize(), rtv=new V(-fh.z,0,fh.x);
   const at=(d,ds)=>{ const p=O.clone().addScaledVector(rtv,d).addScaledVector(fh,ds); p.y=height(p.x,p.z); return p; };
   [[FRIENDS[0].car,at(-6.5,-4),.35,'pajero_sport'],[FRIENDS[1].car,at(12.8,-9.5),-.5,'terrano_grigio']].forEach(([col,p,rot,mn])=>{ const mc=modelCarClone(mn); if(!mc&&curRoot) return; /* modello dell'amico non ancora arrivato: meglio nessun mezzo che quattro ruote senza scocca (compare appena il modello è caricato) */ const c=mc||src.clone(true); c.traverse(o=>{ if(o.isMesh&&o.material&&o.material.name==='MAT_body'){ o.material=o.material.clone(); o.material.color.set(col); } });
-    const g=new THREE.Group(); g.add(c); g.position.copy(p); const ry=Math.atan2(-fh.x,-fh.z)+rot, ff=new V(-Math.sin(ry),0,-Math.cos(ry)), rr=new V(-ff.z,0,ff.x);
+    const g=new THREE.Group(); g.add(c); const bb=new THREE.Box3().setFromObject(c); g.position.copy(p); const ry=Math.atan2(-fh.x,-fh.z)+rot, ff=new V(-Math.sin(ry),0,-Math.cos(ry)), rr=new V(-ff.z,0,ff.x);
     const hw=(a,b)=>{ const q=p.clone().addScaledVector(ff,a).addScaledVector(rr,b); return baseH(q.x,q.z); }, hFL=hw(1.3,-.8), hFR=hw(1.3,.8), hRL=hw(-1.2,-.8), hRR=hw(-1.2,.8);
     g.position.y=(hFL+hFR+hRL+hRR)/4+RW+LN-.198-MOUNTY; g.rotation.order='YXZ'; g.rotation.y=ry; g.rotation.x=Math.atan2((hFL+hFR)-(hRL+hRR),2*2.5); g.rotation.z=Math.atan2((hFR+hRR)-(hFL+hRL),2*1.6); fcars.add(g);
+    /* v196: ingombro vero del modello, per l'omino a piedi (il fuoristrada in marcia usa i cerchi in TREEB qui sotto) */ { const q=(bb.min.z+bb.max.z)/2; addWall(p.x-ff.x*q,p.z-ff.z*q,Math.min(.95,(bb.max.x-bb.min.x)/2),(bb.max.z-bb.min.z)/2,ry); WALLS[WALLS.length-1].amico=true; }
     const f=new V(0,0,-1).applyAxisAngle(new V(0,1,0),g.rotation.y);
     for(const o of [-1.5,0,1.5]){ const t={x:p.x+f.x*o,z:p.z+f.z*o,r:.75,car:true}; const k=Math.floor(-t.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push(t); } }); }
 function addFriends(at,C,chairs){ cs.fr=[];
@@ -3869,11 +3874,12 @@ function updCamp(dt){
   let walk=0;
   if(!cs.mini&&!cs.sleeping&&!cs.walk&&!cs.party&&$('#sheet').hidden){
     const jm=Math.hypot(joy.x,joy.y); const manual=inp.gas||inp.brk||Math.abs(inp.steer)>.15||jm>.15; if(manual) cs.dest=null;
+    if(manual) cs.joyW=jm>.15; else if(cs.dest) cs.joyW=false;
     if(cs.dest){ const dx=cs.dest.x-man.position.x, dz=cs.dest.z-man.position.z, dd=Math.hypot(dx,dz); const want=Math.atan2(-dx,-dz); let da=want-man.rotation.y; da=((da+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
       man.rotation.y+=clamp(da,-8*dt,8*dt); walk=Math.abs(da)<1.2?(dd>6?3.3:2.4):0; if(dd<(cs.dest.near||.4)||(STEPS[cs.step]&&STEPS[cs.step].target&&nearTarget()&&cs.dest.auto)){ cs.dest=null; walk=0; } }
     else if(jm>.15){ const f=new V(); cam.getWorldDirection(f); f.y=0; f.normalize(); const r=new V(-f.z,0,f.x); const dir=r.multiplyScalar(joy.x).addScaledVector(f,-joy.y); const want=Math.atan2(-dir.x,-dir.z); let da=want-man.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); man.rotation.y+=clamp(da,-9*dt,9*dt); walk=jm>.88?3.6:2.5*Math.min(1,jm/.88); }
     else { man.rotation.y-=inp.steer*2.6*dt; walk=inp.gas?1.9:inp.brk?-1:0; }
-    cs.wv=lerp(cs.wv||0,walk,1-Math.pow(walk===0?.0005:.02,dt)); if(Math.abs(cs.wv)<.05) cs.wv=0; walk=cs.wv; cs.idleT=(walk===0&&!cs.dest&&!joy.on&&!inp.gas&&!inp.brk)?(cs.idleT||0)+dt:0;
+    cs.wv=lerp(cs.wv||0,walk,1-Math.pow(walk===0?.0005:.02,dt)); if(Math.abs(cs.wv)<.05) cs.wv=0; walk=cs.wv; cs.idleT=(walk===0&&!cs.dest&&!joy.on&&!inp.gas&&!inp.brk&&!inp.steer)?(cs.idleT||0)+dt:0;
     const d=new V(-Math.sin(man.rotation.y),0,-Math.cos(man.rotation.y));
     man.position.addScaledVector(d,walk*dt);
     { const dx=man.position.x-cs.C.x, dz=man.position.z-cs.C.z, dd=Math.hypot(dx,dz); if(dd<1.05&&dd>1e-3){ man.position.x=cs.C.x+dx/dd*1.05; man.position.z=cs.C.z+dz/dd*1.05; } }
@@ -3881,7 +3887,10 @@ function updCamp(dt){
     for(const o of [-1.3,0,1.3]){ const cx=st.pos.x+fw.x*o, cz=st.pos.z+fw.z*o; const dx=man.position.x-cx, dz=man.position.z-cz, dd=Math.hypot(dx,dz); if(dd<1.35&&dd>1e-3){ man.position.x=cx+dx/dd*1.35; man.position.z=cz+dz/dd*1.35; } }
     const dc=man.position.clone().sub(cs.C); dc.y=0; if(dc.length()>17){ dc.setLength(17); man.position.x=cs.C.x+dc.x; man.position.z=cs.C.z+dc.z; }
     // muri ed edifici: ci si gira intorno; se la camminata automatica ci resta contro si ferma
-    if(wallOut(man.position,.35)&&cs.dest){ cs.wallT=(cs.wallT||0)+dt; if(cs.wallT>2.5){ cs.dest=null; cs.wallT=0; } } else cs.wallT=0;
+    { const px=man.position.x, pz=man.position.z; if(wallOut(man.position,.35)&&cs.dest){ cs.wallT=(cs.wallT||0)+dt;
+        // v196: contro una fiancata si scivola di lato, dalla parte più vicina alla meta, invece di restare fermi a spingere
+        const nx=man.position.x-px, nz=man.position.z-pz, nl=Math.hypot(nx,nz); if(nl>1e-5){ const tx=-nz/nl, tz=nx/nl; if(!cs.wallS) cs.wallS=(cs.dest.x-px)*tx+(cs.dest.z-pz)*tz<0?-1:1; const k=cs.wallS*Math.abs(walk)*dt*.8; man.position.x+=tx*k; man.position.z+=tz*k; }
+        if(cs.wallT>4){ cs.dest=null; cs.wallT=0; } } else { cs.wallT=Math.max(0,(cs.wallT||0)-dt); if(!cs.wallT) cs.wallS=0; } }
     if(Math.abs(walk)>0){ cs.walkPh+=dt*Math.abs(walk)*(walk>3?4.8:4.2); if(Math.abs(Math.sin(cs.walkPh))<.12&&cs.lastStep!==Math.round(cs.walkPh/Math.PI)){ cs.lastStep=Math.round(cs.walkPh/Math.PI); auBurst(260+Math.random()*120,.07,.18,'lowpass',1); } }
     man.position.y=height(man.position.x,man.position.z);
   }
@@ -3944,9 +3953,9 @@ function isAncestor(a,o){ while(o){ if(o===a) return true; o=o.parent; } return 
 function campCamera(dt){
   if(cs.step<0){ const f=new V(fw.x,0,fw.z).normalize(); const M=cs.markP||st.pos; const want=st.pos.clone().addScaledVector(f,-7).addScaledVector(cs.rt,6).add(new V(0,4,0)); const look=st.pos.clone().lerp(M,.55).add(new V(0,1.5,0)); camOcc(st.pos,want); if(first){ camPos.copy(want); camLook.copy(look); first=false; } camPos.lerp(want,1-Math.pow(.05,dt)); camLook.lerp(look,1-Math.pow(.01,dt)); cam.position.copy(camPos); cam.lookAt(camLook); return; }
   if(cs.camYaw==null) cs.camYaw=man.rotation.y;
-  { const S=STEPS[cs.step], tp=S&&S.target&&cs.pos[S.target]; let goal=man.rotation.y, rate=joy.on?.6*dt:1-Math.pow(.25,dt);
-    if(tp&&(cs.idleT||0)>1.3&&!cs.mini&&!cs.sleeping&&!cs.walk&&!cs.party){ const dx=man.position.x-tp.x, dz=man.position.z-tp.z; if(Math.hypot(dx,dz)>3.2){ goal=Math.atan2(dx,dz); rate=1-Math.pow(.5,dt); } }
-    let d=goal-cs.camYaw; d=Math.atan2(Math.sin(d),Math.cos(d)); cs.camYaw+=d*rate; }
+  /* v196: omino fermo = visuale ferma (prima dopo 1,3 s girava da sola verso il prossimo compito, e lasciando la levetta finiva il giro alle spalle dell'omino) */
+  if(cs.mini||cs.sleeping||cs.walk||cs.party||!(cs.idleT>0||cs.joyW&&!joy.on)){ const rate=cs.joyW?.6*dt:1-Math.pow(.25,dt);
+    let d=man.rotation.y-cs.camYaw; d=Math.atan2(Math.sin(d),Math.cos(d)); cs.camYaw+=d*rate; }
   const yaw=cs.camYaw, back=new V(Math.sin(yaw),0,Math.cos(yaw));
   const side=new V(Math.cos(yaw),0,-Math.sin(yaw));
   const sa=KIT.riparo==='maggiolina'?st.pos.clone().add(new V(0,.6,0)):cs.pos.ham;
