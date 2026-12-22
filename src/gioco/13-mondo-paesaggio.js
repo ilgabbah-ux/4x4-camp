@@ -190,7 +190,7 @@ function sceneryFor(RT){ const ST=STY[TR.id]||{}, W=world, M=new THREE.Matrix4()
       M.compose(P.set(x,baseH(x,z)-.1,z),Q.setFromEuler(new THREE.Euler(0,RT()*6,0)),S.set(h*.5,h,h*.5)); im.setMatrixAt(n,M); col.setHSL(.17+RT()*.1,.4+RT()*.2,.3+RT()*.12); im.setColorAt(n++,col); if(Math.abs(d)<20) TREES.push({x,z,r:.3}); }
     im.count=n; im.castShadow=true; im.receiveShadow=true; W.add(im); swapToAsset(im,'latifoglia',1.9,[.95,1,.9]); }
   // campo militare: new jersey di cemento, sacchetti di sabbia, recinzione con filo spinato e torretta
-  if(ST.militare){ const cem=new THREE.MeshStandardMaterial({color:0xa9a59a,roughness:.95}), sac=new THREE.MeshStandardMaterial({color:0x8c7b55,roughness:1}), leg=new THREE.MeshStandardMaterial({color:0x4a4f42,roughness:.8,metalness:.3});
+  if(ST.militare){ const cem=rockSkin(new THREE.MeshStandardMaterial({color:0xa9a59a,roughness:.95}),3.2,.35), sac=new THREE.MeshStandardMaterial({color:0x8c7b55,roughness:1}), leg=new THREE.MeshStandardMaterial({color:0x4a4f42,roughness:.8,metalness:.3});
     const jg=new THREE.CylinderGeometry(.18,.42,.8,4,1); jg.rotateY(Math.PI/4); jg.scale(1,1,4.2); const ji=new THREE.InstancedMesh(jg,cem,120); let n=0;
     for(let s=30;s<LEN-20&&n<120;s+=11+RT()*16){ for(const sd of [-1,1]){ if(RT()<.45) continue; const d=sd*(HALF+1.6+RT()*1.5); if(!free(s,d)) continue; const x=CX(s)+d, z=-s, ang=Math.atan2(CX(s+1)-CX(s-1),2); M.compose(P.set(x,baseH(x,z)+.38,z),Q.setFromEuler(new THREE.Euler(0,-ang+(RT()-.5)*.3,0)),S.set(1,1,1)); ji.setMatrixAt(n++,M); } }
     ji.count=n; ji.castShadow=true; ji.receiveShadow=true; W.add(ji);
@@ -207,11 +207,11 @@ function sceneryFor(RT){ const ST=STY[TR.id]||{}, W=world, M=new THREE.Matrix4()
       for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,6,6),leg); l.position.set(a*1.1,3,b*1.1); l.rotation.set(b*.05,0,-a*.05); T.add(l); }
       const cab=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.8,2.8),new THREE.MeshStandardMaterial({color:0x5b6347,roughness:.9})); cab.position.y=6.9; const roof=new THREE.Mesh(new THREE.ConeGeometry(2.4,1,4),new THREE.MeshStandardMaterial({color:0x3a3d33})); roof.position.y=8.3; roof.rotation.y=Math.PI/4; const win=new THREE.Mesh(new THREE.BoxGeometry(2.85,.5,2.85),new THREE.MeshStandardMaterial({color:0x111111})); win.position.y=7.3; T.add(cab,roof,win); T.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); W.add(T); } }
   // affioramenti di quarzite bianca (cave del Mombracco)
-  if(ST.quarzite){ const im=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,flatShading:true}),160); let n=0;
-    for(let k=0;k<600&&n<160;k++){ const s=RT()*LEN, d=(RT()<.5?-1:1)*(HALF+5+RT()*40); if(!free(s,d)) continue; const x=CX(s)+d, z=-s, r=1+RT()*3.5; M.compose(P.set(x,baseH(x,z)+r*.15,z),Q.setFromEuler(new THREE.Euler(RT(),RT()*6,RT()*.4)),S.set(r*1.5,r*.6,r)); im.setMatrixAt(n,M); col.setHSL(.1,.05,.72+RT()*.15); im.setColorAt(n++,col); }
+  if(ST.quarzite){ const im=new THREE.InstancedMesh(stoneGeo(save.q==='bassa'?1:2),rockSkin(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,envMapIntensity:.35}),2.8,.7),160); let n=0;
+    for(let k=0;k<600&&n<160;k++){ const s=RT()*LEN, d=(RT()<.5?-1:1)*(HALF+5+RT()*40); if(!free(s,d)) continue; const x=CX(s)+d, z=-s, r=.7+RT()*1.9; /* v192: piantati nel pendio dal lato più basso, non più lastroni bianchi sospesi */ M.compose(P.set(x,Math.min(baseH(x,z),baseH(x-r,z),baseH(x+r,z),baseH(x,z-r),baseH(x,z+r))+r*.2,z),Q.setFromEuler(new THREE.Euler(RT(),RT()*6,RT()*.4)),S.set(r*1.5,r*.95,r)); im.setMatrixAt(n,M); col.setHSL(.1,.12,.52+RT()*.12); im.setColorAt(n++,col); }
     im.count=n; im.castShadow=true; im.receiveShadow=true; W.add(im); }
   // ghiaioni e pietraie sui fianchi della montagna (alta valle di Susa)
-  if(ST.ghiaione){ const im=new THREE.InstancedMesh(stoneGeo(1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,envMapIntensity:.35}),900); let n=0;
+  if(ST.ghiaione){ const im=new THREE.InstancedMesh(stoneGeo(1),rockSkin(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,envMapIntensity:.35}),2.2),900); let n=0;
     for(let k=0;k<3000&&n<900;k++){ const s=LEN*.25+RT()*LEN*.85, d=(RT()<.5?-1:1)*(HALF+4+Math.pow(RT(),.8)*55); if(!free(s,d)) continue; const x=CX(s)+d, z=-s, r=.3+Math.pow(RT(),2.5)*1.8; M.compose(P.set(x,baseH(x,z)+r*.25,z),Q.setFromEuler(new THREE.Euler(RT()*3,RT()*6,RT()*3)),S.set(r,r*.7,r*1.1)); im.setMatrixAt(n,M); col.setHSL(.08,.06,.45+RT()*.2); im.setColorAt(n++,col); }
     im.count=n; im.castShadow=true; im.receiveShadow=true; W.add(im); }
   // nevai: macchie di neve sul terreno alto (colorate nel terreno stesso)
