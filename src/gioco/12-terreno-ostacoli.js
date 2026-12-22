@@ -121,7 +121,8 @@ ren.setPixelRatio(Math.min(QS[save.q].pr,devicePixelRatio||1)); ren.shadowMap.en
 ren.outputColorSpace=THREE.SRGBColorSpace; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.12;
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xb9cfe0,60,250);
-THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor )','fogColor, fogFactor * 0.62 )');
+THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor )','fogColor, fogFactor * ( 0.62 + 0.33 * ( 1.0 - smoothstep( 100.0, 400.0, fogFar ) ) ) )'); /* v193: con la nebbia fitta le cose lontane svaniscono davvero, invece di fermarsi a sagome grigie; col sereno il tetto resta 0.62 */
+const panoFog={value:0}; /* v193: quanta foschia del meteo copre il panorama in foto e il fondovalle */
 const cam=new THREE.PerspectiveCamera(60,1,.1,1500);
 const hemi=new THREE.HemisphereLight(0xcfe2ff,0x6a5638,.42); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,2.2); sun.castShadow=QS[save.q].sh>0; ren.shadowMap.enabled=QS[save.q].sh>0; sun.shadow.mapSize.set(QS[save.q].sh||512,QS[save.q].sh||512);
