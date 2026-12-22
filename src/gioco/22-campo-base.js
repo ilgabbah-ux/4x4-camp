@@ -1,5 +1,5 @@
 
-function startCamp(){ if(ghostCar){ ghostCar.visible=false; ghostData=null; } if(ghost2){ scene.remove(ghost2.car); ghost2=null; } cam.clearViewOffset(); musicStop(); placeFriendCars();
+function startCamp(){ if(tutI>=0){ tutI=-1; $('#tut').hidden=true; document.querySelectorAll('.tglow').forEach(e=>e.classList.remove('tglow')); } if(ghostCar){ ghostCar.visible=false; ghostData=null; } if(ghost2){ scene.remove(ghost2.car); ghost2=null; } cam.clearViewOffset(); musicStop(); placeFriendCars();
   KIT=kitNow(); const SH=SHELTER[KIT.riparo];
   STEPS=STEPS0.map(x=>({...x}));
   const SI=id=>STEPS.find(x=>x.id===id);

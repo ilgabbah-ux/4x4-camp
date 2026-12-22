@@ -843,4 +843,15 @@ body.panoOn #toast{top:46%}
  #droneB{top:calc(var(--hc,130px) + 6px)}
  body:not(.tasti):not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + clamp(96px,34vh,140px) + 8px)}
 }
+/* v194: al campo niente tasti delle marce (restavano sotto il tondo di movimento); la richiesta degli amici sta tra le tappe e il «?», mai sopra */
+body.incamp #ctl .cen{display:none!important}
+body.incamp #actB{max-width:calc(100vw - 186px)}
+@media (orientation:portrait){
+ body.incamp #reqC{left:calc(max(10px,env(safe-area-inset-left,0px)) + 52px);right:calc(max(10px,env(safe-area-inset-right,0px)) + 168px);transform:none;top:calc(env(safe-area-inset-top,0px) + 76px);white-space:normal;text-align:left;line-height:1.2;padding:7px 10px}
+ body.incamp #tasks{top:calc(env(safe-area-inset-top,0px) + 76px)}
+ body.incamp #skipB{top:calc(env(safe-area-inset-top,0px) + 194px)}body.incamp #unlB{top:calc(env(safe-area-inset-top,0px) + 236px)}
+ body.incamp #starB{top:max(38%,calc(env(safe-area-inset-top,0px) + 284px))}
+}
+body.incamp #starB{font-size:20px;padding:12px 18px;white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){ body.incamp #starB{top:48%} }
 </style>

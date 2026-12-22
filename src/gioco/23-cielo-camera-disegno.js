@@ -34,6 +34,8 @@ function updCamp(dt){
     // non attraversare il fuoristrada e restare nella radura
     for(const o of [-1.3,0,1.3]){ const cx=st.pos.x+fw.x*o, cz=st.pos.z+fw.z*o; const dx=man.position.x-cx, dz=man.position.z-cz, dd=Math.hypot(dx,dz); if(dd<1.35&&dd>1e-3){ man.position.x=cx+dx/dd*1.35; man.position.z=cz+dz/dd*1.35; } }
     const dc=man.position.clone().sub(cs.C); dc.y=0; if(dc.length()>17){ dc.setLength(17); man.position.x=cs.C.x+dc.x; man.position.z=cs.C.z+dc.z; }
+    // muri ed edifici: ci si gira intorno; se la camminata automatica ci resta contro si ferma
+    if(wallOut(man.position,.35)&&cs.dest){ cs.wallT=(cs.wallT||0)+dt; if(cs.wallT>2.5){ cs.dest=null; cs.wallT=0; } } else cs.wallT=0;
     if(Math.abs(walk)>0){ cs.walkPh+=dt*Math.abs(walk)*(walk>3?4.8:4.2); if(Math.abs(Math.sin(cs.walkPh))<.12&&cs.lastStep!==Math.round(cs.walkPh/Math.PI)){ cs.lastStep=Math.round(cs.walkPh/Math.PI); auBurst(260+Math.random()*120,.07,.18,'lowpass',1); } }
     man.position.y=height(man.position.x,man.position.z);
   }
