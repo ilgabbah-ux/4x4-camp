@@ -268,7 +268,6 @@ body.incamp .pedal{display:none}
 .ckf{position:absolute;inset:0;width:100%;height:100%}.ckw{position:absolute;left:22%;bottom:-18vh;width:min(52vh,330px);height:min(52vh,330px)}
 
 #wipeB{pointer-events:auto;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding:10px 18px;border-radius:12px;background:rgba(14,14,15,.9);border:1.5px solid #7fb3dd;font-weight:700;z-index:3}
-.cb.drone{background:#1f4f7a;border-color:#7fb3dd;grid-column:1/-1}
 body.droneOn #ctl,body.droneOn #stB{visibility:hidden!important}#drone{position:absolute;inset:0;z-index:7;pointer-events:none}#dDrag{position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:crosshair}#dBar{display:inline-block;width:90px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;vertical-align:middle}#dBar i{display:block;height:100%;width:0;background:#f2c230;transition:width .1s}#dBar.hot i{background:#3fd36b}#dLive.hot{animation:dHot .5s infinite alternate}@keyframes dHot{to{transform:translateX(-50%) scale(1.08)}}.dvf u{display:none!important}#drone button{pointer-events:auto}
 .dvf{position:absolute;inset:0}.dvf u{position:absolute;width:46px;height:46px;margin:-23px;border:2px solid rgba(255,255,255,.7);border-radius:50%;pointer-events:auto;background:rgba(0,0,0,.12)}.dvf u::before,.dvf u::after{content:'';position:absolute;background:rgba(255,255,255,.8);left:50%;top:50%}.dvf u::before{width:14px;height:2px;margin:-1px -7px}.dvf u::after{width:2px;height:14px;margin:-7px -1px}.dvf u.on{border-color:rgba(95,255,95,.5);box-shadow:0 0 8px rgba(95,255,95,.4);background:none;transform:scale(1.5)}.dvf u.on::before,.dvf u.on::after{opacity:.35}#dLive{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 44px);padding:6px 14px;border-radius:20px;color:#fff;font-weight:800;font-size:14px;background:rgba(0,0,0,.6);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#dFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#dFlash.go{animation:dfl .35s ease-out}@keyframes dfl{0%{opacity:.85}100%{opacity:0}}.dvf i{position:absolute;background:rgba(255,255,255,.35)}
 .dvf i:nth-child(1){left:33.3%;top:0;bottom:0;width:1px}.dvf i:nth-child(2){left:66.6%;top:0;bottom:0;width:1px}.dvf i:nth-child(3){top:33.3%;left:0;right:0;height:1px}.dvf i:nth-child(4){top:66.6%;left:0;right:0;height:1px}
@@ -761,7 +760,6 @@ body.incamp #toast small{font-family:var(--fc)}
 /* v190: comandi a tasti (Impostazioni → Comandi di guida): marce normali/ridotte a sinistra, freno e gas a destra */
 #marce{display:none}
 .sens.cm small{display:block;font-size:11px;font-weight:600;opacity:.8;line-height:1.2}
-body.tasti #lowB{display:none}
 body.tasti #ctl{display:grid;grid-template:"marce cen brk" auto "marce cen gas" auto / auto minmax(0,1fr) auto;gap:10px;align-items:end}
 body.tasti #marce{grid-area:marce;display:flex;flex-direction:column;gap:8px;width:clamp(86px,25vw,120px);pointer-events:none}
 body.tasti .cen{grid-area:cen;justify-self:center;width:100%}body.tasti #brk{grid-area:brk}body.tasti #gas{grid-area:gas}
@@ -795,4 +793,31 @@ body.tasti #gas small{font-size:0!important}body.tasti #gas small::after{content
 #cPick .cph{width:100%;height:112px;box-sizing:border-box;border:2px solid #777;border-radius:12px;background:linear-gradient(180deg,#5d7480,#3b4a35 45%,#5a4430);display:flex;align-items:flex-end;justify-content:space-between;padding:6px;font-style:normal}
 #cPick .cph i{display:flex;flex-direction:column;gap:4px;font-style:normal}#cPick .cph .cl,#cPick .cph .cr{width:34%}#cPick .cph .cc{font-size:22px;padding-bottom:14px}
 #cPick .cph u{text-decoration:none;font:800 9px/1 var(--fc);background:#25272b;border:1px solid #888;border-radius:4px;padding:9px 0;text-align:center;color:#fff}#cPick .cph u.on{background:#d7262b}#cPick .cph u.r{background:#7c2620}#cPick .cph u.g{background:#3f7a26;padding:13px 0}
+/* v191: tre marce sempre in vista con la velocità (a tasti in #marce, coi pedali in #marceP tra i due pedali) */
+.marce button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.marce button[hidden]{display:none}.marce b{font:inherit}
+.marce small{font:700 10.5px/1 var(--fc);font-style:normal;letter-spacing:0;text-transform:none;opacity:.9;white-space:nowrap}
+.marce button.sug{animation:mSug 1s infinite}@keyframes mSug{0%,49%{color:#fff}50%,100%{color:#1a1209;background:#f2c230;border-color:#fff;filter:brightness(1.25) drop-shadow(0 0 10px #f2c230)}}
+body.tasti .marce button.sug{animation:mSugT .55s infinite alternate}@keyframes mSugT{to{color:#ffe27a;filter:brightness(1.7) drop-shadow(0 0 12px #f2c230)}}
+body.tasti #marceP{display:none!important}
+#marceP{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#marceP button{pointer-events:auto;touch-action:manipulation;min-height:36px;padding:3px 4px;border-radius:10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(20,22,18,.6);color:#efe6d2;font:800 13px/1 var(--fc);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+#marceP button.on{background:#d7262b;border-color:#ff5a5f;color:#fff}#marceP button.wait{animation:mWait .5s infinite alternate}
+body.drv #ctl .cen{opacity:1}#ctl .cen>*{transition:opacity .45s}body.drv #ctl .cen>:not(#marceP){opacity:.38}body.drv #marceP{opacity:.75}
+body.tasti #marce{gap:6px;width:clamp(104px,29vw,132px)}#marce button{height:clamp(44px,7vh,56px);font-size:12px;letter-spacing:0;white-space:nowrap}
+body.tasti:not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 3*clamp(44px,7vh,56px) + 24px)}
+/* punto panoramico: riquadro blu in arrivo, poi un tasto grande in mezzo allo schermo */
+#pace.pano{border-color:#7fb3dd;background:rgba(12,38,64,.88)}#pace.pano b{background:#7fb3dd}#pace.pano small{opacity:1}
+#droneB{position:fixed;left:50%;top:calc(var(--hb2,110px) + 14px);transform:translateX(-50%);z-index:5;pointer-events:auto;touch-action:manipulation;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(66vw,400px);padding:10px 16px 10px 10px;border-radius:16px;border:3px solid #f2c230;background:linear-gradient(180deg,#2c74b3,#1b4a75);color:#fff;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.6);animation:dPul .7s infinite alternate}
+#droneB[hidden]{display:none}#droneB i{font-style:normal;font-size:32px;line-height:1}#droneB span{display:flex;flex-direction:column;gap:3px}
+#droneB b{font:900 20px/1.05 var(--fc);text-transform:uppercase}#droneB small{font:600 13px/1.2 var(--fc)}
+@keyframes dPul{to{box-shadow:0 6px 24px rgba(0,0,0,.6),0 0 0 7px rgba(242,194,48,.45)}}
+body.panoOn #toast{top:46%}
+@media (orientation:portrait){ #ctl .cen{display:flex!important;flex-flow:row wrap!important}#ctl .cen .cb{flex:1 1 44px;min-width:0;font-size:10px!important;letter-spacing:0;padding:3px 2px!important}#ctl .cen .help,#ctl .cen .win,#marceP{flex:0 0 100%!important} }
+@media (orientation:landscape) and (max-height:520px){
+ #droneB{top:calc(env(safe-area-inset-top,0px) + 96px)}
+ body.panoOn #toast{top:56%}
+ #marceP{flex-direction:row;flex-basis:100%}#marceP button{min-height:34px;padding:3px 10px;font-size:12px}
+ body.tasti #marce button{height:clamp(36px,11vh,46px)}
+ body.tasti:not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 3*clamp(36px,11vh,46px) + 22px)}
+}
 </style>

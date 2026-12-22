@@ -88,7 +88,7 @@ function droneShot(){ const D=st.drone; if(!D||D.shots.length>=D.max) return; co
   const box=document.createElement('div'); if(url){ const im=document.createElement('img'); im.src=url; box.append(im); } box.append(sc+'/100 · 📤'); box.style.cursor='pointer'; box.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); sharePhoto(card,sc); }); $('#dPics').prepend(box);
   toast(`📸 ${sc}/100 ${'★'.repeat(Math.max(1,Math.round(sc/20)))}`,why.length?why.join(' · '):'foto da copertina!'); }
 $('#dDrag').addEventListener('pointerdown',e=>{ e.preventDefault(); droneShot(); });
-$('#droneB').addEventListener('click',dronePick); $('#dShot').addEventListener('click',droneShot); $('#dEnd').addEventListener('click',endDrone);
+$('#droneB').addEventListener('click',()=>{ st.droneWant=1; }); $('#dShot').addEventListener('click',droneShot); $('#dEnd').addEventListener('click',endDrone);
 // ---- vista abitacolo: cruscotto, volante e schizzi di fango sul parabrezza ----
 const mudc=$('#mudc'), mctx=mudc.getContext('2d'); let mudAmt=0, wipeT=-1; const WS={l:.39,r:.85,b:.6}; /* dove sta il parabrezza sullo schermo (frazioni): lo aggiorna cockpitUpd, lo usano fango e tergicristalli */
 function mudSize(){ const r=Math.min(2,devicePixelRatio||1); if(mudc.width!==Math.round(innerWidth*r*.5)){ mudc.width=Math.round(innerWidth*r*.5); mudc.height=Math.round(innerHeight*r*.5); mudAmt=0; } }

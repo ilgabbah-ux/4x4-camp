@@ -17,15 +17,15 @@
   <div id="pace" hidden><b id="paceI"></b><div><strong id="paceN"></strong><span id="paceD"></span><small id="paceT"></small></div></div>
   <div id="incl" hidden><div class="ib"><i></i><b class="w0"></b><b class="w1"></b></div><span id="inclT">0°</span><em id="inclW"></em><div id="w4"><u></u><s></s><s></s><s></s><s></s></div></div>
   <div id="ctl" hidden>
-    <div id="marce" role="group" aria-label="Marce"><button data-g="alta">Normali</button><button data-g="ridotte">Ridotte</button></div>
+    <button id="droneB" hidden><i>📸</i><span><b></b><small></small></span></button>
+    <div id="marce" class="marce" role="group" aria-label="Marce"><button data-g="alta"><b>Normali</b><small></small></button><button data-g="veloci"><b>Ridotte veloci</b><small></small></button><button data-g="lente"><b>Ridotte lente</b><small></small></button></div>
     <button class="pedal" id="brk">FRENO<small>tieni = retro</small></button>
     <div class="cen">
       <button class="cb help" id="chainB" hidden>⛓️ Monta le catene<br><small>fermo · 20 secondi</small></button><button class="cb help" id="ristB" hidden>☕ Caffè corretto<br><small>al ristoro: si sistema il mezzo</small></button><button class="cb help" id="helpB" hidden>Chiama Purcello<br><small>strop · cassa di birra</small></button>
       <button class="cb win" id="winB" hidden>Verricello</button>
-      <button class="cb drone" id="droneB" hidden>🚁 Foto col drone</button>
       <button class="cb" id="presB" hidden>Gomme 1,6 bar</button>
       <button class="cb" id="awdB">4x4 inserita</button><button class="cb" id="lkB">🔓 Bloccaggio</button>
-      <button class="cb" id="lowB">Inserisci ridotte</button><button class="cb" id="lfB" hidden>🐢 Lenta · 10</button>
+      <div id="marceP" class="marce" role="group" aria-label="Marce"><button data-g="alta"><b>Normali</b><small></small></button><button data-g="veloci"><b>Ridotte veloci</b><small></small></button><button data-g="lente"><b>Ridotte lente</b><small></small></button></div>
     </div>
     <button class="pedal" id="gas">GAS<small>↓ piano · ↑ tutto</small></button>
   </div>
@@ -141,7 +141,7 @@
       <div id="ovDaily" hidden></div>
       <div id="ovWeek" hidden></div>
       <div id="ovMis" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 190</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 191</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>
