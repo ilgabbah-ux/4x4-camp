@@ -77,7 +77,7 @@ function renderGarage(){
   }
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{ garTab=b.dataset.t; renderGarage(); $('#gar').scrollTop=0; }));
-$('#garGo').addEventListener('click',()=>{ if(!save.name&&!preAsked&&!practiceGo&&!prevVeh){ preStart(); return; } auInit(); askSensors(); tilt.seen=0; const br=broken(); if(br.length){ garTab='officina'; renderGarage(); $('#gar').scrollTop=0; toast('Mezzo rotto: '+br.map(k=>DMGN[k][0].toLowerCase()).join(', '),'riparalo qui in officina (se non hai soldi c\'è la riparazione alla buona)'); return; }
+$('#garGo').addEventListener('click',()=>{ if(!save.name&&!preAsked&&!practiceGo&&!prevVeh){ preStart(); return; } if(TOUCH&&!save.ctlMode&&!practiceGo){ ctlPick(()=>$('#garGo').click()); return; } auInit(); askSensors(); tilt.seen=0; const br=broken(); if(br.length){ garTab='officina'; renderGarage(); $('#gar').scrollTop=0; toast('Mezzo rotto: '+br.map(k=>DMGN[k][0].toLowerCase()).join(', '),'riparalo qui in officina (se non hai soldi c\'è la riparazione alla buona)'); return; }
   const T=TRACKS[save.track]; if(T.locked&&T.locked()&&!practiceGo&&!(sprintGo&&SPRINTS[sprintGo]&&SPRINTS[sprintGo].tr===save.track)&&!(save.chal&&save.chal.id===save.track)){ save.track='colle'; } practiceGo=false;
   let spg=sprintGo; sprintGo=null; if(spg&&SPRINTS[spg]&&SPRINTS[spg].tr!==save.track) spg=null;
   $('#gar').hidden=true; $('#load').textContent=''; startRun(); calibrate();
