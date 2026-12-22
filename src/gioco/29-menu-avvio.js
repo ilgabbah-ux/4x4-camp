@@ -17,7 +17,7 @@ $('#ovAlb').addEventListener('click',e=>{ e.stopPropagation(); albumOpen(); }); 
 $('#ovSet').addEventListener('click',e=>{ e.stopPropagation(); openSet(); });
 $('#pSet').addEventListener('click',()=>openSet());
 /* tutte le impostazioni in un posto solo: dal menu e dalla pausa */
-function openSet(){ let E=$('#setP'); if(!E){ E=document.createElement('section'); E.id='setP'; E.innerHTML='<div class="wrap"><div class="sh"><b>⚙️ Impostazioni</b><button id="setX">Fatto</button></div><div id="setL"></div><div id="setC"><p class="sec">Comandi</p></div><div id="setM"></div></div>'; document.body.append(E);
+function openSet(){ let E=$('#setP'); if(!E){ E=document.createElement('section'); E.id='setP'; E.innerHTML='<div class="wrap"><div class="sh"><b>⚙️ Impostazioni</b><button id="setX">Fatto</button></div><div id="setC"><p class="sec">Comandi</p></div><div id="setL"></div><div id="setM"></div></div>'; document.body.append(E);
     const C=E.querySelector('#setC'); document.querySelectorAll('#pause .sens, #pause label.inv').forEach(n=>C.append(n)); const M=E.querySelector('#setM'); M.append(el('p','sec','Altro')); const row=el('div','setRow'); row.append($('#ovMus'),$('#instB')); M.append(row); E.querySelector('#setX').onclick=()=>{ E.hidden=true; }; }
   const L=E.querySelector('#setL'); L.innerHTML='';
   L.append(el('p','sec','Qualità grafica')); { const sg=el('div','seg'); for(const [k,q] of Object.entries(QS)){ const bt=el('button',save.q===k?'on':''); bt.append(q.n,el('small','',k==='alta'?'telefoni recenti':k==='media'?'quasi tutti':'telefoni vecchi')); bt.addEventListener('click',()=>{ save.q=k; save.qManual=true; persist(); applyQuality(); openSet(); }); sg.append(bt); } L.append(sg); }

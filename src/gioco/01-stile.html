@@ -758,4 +758,41 @@ body.incamp #toast small{font-family:var(--fc)}
 #loadP .lpGo{position:absolute;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;background:var(--ui_gomma) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7));animation:lpRoll 6s cubic-bezier(.2,.7,.3,1) forwards,lpSpin .5s linear infinite}
 @keyframes lpRoll{from{left:calc(6.8% + 86.4% * .05)}to{left:calc(6.8% + 86.4% * .92)}}@keyframes lpSpin{to{rotate:360deg}}
 @keyframes lpTread{to{background-position:0 0,28px 0}}
+/* v190: comandi a tasti (Impostazioni → Comandi di guida): marce normali/ridotte a sinistra, freno e gas a destra */
+#marce{display:none}
+.sens.cm small{display:block;font-size:11px;font-weight:600;opacity:.8;line-height:1.2}
+body.tasti #lowB{display:none}
+body.tasti #ctl{display:grid;grid-template:"marce cen brk" auto "marce cen gas" auto / auto minmax(0,1fr) auto;gap:10px;align-items:end}
+body.tasti #marce{grid-area:marce;display:flex;flex-direction:column;gap:8px;width:clamp(86px,25vw,120px);pointer-events:none}
+body.tasti .cen{grid-area:cen;justify-self:center;width:100%}body.tasti #brk{grid-area:brk}body.tasti #gas{grid-area:gas}
+#marce button{pointer-events:auto;touch-action:manipulation;height:clamp(52px,9vh,70px);border-radius:14px;font:800 14px/1 var(--fc);letter-spacing:.03em;text-transform:uppercase;color:#efe6d2;background:rgba(20,22,18,.55);border:2px solid rgba(239,230,210,.35);backdrop-filter:blur(2px)}
+#marce button.on{background:#d7262b;border-color:#ff5a5f;color:#fff}
+body.tasti #brk{height:clamp(76px,12vh,100px)}body.tasti #gas{height:clamp(100px,16vh,130px)}
+body.tasti:not(.incamp) #stB{justify-content:flex-start;gap:8px;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 2*clamp(52px,9vh,70px) + 20px)}
+body.tasti:not(.incamp) #stB button{width:clamp(60px,17vw,76px)}
+body.incamp #marce{display:none!important}
+@media (orientation:landscape) and (max-height:520px){
+ body.tasti #ctl{grid-template:"marce cen brk gas" auto / auto minmax(0,1fr) auto auto}
+ body.tasti #marce{width:clamp(96px,14vw,130px)}#marce button{height:clamp(40px,13vh,54px)}
+ body.tasti #brk,body.tasti #gas{height:clamp(96px,34vh,140px)!important}
+ body.tasti:not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + 2*clamp(40px,13vh,54px) + 18px)}
+}
+/* v190: tasti in metallo e fango, con gli stessi pezzi del menù */
+body.tasti #marce button,body.tasti .pedal{position:relative;isolation:isolate;border:0!important;border-radius:0;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));color:#fff;font-family:var(--fc);font-style:italic;font-weight:900;text-transform:uppercase;text-shadow:0 2px 3px #000}
+body.tasti #marce button,body.tasti .pedal{border-image:var(--ui_tile) 70 fill / 16px stretch!important}
+body.tasti:not(.incamp) #stB button{border:0!important;border-radius:0;background:none!important;border-image:var(--ui_tile) 70 fill / 13px stretch!important;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));opacity:1!important}body.tasti:not(.incamp) #stB button.down{color:#f2c230;transform:translateY(3px)}
+body.tasti #marce button.on{border-image:var(--ui_parti) 120 fill / 18px 20px stretch!important;text-shadow:0 2px 0 #6d1406}
+body.tasti #marce button.wait{animation:mWait .5s infinite alternate}@keyframes mWait{to{color:#f2c230;filter:drop-shadow(0 0 9px #f2a030) brightness(1.5)}}
+body.tasti #marce button:active,body.tasti .pedal.down{transform:translateY(3px);filter:brightness(1.2)}
+body.tasti .pedal{font-size:21px!important}
+body.tasti .pedal::before{content:"";position:absolute;inset:9px;z-index:-1;border-radius:4px}
+body.tasti #gas::before{background:linear-gradient(0deg,rgba(110,205,60,.75) var(--gv,0%),rgba(90,170,50,.28) var(--gv,0%))}
+body.tasti #brk::before{background:rgba(215,40,30,.36)}body.tasti #brk.down::before{background:rgba(235,45,30,.75)}
+body.tasti .pedal small{font-style:normal;text-transform:none}
+body.tasti #gas small{font-size:0!important}body.tasti #gas small::after{content:"più tieni, più va";font-size:10px}
+#cPick .cRow{display:flex;gap:12px;width:min(100%,560px)}#cPick .cRow button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;border-image:var(--ui_tile) 70 fill / 18px stretch;background:none;padding:20px 14px;font:italic 900 22px/1 var(--fc);text-transform:uppercase}
+#cPick small{font:600 12.5px/1.3 var(--fc);text-transform:none;color:#d8d2c4}
+#cPick .cph{width:100%;height:112px;box-sizing:border-box;border:2px solid #777;border-radius:12px;background:linear-gradient(180deg,#5d7480,#3b4a35 45%,#5a4430);display:flex;align-items:flex-end;justify-content:space-between;padding:6px;font-style:normal}
+#cPick .cph i{display:flex;flex-direction:column;gap:4px;font-style:normal}#cPick .cph .cl,#cPick .cph .cr{width:34%}#cPick .cph .cc{font-size:22px;padding-bottom:14px}
+#cPick .cph u{text-decoration:none;font:800 9px/1 var(--fc);background:#25272b;border:1px solid #888;border-radius:4px;padding:9px 0;text-align:center;color:#fff}#cPick .cph u.on{background:#d7262b}#cPick .cph u.r{background:#7c2620}#cPick .cph u.g{background:#3f7a26;padding:13px 0}
 </style>
