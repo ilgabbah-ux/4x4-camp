@@ -15,7 +15,7 @@ function updCamp(dt){
   if(cs&&cs.lanL){ const n=cs.night||0; cs.lanL.intensity=n>.35&&cs.lanL.userData.fol[0].visible?3.2*n:0; if(cs.obj_bulbs) cs.obj_bulbs.emissiveIntensity=n>.35?2.4:.3; }
   if(cs&&cs.step>0&&!cs.party&&!cs.sleeping&&save.voci){ cs.chatT=(cs.chatT??25)-dt; if(cs.chatT<0){ cs.chatT=40+Math.random()*40; const L=[['Costa','c_pesce'],['Mirco','m_ballo'],['Purcello','p_cassa'],['Costa','c_trote'],['Gusta','gu_c1','«Questa legna la trincio io, scansatevi»'],['Gusta','gu_c2','«Al Ranch la festa dura fino a mattina»'],['Renard','r_c1','«Domani sistemo tutto. Forse»'],['Linus','l_c1','«Mi sono bruciato col marshmallow. Classico»'],['Giacu','gi_c1','«Chi ha portato le birre? Io ho portato la sete»'],['Daniel','d_c1','«Aspettate, foto col drone prima di mangiare!»'],['Mirco','m_c1','«Stasera ballo come se non ci fosse un domani… e infatti domani non lavoro»'],['Costa','c_c1','«Salsiccia? No grazie, io aspetto il pesce»'],['Purcello','p_c1','«Chi perde a ballare dorme in tenda col Gusta»'],['Gabbah','g_c1','«Questa è la vita, ragazzi»']]; const U=cs.chatU||(cs.chatU=[]); const LL=L.filter(x=>!U.includes(x[1])); const q=(LL.length?LL:L)[Math.random()*(LL.length||L.length)|0]; U.push(q[1]); if(U.length>8) U.shift(); if(q[2]&&vBusy<performance.now()) toast('🔥 '+q[0],q[2]); say(q[0],'',q[1]); } }
   document.body.classList.toggle('incamp',!!cs&&cs.step>=0); { const show=!!cs&&cs.step>=0&&!cs.party&&!cs.mini&&!cs.walk&&!cs.sleeping; $('#tasks').hidden=!show; $('#mmap').hidden=!show; if(show) drawMap(); } $('#joy').hidden=!(cs&&cs.step>=0&&!cs.mini&&!cs.sleeping&&!cs.walk&&!cs.party&&$('#sheet').hidden);
-  cs.t+=dt; cs.stepT+=dt; updUnload(dt); updPack(dt); updReq(dt); updStars(dt);
+  cs.t+=dt; cs.stepT+=dt; updUnload(dt); updPack(dt); sedieSync(); updReq(dt); updStars(dt);
   if(cs.step===0&&cs.stepT>3) setStep(1);
   if(cs.step<0){ cs.night=lerp(cs.night,cs.nightTo,1-Math.pow(.92,dt)); setSky(cs.night); updPark(dt); updParts(dt); return; }
   cs.night=lerp(cs.night,cs.nightTo,1-Math.pow(cs.sleeping?.6:.92,dt)); setSky(cs.night);
@@ -23,11 +23,12 @@ function updCamp(dt){
   let walk=0;
   if(!cs.mini&&!cs.sleeping&&!cs.walk&&!cs.party&&$('#sheet').hidden){
     const jm=Math.hypot(joy.x,joy.y); const manual=inp.gas||inp.brk||Math.abs(inp.steer)>.15||jm>.15; if(manual) cs.dest=null;
+    if(manual) cs.joyW=jm>.15; else if(cs.dest) cs.joyW=false;
     if(cs.dest){ const dx=cs.dest.x-man.position.x, dz=cs.dest.z-man.position.z, dd=Math.hypot(dx,dz); const want=Math.atan2(-dx,-dz); let da=want-man.rotation.y; da=((da+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
       man.rotation.y+=clamp(da,-8*dt,8*dt); walk=Math.abs(da)<1.2?(dd>6?3.3:2.4):0; if(dd<(cs.dest.near||.4)||(STEPS[cs.step]&&STEPS[cs.step].target&&nearTarget()&&cs.dest.auto)){ cs.dest=null; walk=0; } }
     else if(jm>.15){ const f=new V(); cam.getWorldDirection(f); f.y=0; f.normalize(); const r=new V(-f.z,0,f.x); const dir=r.multiplyScalar(joy.x).addScaledVector(f,-joy.y); const want=Math.atan2(-dir.x,-dir.z); let da=want-man.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); man.rotation.y+=clamp(da,-9*dt,9*dt); walk=jm>.88?3.6:2.5*Math.min(1,jm/.88); }
     else { man.rotation.y-=inp.steer*2.6*dt; walk=inp.gas?1.9:inp.brk?-1:0; }
-    cs.wv=lerp(cs.wv||0,walk,1-Math.pow(walk===0?.0005:.02,dt)); if(Math.abs(cs.wv)<.05) cs.wv=0; walk=cs.wv; cs.idleT=(walk===0&&!cs.dest&&!joy.on&&!inp.gas&&!inp.brk)?(cs.idleT||0)+dt:0;
+    cs.wv=lerp(cs.wv||0,walk,1-Math.pow(walk===0?.0005:.02,dt)); if(Math.abs(cs.wv)<.05) cs.wv=0; walk=cs.wv; cs.idleT=(walk===0&&!cs.dest&&!joy.on&&!inp.gas&&!inp.brk&&!inp.steer)?(cs.idleT||0)+dt:0;
     const d=new V(-Math.sin(man.rotation.y),0,-Math.cos(man.rotation.y));
     man.position.addScaledVector(d,walk*dt);
     { const dx=man.position.x-cs.C.x, dz=man.position.z-cs.C.z, dd=Math.hypot(dx,dz); if(dd<1.05&&dd>1e-3){ man.position.x=cs.C.x+dx/dd*1.05; man.position.z=cs.C.z+dz/dd*1.05; } }
@@ -35,7 +36,10 @@ function updCamp(dt){
     for(const o of [-1.3,0,1.3]){ const cx=st.pos.x+fw.x*o, cz=st.pos.z+fw.z*o; const dx=man.position.x-cx, dz=man.position.z-cz, dd=Math.hypot(dx,dz); if(dd<1.35&&dd>1e-3){ man.position.x=cx+dx/dd*1.35; man.position.z=cz+dz/dd*1.35; } }
     const dc=man.position.clone().sub(cs.C); dc.y=0; if(dc.length()>17){ dc.setLength(17); man.position.x=cs.C.x+dc.x; man.position.z=cs.C.z+dc.z; }
     // muri ed edifici: ci si gira intorno; se la camminata automatica ci resta contro si ferma
-    if(wallOut(man.position,.35)&&cs.dest){ cs.wallT=(cs.wallT||0)+dt; if(cs.wallT>2.5){ cs.dest=null; cs.wallT=0; } } else cs.wallT=0;
+    { const px=man.position.x, pz=man.position.z; if(wallOut(man.position,.35)&&cs.dest){ cs.wallT=(cs.wallT||0)+dt;
+        // v196: contro una fiancata si scivola di lato, dalla parte più vicina alla meta, invece di restare fermi a spingere
+        const nx=man.position.x-px, nz=man.position.z-pz, nl=Math.hypot(nx,nz); if(nl>1e-5){ const tx=-nz/nl, tz=nx/nl; if(!cs.wallS) cs.wallS=(cs.dest.x-px)*tx+(cs.dest.z-pz)*tz<0?-1:1; const k=cs.wallS*Math.abs(walk)*dt*.8; man.position.x+=tx*k; man.position.z+=tz*k; }
+        if(cs.wallT>4){ cs.dest=null; cs.wallT=0; } } else { cs.wallT=Math.max(0,(cs.wallT||0)-dt); if(!cs.wallT) cs.wallS=0; } }
     if(Math.abs(walk)>0){ cs.walkPh+=dt*Math.abs(walk)*(walk>3?4.8:4.2); if(Math.abs(Math.sin(cs.walkPh))<.12&&cs.lastStep!==Math.round(cs.walkPh/Math.PI)){ cs.lastStep=Math.round(cs.walkPh/Math.PI); auBurst(260+Math.random()*120,.07,.18,'lowpass',1); } }
     man.position.y=height(man.position.x,man.position.z);
   }
@@ -98,9 +102,9 @@ function isAncestor(a,o){ while(o){ if(o===a) return true; o=o.parent; } return 
 function campCamera(dt){
   if(cs.step<0){ const f=new V(fw.x,0,fw.z).normalize(); const M=cs.markP||st.pos; const want=st.pos.clone().addScaledVector(f,-7).addScaledVector(cs.rt,6).add(new V(0,4,0)); const look=st.pos.clone().lerp(M,.55).add(new V(0,1.5,0)); camOcc(st.pos,want); if(first){ camPos.copy(want); camLook.copy(look); first=false; } camPos.lerp(want,1-Math.pow(.05,dt)); camLook.lerp(look,1-Math.pow(.01,dt)); cam.position.copy(camPos); cam.lookAt(camLook); return; }
   if(cs.camYaw==null) cs.camYaw=man.rotation.y;
-  { const S=STEPS[cs.step], tp=S&&S.target&&cs.pos[S.target]; let goal=man.rotation.y, rate=joy.on?.6*dt:1-Math.pow(.25,dt);
-    if(tp&&(cs.idleT||0)>1.3&&!cs.mini&&!cs.sleeping&&!cs.walk&&!cs.party){ const dx=man.position.x-tp.x, dz=man.position.z-tp.z; if(Math.hypot(dx,dz)>3.2){ goal=Math.atan2(dx,dz); rate=1-Math.pow(.5,dt); } }
-    let d=goal-cs.camYaw; d=Math.atan2(Math.sin(d),Math.cos(d)); cs.camYaw+=d*rate; }
+  /* v196: omino fermo = visuale ferma (prima dopo 1,3 s girava da sola verso il prossimo compito, e lasciando la levetta finiva il giro alle spalle dell'omino) */
+  if(cs.mini||cs.sleeping||cs.walk||cs.party||!(cs.idleT>0||cs.joyW&&!joy.on)){ const rate=cs.joyW?.6*dt:1-Math.pow(.25,dt);
+    let d=man.rotation.y-cs.camYaw; d=Math.atan2(Math.sin(d),Math.cos(d)); cs.camYaw+=d*rate; }
   const yaw=cs.camYaw, back=new V(Math.sin(yaw),0,Math.cos(yaw));
   const side=new V(Math.cos(yaw),0,-Math.sin(yaw));
   const sa=KIT.riparo==='maggiolina'?st.pos.clone().add(new V(0,.6,0)):cs.pos.ham;

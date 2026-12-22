@@ -44,7 +44,7 @@ function startCamp(){ if(tutI>=0){ tutI=-1; $('#tut').hidden=true; document.quer
     for(const [x,z,r] of [[-.24,-.2,.5],[.24,-.2,-.5],[-.24,.2,-.5],[.24,.2,.5]]){ const l=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.6,5),fr); l.position.set(x,.27,z); l.rotation.x=r; g.add(l); }
     const seat=new THREE.Mesh(new THREE.BoxGeometry(.52,.04,.46),fab); seat.position.y=.46; const back=new THREE.Mesh(new THREE.BoxGeometry(.52,.5,.04),fab); back.position.set(0,.72,.24); back.rotation.x=-.18; g.add(seat,back);
     g.position.copy(p); g.rotation.y=Math.atan2(face.x-p.x,face.z-p.z)+Math.PI; dressAsset(g,'sedia',.95,[],Math.PI); return add(g); };
-  const chairsP=[at(4.2,1.0),at(7.9,1.2),at(6.1,2.3)]; cs.unl=chairsP.map(p=>chair(p,C));
+  const chairsP=[at(4.2,1.0),at(7.9,1.2),at(6.1,2.3)]; { const [s1,...altre]=chairsP.map(p=>chair(p,C)); cs.unl=[s1]; cs.sedie=altre; for(const s of altre) s.visible=false; } /* v196: il giocatore porta una sedia sola; le altre due seguono la prima (sedieSync) */
   { const cool=new THREE.Group(); const b=new THREE.Mesh(new THREE.BoxGeometry(.6,.38,.4),new THREE.MeshStandardMaterial({color:0x2f6fb0,roughness:.5})); b.position.y=.19; const lid=new THREE.Mesh(new THREE.BoxGeometry(.62,.07,.42),new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.5})); lid.position.y=.41; cool.add(b,lid);
     const lan=new THREE.Group(); const lb=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.22,10),new THREE.MeshStandardMaterial({color:0xfff0c0,emissive:0xffb050,emissiveIntensity:0,transparent:true,opacity:.9})); lb.position.y=.56; const lt=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,.05,10),MATS.stone); lt.position.y=.69; lan.add(lb,lt); cool.add(lan);
     const ll=new THREE.PointLight(0xffc070,0,9,1.8); ll.userData.fol=[cool,.6]; G.add(ll); /* v187: la luce sta fuori dal frigo, sempre in scena: se entrava in scena solo quando prendevi il frigo cambiava il numero di luci e il telefono ricompilava tutti gli shader (blocco di qualche secondo) */ cool.userData={lb,ll}; cool.position.copy(at(4.2,-1.9)); cool.rotation.y=.4; add(cool); dressAsset(cool,'frigo',.46,[lb,lt]); lan.position.y=.02; lan.position.x=.25; cs.cool=cool; cs.unl.push(cool); }
@@ -114,7 +114,7 @@ function startCamp(){ if(tutI>=0){ tutI=-1; $('#tut').hidden=true; document.quer
     const lan=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.22,8),new THREE.MeshStandardMaterial({color:0xffe4a0,emissive:0xffb040,emissiveIntensity:2})); lan.position.y=.83; tb.add(lan); const ll=new THREE.PointLight(0xffb860,0,7,1.8); ll.userData.fol=[tb,1]; G.add(ll); /* v187: come per il frigo, luce sempre in scena */ cs.lanL=ll;
     dressAsset(tb,'tavolo',.74,[lan]); lan.position.y=.86;
     tb.position.copy(at(3.4,1.6)); tb.position.y=height(tb.position.x,tb.position.z); G.add(tb); cs.unl.push(tb); }
-  cs.unl.forEach((o,i)=>{ o.userData.home=o.position.clone(); o.userData.hr=o.rotation.y; o.visible=false; o.userData.lbl=o===cs.cool?'il frigo':o===cs.obj.stove?'il fornelletto':i<3?'la sedia':'il tavolino'; }); setAwning(0); cs.carry=null; cs.pos.carry=cs.pos.trunk.clone();
+  cs.unl.forEach((o,i)=>{ o.userData.home=o.position.clone(); o.userData.hr=o.rotation.y; o.visible=false; o.userData.lbl=o===cs.cool?'il frigo':o===cs.obj.stove?'il fornelletto':i===0?'la sedia':'il tavolino'; }); setAwning(0); cs.carry=null; cs.pos.carry=cs.pos.trunk.clone();
   rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; man.userData.axe.visible=false; man.userData.saw.visible=false;
   man.visible=false;
   campMode=true; st.running=false; first=true; dropWinch(); document.body.classList.remove('drv');
@@ -146,11 +146,12 @@ function carryDo(pk){ let C=cs.carry; auThud(.25);
   if(!C.hold){ const o=cNext(); if(!o) return; C.hold=o; o.visible=true; o.userData.held=true; auBurst(900,.12,.15,'lowpass',2); return; }
   const o=C.hold; C.hold=null; o.userData.held=false; C.done++;
   if(pk){ o.visible=false; } else { o.position.copy(o.userData.home); o.rotation.y=o.userData.hr; C.i++; }
-  auThud(.35); if(C.done<C.n){ toast(`${C.done}/${C.n}`,pk?'dentro! la prossima':'ok, torna al bagagliaio'); return; }
+  auThud(.35); if(C.done<C.n){ toast(`${C.done}/${C.n}`,o===cs.unl[0]?(pk?'dentro anche le altre due: la prossima':'alle altre due pensano gli amici: torna al bagagliaio'):pk?'dentro! la prossima':'ok, torna al bagagliaio'); return; }
   const e=Math.max(5,Math.round(40-C.t*.7)); save.money+=e; persist(); cs.carry=null;
   if(pk){ if(own('tendalino')) setAwning(0); toast(`Tutto caricato in ${Math.round(C.t)} s · +${e} €`,'campo lasciato pulito: si torna a valle'); }
   else { if(own('tendalino')) setAwning(1); toast(`Campo allestito in ${Math.round(C.t)} s · +${e} €`,C.t<30?'velocissimo!':'sedie pronte, frigo aperto'); }
   setStep(cs.step+1); }
+const sedieSync=()=>{ const s=cs.unl[0], v=s.visible&&!s.userData.held; for(const o of cs.sedie) o.visible=v; };
 function updCarry(dt){ const S=STEPS[cs.step]; if(!S||S.target!=='carry') return; cs.pos.carry.copy(carryTgt()); if(cs.obj.mk.visible) cs.obj.mk.position.copy(cs.pos.carry);
   const C=cs.carry; if(!C) return; C.t+=dt; if(C.aw>0&&C.aw<1&&own('tendalino')){ C.aw=Math.min(1,C.aw+dt/1.6); setAwning(C.aw); }
   if(C.pk&&own('tendalino')&&C.done===0&&C.hold) setAwning(Math.max(0,1-C.t/1.4));

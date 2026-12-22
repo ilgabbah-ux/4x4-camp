@@ -872,6 +872,11 @@ body.incamp #actB{max-width:calc(100vw - 186px)}
 }
 body.incamp #starB{font-size:20px;padding:12px 18px;white-space:nowrap}
 @media (orientation:landscape) and (max-height:520px){ body.incamp #starB{top:48%} }
+/* v195: avvisi sopra pausa e altre schermate sempre in un riquadro pieno, in alto, così non si mescolano ai tasti */
+body:has(#pause:not([hidden])) #toast,body:has(#msg:not([hidden])) #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px)!important;transform:translateX(-50%);width:max-content;max-width:min(88vw,460px);background:#17191b;border:2px solid #f2c230;border-radius:14px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.75);font-size:20px;line-height:1.2;text-shadow:none}
+body:has(#pause:not([hidden])) #toast small,body:has(#msg:not([hidden])) #toast small{font-size:15px}
+/* v195: dopo 4 secondi il tasto consigliato (o prenotato) smette di lampeggiare e tiene solo il bordo giallo */
+.marce button.calmo,body.tasti .marce button.calmo,body.tasti #marce button.calmo,#marceP button.calmo{animation:none}#marceP button.calmo{border-color:#f2c230}body.tasti #marce button.calmo{color:#ffe27a}
 </style>
 
 <div id="app">
@@ -1016,7 +1021,7 @@ body.incamp #starB{font-size:20px;padding:12px 18px;white-space:nowrap}
       <div id="ovDaily" hidden></div>
       <div id="ovWeek" hidden></div>
       <div id="ovMis" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 194</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 196</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>
@@ -2006,8 +2011,12 @@ function buildWorld(id){ try{ garScene(false); }catch(e){}
       const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,fog:false})); m.position.set(CX(LEN)+260,hsAt(LEN)+70,-LEN-380); m.rotation.y=.4; world.add(m); } }
   sceneryFor(RT);
   // ometto di pietre in vetta
-  if(TR.camp.mark==='cairn'||TR.camp.mark==='sommelier'){ const mat=new THREE.MeshStandardMaterial({color:0x9a958a,roughness:.9,flatShading:true}); const sV=LEN+4, x0=CX(sV)+8;
-    for(let k=0;k<5;k++){ const g=new THREE.IcosahedronGeometry(.6-k*.09,0); const m=new THREE.Mesh(g,mat); m.position.set(x0,baseH(x0,-sV)+.3+k*.55,-sV); m.castShadow=true; world.add(m); } }
+  if(TR.camp.mark==='cairn'||TR.camp.mark==='sommelier'){ const mat=rockSkin(new THREE.MeshStandardMaterial({color:0x8d887e,roughness:.95,envMapIntensity:.35}),1.1,.2), sV=LEN+4, x0=CX(sV)+8, y0=baseH(x0,-sV), RO=rng(23);
+    /* v196: sassi piatti impilati con la roccia in foto (prima cinque poliedri grigi), e ci si gira intorno */
+    const sasso=(x,y,z,r,h)=>{ const m=new THREE.Mesh(stoneGeo(2),mat); m.scale.set(r*(1+RO()*.2),h,r*(.85+RO()*.2)); m.rotation.y=RO()*6.3; m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; world.add(m); };
+    let y=y0; for(let k=0;k<8;k++){ const r=.68-k*.07, h=.27-k*.014; sasso(x0+(RO()-.5)*.12,y+h*.45,-sV+(RO()-.5)*.12,r,h); y+=h*1.02; }
+    for(let k=0;k<6;k++){ const a=k/6*6.28+RO()*.5, X=x0+Math.cos(a)*.75, Z=-sV+Math.sin(a)*.75, r=.2+RO()*.14; sasso(X,baseH(X,Z)+r*.3,Z,r,r*.8); }
+    addWall(x0,-sV,.6,.6,0); }
   // neve che cade
   if(neve){ const N=2200, g=new THREE.BufferGeometry(), p=new Float32Array(N*3); for(let i=0;i<N;i++){ p[i*3]=(Math.random()-.5)*60; p[i*3+1]=Math.random()*24; p[i*3+2]=(Math.random()-.5)*60; }
     g.setAttribute('position',new THREE.BufferAttribute(p,3)); snow=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.09,transparent:true,opacity:.85,depthWrite:false})); snow.frustumCulled=false; world.add(snow); }
@@ -2774,18 +2783,21 @@ function updParts(dt){
 
 /* ---------- Input ---------- */
 const keys=new Set(); addEventListener('keydown',e=>{ const k=e.key.toLowerCase(); keys.add(k); if(k==='r') toggleLow(); if(k==='f'&&st.gear==='ridotte') toggleLF(); if(k==='h') rescue(); if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault(); }); addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-const tilt={ok:false,ang:0,sm:0,g0:null,gx:0,gy:0,motion:false};
+const tilt={ok:false,ang:0,sm:0,g0:null,a0:null,gx:0,gy:0,motion:false,live:true,until:0,fresh:true,dev:0,big:0};
+/* v195: il "dritto" dello sterzo. Prima si prendeva nell'istante della partenza, con la media ancora ferma a com'era il telefono nel garage: se poi lo giravi o lo impugnavi con due mani le ruote restavano sterzate.
+   Ora, finché sei fermo e non tocchi i pedali, il dritto segue il telefono (tilt.live) e si fissa al primo gas o freno; se sei già in movimento, alla prima lettura buona */
+function tiltLock(){ if(!tilt.live||(!tilt.g0&&tilt.a0==null)||performance.now()<tilt.until||(tilt.dev>5&&performance.now()<tilt.until+1200)) return; if(campMode||pad.gas||pad.brk||['arrowup','arrowdown','w','s',' '].some(k=>keys.has(k))||(st.time>2&&Math.hypot(st.vel.x,st.vel.z)>1)) tilt.live=false; } /* nei primi 2 secondi il mezzo si posa a terra: non conta come movimento */
 // angolo tra la gravità di adesso e quella al momento della taratura, nel piano dello schermo:
 // funziona uguale col telefono in verticale o in orizzontale, su Android e su iPhone
-addEventListener('devicemotion',e=>{ const g=e.accelerationIncludingGravity; if(!g||g.x==null) return; tilt.motion=true; tilt.seen=(tilt.seen||0)+1; tilt.gx=lerp(tilt.gx,g.x,.35); tilt.gy=lerp(tilt.gy,g.y,.35);
-  const L=Math.hypot(tilt.gx,tilt.gy); if(L<3) return; if(!tilt.g0) tilt.g0=[tilt.gx/L,tilt.gy/L];
-  const ax=tilt.g0[0], ay=tilt.g0[1], bx=tilt.gx/L, by=tilt.gy/L; tilt.ang=Math.atan2(ax*by-ay*bx,ax*bx+ay*by)*57.3*(tilt.inv?-1:1); tilt.ok=true; });
-addEventListener('deviceorientation',e=>{ if(tilt.motion||e.gamma==null) return; tilt.ok=true; tilt.seen=(tilt.seen||0)+1; const a=(screen.orientation&&screen.orientation.angle)||0; tilt.ang=(a===90?e.beta:a===270||a===-90?-e.beta:e.gamma)*(tilt.inv?-1:1); });
-function calibrate(){ tilt.g0=null; tilt.sm=0; }
+addEventListener('devicemotion',e=>{ const g=e.accelerationIncludingGravity; if(!g||g.x==null) return; tilt.motion=true; tilt.seen=(tilt.seen||0)+1; const k=tilt.fresh?1:.35; tilt.fresh=false; tilt.gx=lerp(tilt.gx,g.x,k); tilt.gy=lerp(tilt.gy,g.y,k);
+  const L=Math.hypot(tilt.gx,tilt.gy); if(L<3){ tilt.ang*=.9; return; } /* telefono quasi piatto: non si capisce l'inclinazione, le ruote tornano dritte */ if(!tilt.g0) tilt.g0=[tilt.gx/L,tilt.gy/L]; else if(tilt.live){ tilt.g0[0]=lerp(tilt.g0[0],tilt.gx/L,.12); tilt.g0[1]=lerp(tilt.g0[1],tilt.gy/L,.12); }
+  const ax=tilt.g0[0], ay=tilt.g0[1], bx=tilt.gx/L, by=tilt.gy/L; const an=Math.atan2(ax*by-ay*bx,ax*bx+ay*by)*57.3; tilt.dev=Math.abs(an); tilt.ang=tilt.live?0:an*(tilt.inv?-1:1); tilt.ok=true; });
+addEventListener('deviceorientation',e=>{ if(tilt.motion||e.gamma==null) return; tilt.ok=true; tilt.seen=(tilt.seen||0)+1; const a=(screen.orientation&&screen.orientation.angle)||0; const v=a===90?e.beta:a===270||a===-90?-e.beta:e.gamma; if(tilt.a0==null) tilt.a0=v; else if(tilt.live) tilt.a0=lerp(tilt.a0,v,.12); tilt.dev=Math.abs(v-tilt.a0); tilt.ang=tilt.live?0:(v-tilt.a0)*(tilt.inv?-1:1); });
+function calibrate(ms){ tilt.g0=null; tilt.a0=null; tilt.sm=0; tilt.ang=0; tilt.fresh=true; tilt.live=true; tilt.until=performance.now()+(ms||0); }
 function askSensors(){ try{ if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().catch(()=>{}); }catch(e){} try{ if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(e){} }
 try{ tilt.inv=localStorage.getItem('camp3d-inv')==='1'; }catch(e){}
 $('#invS').checked=!!tilt.inv; $('#invS').addEventListener('change',e=>{ tilt.inv=e.target.checked; try{ localStorage.setItem('camp3d-inv',tilt.inv?'1':'0'); }catch(_){} });
-addEventListener('orientationchange',calibrate); if(screen.orientation) screen.orientation.addEventListener?.('change',calibrate);
+/* mentre giri il telefono l'avviso arriva a metà giro: si aspetta che sia arrivato in posizione */ const calRot=()=>calibrate(700); addEventListener('orientationchange',calRot); if(screen.orientation) screen.orientation.addEventListener?.('change',calRot);
 const pad={gas:false,brk:false}; function hold(el,k){ el.addEventListener('pointerdown',e=>{ e.preventDefault(); pad[k]=true; el.classList.add('down'); try{el.setPointerCapture(e.pointerId);}catch(_){} }); for(const t of ['pointerup','pointercancel','lostpointercapture']) el.addEventListener(t,()=>{ pad[k]=false; el.classList.remove('down'); if(k==='gas') el.style.setProperty('--gv','0%'); }); }
 hold($('#gas'),'gas'); hold($('#brk'),'brk');
 { const g=$('#gas'); const upd=e=>{ if(save.ctlMode==='tasti') return; const r=g.getBoundingClientRect(); pad.gasV=clamp(1.15-(e.clientY-r.top)/r.height*.95,.25,1); g.style.setProperty('--gv',(pad.gasV*100)+'%'); };
@@ -2797,13 +2809,15 @@ cv.addEventListener('pointerup',e=>{ if(!campMode||!cs||cs.mini||cs.sleeping||!d
   if(hit){ cs.dest={x:hit.point.x,z:hit.point.z}; tapFx(hit.point); } }); cv.addEventListener('pointermove',e=>{ if(drag&&drag.id===e.pointerId) dragS=clamp((e.clientX-drag.x)/55,-1,1); }); for(const t of ['pointerup','pointercancel']) cv.addEventListener(t,e=>{ if(drag&&drag.id===e.pointerId){ drag=null; dragS=0; } });
 /* v190: con i comandi a tasti il gas sale da solo finché tieni premuto (circa un secondo) e scende quando lasci: a colpetti si va piano */
 const gasT={v:0,l:0}; function gasTasti(){ const n=performance.now(), dt=Math.min(.1,(n-gasT.l)/1000); gasT.l=n; if(pad.gas){ gasT.v=Math.min(1,Math.max(.3,gasT.v)+dt*.75); pad.gasV=gasT.v; $('#gas').style.setProperty('--gv',(gasT.v*100)+'%'); } else gasT.v=Math.max(0,gasT.v-dt*1.6); }
-function readInput(){ if(save.ctlMode==='tasti'&&!campMode) gasTasti(); const kl=keys.has('arrowleft')||keys.has('a'), kr=keys.has('arrowright')||keys.has('d'); let s=0;
-  if(kl||kr||pad.l||pad.r) s=((kr||pad.r)?1:0)-((kl||pad.l)?1:0); else if(drag&&Math.abs(dragS)>.15&&!campMode) s=dragS; else if(drag&&campMode&&Math.abs(dragS)>.02) s=dragS; else if(tilt.ok&&!(save.steerMode==='frecce'&&!campMode)){ tilt.sm=lerp(tilt.sm,tilt.ang,.4); const g=tilt.sm, a=Math.abs(g); const k=save.sens||1, dz=1.8/Math.sqrt(k); s=a<dz?0:Math.sign(g)*Math.pow(clamp((a-dz)/(16/k),0,1),1.15); }
+/* più di 50 gradi non è una sterzata: stai girando il telefono da verticale a orizzontale (o viceversa). Le ruote restano dritte e, se il telefono si ferma così, quella diventa la posizione nuova */
+function tiltTurn(){ if(Math.abs(tilt.ang)<50){ tilt.big=0; return false; } const n=performance.now(); if(!tilt.big) tilt.big=n; else if(n-tilt.big>900){ tilt.big=0; calibrate(300); } return true; }
+function readInput(){ tiltLock(); if(save.ctlMode==='tasti'&&!campMode) gasTasti(); const kl=keys.has('arrowleft')||keys.has('a'), kr=keys.has('arrowright')||keys.has('d'); let s=0;
+  if(kl||kr||pad.l||pad.r) s=((kr||pad.r)?1:0)-((kl||pad.l)?1:0); else if(drag&&Math.abs(dragS)>.15&&!campMode) s=dragS; else if(drag&&campMode&&Math.abs(dragS)>.02) s=dragS; else if(tilt.ok&&(campMode?cs&&cs.walk:save.steerMode!=='frecce')){ /* v196: al campo l'inclinazione serve solo per l'equilibrio andando a letto; prima, a telefono storto, l'omino fermo girava su se stesso */ tilt.sm=lerp(tilt.sm,tiltTurn()?0:tilt.ang,.4); const g=tilt.sm, a=Math.abs(g); const k=save.sens||1, dz=1.8/Math.sqrt(k); s=a<dz?0:Math.sign(g)*Math.pow(clamp((a-dz)/(16/k),0,1),1.15); }
   return {gas:pad.gas?(pad.gasV||1):(keys.has('arrowup')||keys.has('w'))?(keys.has('shift')?.45:1):0, brk:(pad.brk||keys.has('arrowdown')||keys.has('s')||keys.has(' '))?1:0, steer:s}; }
 function toggleAwd(){ if(st.gear==='ridotte'&&st.awd){ toast('Prima togli le ridotte','in ridotte si va sempre a 4 ruote motrici'); return; } st.awd=!st.awd; toast(st.awd?'4x4 inserita':'Solo trazione posteriore',st.awd?'tirano tutte e quattro le ruote':'più veloce sullo sterrato, ma niente presa nel fango'); auBurst(500,.15,.25,'lowpass'); }
 $('#awdB').addEventListener('click',toggleAwd);
 const hasLockF=()=>own('lockF')||!!(VEH&&VEH.lockF); function lockAvail(){ return {r:true,f:hasLockF()}; }
-function toggleLock(){ if(!st.lock&&Math.abs(st.vel.dot(fw))>6){ toast('Rallenta per bloccare','il bloccaggio si inserisce sotto i 20 km/h'); return; } st.lock=!st.lock; const A=lockAvail(); auTone(st.lock?220:160,.08,.18,'square'); setTimeout(()=>auTone(st.lock?330:120,.06,.14,'square'),90); if(navigator.vibrate) try{navigator.vibrate(25);}catch(_){}
+function toggleLock(){ if(!st.lock&&Math.abs(st.vel.dot(fw))>6){ toast('Rallenta per bloccare','il bloccaggio si inserisce sotto i 20 km/h'); return; } st.lock=!st.lock; const A=lockAvail(); auTone(st.lock?220:160,.08,.18,'square'); setTimeout(()=>auTone(st.lock?330:120,.06,.14,'square'),90); vib(25);
   toast(st.lock?'🔒 Bloccaggio inserito':'🔓 Bloccaggio disinserito',st.lock?(A.f?'davanti e dietro: le ruote girano insieme, sterza di meno':'dietro: le due ruote posteriori girano insieme (l\'anteriore lo trovi in garage)'):'differenziali aperti: si sterza bene, ma la ruota scarica gira a vuoto'); updLockB(); }
 function updLockB(){ const B=$('#lkB'); if(!B) return; B.textContent=st.lock?'🔒 Bloccato':'🔓 Blocco'; B.classList.toggle('lk',!!st.lock); }
 $('#lkB').addEventListener('click',toggleLock);
@@ -2816,8 +2830,10 @@ const gearName=()=>save.crawl===false?'Ridotte':save.lowFast?'Ridotte veloci':'R
 /* dove servono le ridotte (pietraia, fango profondo, gradini, pozze, salita ripida) il tasto giusto lampeggia */
 function gearHint(pitch){ if(st.gear!=='alta'||st.gearWant||st.done||st.drone) return null; const hard=t=>t==='roccia'||t==='fangoProf'; if(hard(zoneAt(st.s).t)||hard(zoneAt(st.s+18).t)||OBST.some(o=>(o.t==='step'||o.t==='twist')&&o.s-st.s<18&&o.s-st.s>-3)) return save.crawl===false?'veloci':'lente'; return pitch>.26||st.lug>.8?'veloci':null; }
 function marceUI(pitch){ const now=gearNow(), want=st.gearWant==='ridotte'?(save.crawl!==false&&!save.lowFast?'lente':'veloci'):st.gearWant, h=gearHint(pitch); st.gHt=h?(st.gHt||0)+1:0; const sug=st.gHt>2?h:null;
+  /* v195: il giallo lampeggia 4 secondi e poi resta solo il bordo; riparte solo se nel frattempo sono passati 6 secondi senza bisogno di ridotte */
+  const T=st.time; if(sug){ if(st.gOn==null||T-st.gSeen>6) st.gOn=T; st.gSeen=T; } const sq=sug&&T-st.gOn>4; if(!want) st.wOn=null; else if(st.wOn==null) st.wOn=T; const wq=want&&T-st.wOn>4;
   if(sug&&!st.gearSaid&&(save.lowN||0)<3&&tutI<0){ st.gearSaid=1; toast('Qui servono le ridotte','fermati e tocca '+(sug==='lente'?'RIDOTTE LENTE':save.crawl===false?'RIDOTTE':'RIDOTTE VELOCI')); }
-  for(const b of MARCE){ const g=b.dataset.g, t=b.firstChild, s=b.lastChild; b.classList.toggle('on',g===now); b.classList.toggle('wait',g===want); b.classList.toggle('sug',g===sug); if(g==='lente') b.hidden=save.crawl===false; const n=g==='alta'?'Normali':g==='lente'?'Ridotte lente':save.crawl===false?'Ridotte':'Ridotte veloci'; if(t.textContent!==n) t.textContent=n; const x=g===want?'appena ti fermi':`${g==='lente'?'🐢 ':g==='veloci'?'🐇 ':''}max ${g==='alta'?Math.round(ENG.va*3.6):g==='lente'?9:kmhLow()} km/h`; if(s.textContent!==x) s.textContent=x; } }
+  for(const b of MARCE){ const g=b.dataset.g, t=b.firstChild, s=b.lastChild; b.classList.toggle('on',g===now); b.classList.toggle('wait',g===want); b.classList.toggle('sug',g===sug); b.classList.toggle('calmo',g===want?!!wq:g===sug&&!!sq); if(g==='lente') b.hidden=save.crawl===false; const n=g==='alta'?'Normali':g==='lente'?'Ridotte lente':save.crawl===false?'Ridotte':'Ridotte veloci'; if(t.textContent!==n) t.textContent=n; const x=g===want?'appena ti fermi':`${g==='lente'?'🐢 ':g==='veloci'?'🐇 ':''}max ${g==='alta'?Math.round(ENG.va*3.6):g==='lente'?9:kmhLow()} km/h`; if(s.textContent!==x) s.textContent=x; } }
 /* v190: marce chieste in corsa: restano prenotate ed entrano appena ti fermi */
 function gearAsk(g){ if(st.gear===g){ if(st.gearWant) toast('Cambio annullato','resti in '+(g==='alta'?'marce normali':'ridotte')); st.gearWant=null; return; } if(st.vel.length()>1){ st.gearWant=g; toast(g==='alta'?'Marce normali prenotate':gearName()+' prenotate','entrano appena ti fermi'); } else { st.gearWant=null; toggleLow(); } }
 function gearUpd(){ if(!st.gearWant) return; if(st.gear===st.gearWant||campMode){ st.gearWant=null; return; } if(st.running&&!st.done&&!st.paused&&st.vel.length()<=.9){ st.gearWant=null; toggleLow(); auBurst(420,.1,.3,'lowpass'); vib(25); } } function toggleLF(){ save.lowFast=!save.lowFast; persist(); toast(save.lowFast?'🐇 Ridotte veloci':'🐢 Ridotte lente',save.lowFast?'fino a '+kmhLow()+' km/h: per salite e tratti facili':'fino a 9 km/h: per ostacoli e pietraie'); }
@@ -3454,15 +3470,16 @@ function updWalk(dt){ const W=cs.walk, U=man.userData; W.t+=dt; const d=cs.drunk
 // amici: fuoristrada parcheggiati e omini sulle sedie attorno al fuoco
 // i fuoristrada degli amici aspettano in vetta già dall'inizio del giro (e non ci si passa attraverso)
 const fcars=new THREE.Group(); scene.add(fcars);
-function placeFriendCars(){ while(fcars.children.length) fcars.remove(fcars.children[0]);
+function placeFriendCars(){ while(fcars.children.length) fcars.remove(fcars.children[0]); WALLS=WALLS.filter(w=>!w.amico);
   for(const [k,L] of TREEB) TREEB.set(k,L.filter(t=>!t.car));
   const src=pur.children[0]; if(!src) return; setTimeout(()=>{ for(const n of ['pajero_sport','terrano_grigio']) if(!VMOD[n].root) loadVModel(n); },10000); /* i mezzi degli amici stanno in vetta: si scaricano dopo la partenza */
   const s0=LEN+16, O=new V(CX(s0),0,-s0), fh=new V((CX(s0+1)-CX(s0-1))/2,0,-1).normalize(), rtv=new V(-fh.z,0,fh.x);
   const at=(d,ds)=>{ const p=O.clone().addScaledVector(rtv,d).addScaledVector(fh,ds); p.y=height(p.x,p.z); return p; };
   [[FRIENDS[0].car,at(-6.5,-4),.35,'pajero_sport'],[FRIENDS[1].car,at(12.8,-9.5),-.5,'terrano_grigio']].forEach(([col,p,rot,mn])=>{ const mc=modelCarClone(mn); if(!mc&&curRoot) return; /* modello dell'amico non ancora arrivato: meglio nessun mezzo che quattro ruote senza scocca (compare appena il modello è caricato) */ const c=mc||src.clone(true); c.traverse(o=>{ if(o.isMesh&&o.material&&o.material.name==='MAT_body'){ o.material=o.material.clone(); o.material.color.set(col); } });
-    const g=new THREE.Group(); g.add(c); g.position.copy(p); const ry=Math.atan2(-fh.x,-fh.z)+rot, ff=new V(-Math.sin(ry),0,-Math.cos(ry)), rr=new V(-ff.z,0,ff.x);
+    const g=new THREE.Group(); g.add(c); const bb=new THREE.Box3().setFromObject(c); g.position.copy(p); const ry=Math.atan2(-fh.x,-fh.z)+rot, ff=new V(-Math.sin(ry),0,-Math.cos(ry)), rr=new V(-ff.z,0,ff.x);
     const hw=(a,b)=>{ const q=p.clone().addScaledVector(ff,a).addScaledVector(rr,b); return baseH(q.x,q.z); }, hFL=hw(1.3,-.8), hFR=hw(1.3,.8), hRL=hw(-1.2,-.8), hRR=hw(-1.2,.8);
     g.position.y=(hFL+hFR+hRL+hRR)/4+RW+LN-.198-MOUNTY; g.rotation.order='YXZ'; g.rotation.y=ry; g.rotation.x=Math.atan2((hFL+hFR)-(hRL+hRR),2*2.5); g.rotation.z=Math.atan2((hFR+hRR)-(hFL+hRL),2*1.6); fcars.add(g);
+    /* v196: ingombro vero del modello, per l'omino a piedi (il fuoristrada in marcia usa i cerchi in TREEB qui sotto) */ { const q=(bb.min.z+bb.max.z)/2; addWall(p.x-ff.x*q,p.z-ff.z*q,Math.min(.95,(bb.max.x-bb.min.x)/2),(bb.max.z-bb.min.z)/2,ry); WALLS[WALLS.length-1].amico=true; }
     const f=new V(0,0,-1).applyAxisAngle(new V(0,1,0),g.rotation.y);
     for(const o of [-1.5,0,1.5]){ const t={x:p.x+f.x*o,z:p.z+f.z*o,r:.75,car:true}; const k=Math.floor(-t.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push(t); } }); }
 function addFriends(at,C,chairs){ cs.fr=[];
@@ -3555,7 +3572,7 @@ function startCamp(){ if(tutI>=0){ tutI=-1; $('#tut').hidden=true; document.quer
     for(const [x,z,r] of [[-.24,-.2,.5],[.24,-.2,-.5],[-.24,.2,-.5],[.24,.2,.5]]){ const l=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.6,5),fr); l.position.set(x,.27,z); l.rotation.x=r; g.add(l); }
     const seat=new THREE.Mesh(new THREE.BoxGeometry(.52,.04,.46),fab); seat.position.y=.46; const back=new THREE.Mesh(new THREE.BoxGeometry(.52,.5,.04),fab); back.position.set(0,.72,.24); back.rotation.x=-.18; g.add(seat,back);
     g.position.copy(p); g.rotation.y=Math.atan2(face.x-p.x,face.z-p.z)+Math.PI; dressAsset(g,'sedia',.95,[],Math.PI); return add(g); };
-  const chairsP=[at(4.2,1.0),at(7.9,1.2),at(6.1,2.3)]; cs.unl=chairsP.map(p=>chair(p,C));
+  const chairsP=[at(4.2,1.0),at(7.9,1.2),at(6.1,2.3)]; { const [s1,...altre]=chairsP.map(p=>chair(p,C)); cs.unl=[s1]; cs.sedie=altre; for(const s of altre) s.visible=false; } /* v196: il giocatore porta una sedia sola; le altre due seguono la prima (sedieSync) */
   { const cool=new THREE.Group(); const b=new THREE.Mesh(new THREE.BoxGeometry(.6,.38,.4),new THREE.MeshStandardMaterial({color:0x2f6fb0,roughness:.5})); b.position.y=.19; const lid=new THREE.Mesh(new THREE.BoxGeometry(.62,.07,.42),new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.5})); lid.position.y=.41; cool.add(b,lid);
     const lan=new THREE.Group(); const lb=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.22,10),new THREE.MeshStandardMaterial({color:0xfff0c0,emissive:0xffb050,emissiveIntensity:0,transparent:true,opacity:.9})); lb.position.y=.56; const lt=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,.05,10),MATS.stone); lt.position.y=.69; lan.add(lb,lt); cool.add(lan);
     const ll=new THREE.PointLight(0xffc070,0,9,1.8); ll.userData.fol=[cool,.6]; G.add(ll); /* v187: la luce sta fuori dal frigo, sempre in scena: se entrava in scena solo quando prendevi il frigo cambiava il numero di luci e il telefono ricompilava tutti gli shader (blocco di qualche secondo) */ cool.userData={lb,ll}; cool.position.copy(at(4.2,-1.9)); cool.rotation.y=.4; add(cool); dressAsset(cool,'frigo',.46,[lb,lt]); lan.position.y=.02; lan.position.x=.25; cs.cool=cool; cs.unl.push(cool); }
@@ -3625,7 +3642,7 @@ function startCamp(){ if(tutI>=0){ tutI=-1; $('#tut').hidden=true; document.quer
     const lan=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.22,8),new THREE.MeshStandardMaterial({color:0xffe4a0,emissive:0xffb040,emissiveIntensity:2})); lan.position.y=.83; tb.add(lan); const ll=new THREE.PointLight(0xffb860,0,7,1.8); ll.userData.fol=[tb,1]; G.add(ll); /* v187: come per il frigo, luce sempre in scena */ cs.lanL=ll;
     dressAsset(tb,'tavolo',.74,[lan]); lan.position.y=.86;
     tb.position.copy(at(3.4,1.6)); tb.position.y=height(tb.position.x,tb.position.z); G.add(tb); cs.unl.push(tb); }
-  cs.unl.forEach((o,i)=>{ o.userData.home=o.position.clone(); o.userData.hr=o.rotation.y; o.visible=false; o.userData.lbl=o===cs.cool?'il frigo':o===cs.obj.stove?'il fornelletto':i<3?'la sedia':'il tavolino'; }); setAwning(0); cs.carry=null; cs.pos.carry=cs.pos.trunk.clone();
+  cs.unl.forEach((o,i)=>{ o.userData.home=o.position.clone(); o.userData.hr=o.rotation.y; o.visible=false; o.userData.lbl=o===cs.cool?'il frigo':o===cs.obj.stove?'il fornelletto':i===0?'la sedia':'il tavolino'; }); setAwning(0); cs.carry=null; cs.pos.carry=cs.pos.trunk.clone();
   rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; man.userData.axe.visible=false; man.userData.saw.visible=false;
   man.visible=false;
   campMode=true; st.running=false; first=true; dropWinch(); document.body.classList.remove('drv');
@@ -3657,11 +3674,12 @@ function carryDo(pk){ let C=cs.carry; auThud(.25);
   if(!C.hold){ const o=cNext(); if(!o) return; C.hold=o; o.visible=true; o.userData.held=true; auBurst(900,.12,.15,'lowpass',2); return; }
   const o=C.hold; C.hold=null; o.userData.held=false; C.done++;
   if(pk){ o.visible=false; } else { o.position.copy(o.userData.home); o.rotation.y=o.userData.hr; C.i++; }
-  auThud(.35); if(C.done<C.n){ toast(`${C.done}/${C.n}`,pk?'dentro! la prossima':'ok, torna al bagagliaio'); return; }
+  auThud(.35); if(C.done<C.n){ toast(`${C.done}/${C.n}`,o===cs.unl[0]?(pk?'dentro anche le altre due: la prossima':'alle altre due pensano gli amici: torna al bagagliaio'):pk?'dentro! la prossima':'ok, torna al bagagliaio'); return; }
   const e=Math.max(5,Math.round(40-C.t*.7)); save.money+=e; persist(); cs.carry=null;
   if(pk){ if(own('tendalino')) setAwning(0); toast(`Tutto caricato in ${Math.round(C.t)} s · +${e} €`,'campo lasciato pulito: si torna a valle'); }
   else { if(own('tendalino')) setAwning(1); toast(`Campo allestito in ${Math.round(C.t)} s · +${e} €`,C.t<30?'velocissimo!':'sedie pronte, frigo aperto'); }
   setStep(cs.step+1); }
+const sedieSync=()=>{ const s=cs.unl[0], v=s.visible&&!s.userData.held; for(const o of cs.sedie) o.visible=v; };
 function updCarry(dt){ const S=STEPS[cs.step]; if(!S||S.target!=='carry') return; cs.pos.carry.copy(carryTgt()); if(cs.obj.mk.visible) cs.obj.mk.position.copy(cs.pos.carry);
   const C=cs.carry; if(!C) return; C.t+=dt; if(C.aw>0&&C.aw<1&&own('tendalino')){ C.aw=Math.min(1,C.aw+dt/1.6); setAwning(C.aw); }
   if(C.pk&&own('tendalino')&&C.done===0&&C.hold) setAwning(Math.max(0,1-C.t/1.4));
@@ -3849,7 +3867,7 @@ function updCamp(dt){
   if(cs&&cs.lanL){ const n=cs.night||0; cs.lanL.intensity=n>.35&&cs.lanL.userData.fol[0].visible?3.2*n:0; if(cs.obj_bulbs) cs.obj_bulbs.emissiveIntensity=n>.35?2.4:.3; }
   if(cs&&cs.step>0&&!cs.party&&!cs.sleeping&&save.voci){ cs.chatT=(cs.chatT??25)-dt; if(cs.chatT<0){ cs.chatT=40+Math.random()*40; const L=[['Costa','c_pesce'],['Mirco','m_ballo'],['Purcello','p_cassa'],['Costa','c_trote'],['Gusta','gu_c1','«Questa legna la trincio io, scansatevi»'],['Gusta','gu_c2','«Al Ranch la festa dura fino a mattina»'],['Renard','r_c1','«Domani sistemo tutto. Forse»'],['Linus','l_c1','«Mi sono bruciato col marshmallow. Classico»'],['Giacu','gi_c1','«Chi ha portato le birre? Io ho portato la sete»'],['Daniel','d_c1','«Aspettate, foto col drone prima di mangiare!»'],['Mirco','m_c1','«Stasera ballo come se non ci fosse un domani… e infatti domani non lavoro»'],['Costa','c_c1','«Salsiccia? No grazie, io aspetto il pesce»'],['Purcello','p_c1','«Chi perde a ballare dorme in tenda col Gusta»'],['Gabbah','g_c1','«Questa è la vita, ragazzi»']]; const U=cs.chatU||(cs.chatU=[]); const LL=L.filter(x=>!U.includes(x[1])); const q=(LL.length?LL:L)[Math.random()*(LL.length||L.length)|0]; U.push(q[1]); if(U.length>8) U.shift(); if(q[2]&&vBusy<performance.now()) toast('🔥 '+q[0],q[2]); say(q[0],'',q[1]); } }
   document.body.classList.toggle('incamp',!!cs&&cs.step>=0); { const show=!!cs&&cs.step>=0&&!cs.party&&!cs.mini&&!cs.walk&&!cs.sleeping; $('#tasks').hidden=!show; $('#mmap').hidden=!show; if(show) drawMap(); } $('#joy').hidden=!(cs&&cs.step>=0&&!cs.mini&&!cs.sleeping&&!cs.walk&&!cs.party&&$('#sheet').hidden);
-  cs.t+=dt; cs.stepT+=dt; updUnload(dt); updPack(dt); updReq(dt); updStars(dt);
+  cs.t+=dt; cs.stepT+=dt; updUnload(dt); updPack(dt); sedieSync(); updReq(dt); updStars(dt);
   if(cs.step===0&&cs.stepT>3) setStep(1);
   if(cs.step<0){ cs.night=lerp(cs.night,cs.nightTo,1-Math.pow(.92,dt)); setSky(cs.night); updPark(dt); updParts(dt); return; }
   cs.night=lerp(cs.night,cs.nightTo,1-Math.pow(cs.sleeping?.6:.92,dt)); setSky(cs.night);
@@ -3857,11 +3875,12 @@ function updCamp(dt){
   let walk=0;
   if(!cs.mini&&!cs.sleeping&&!cs.walk&&!cs.party&&$('#sheet').hidden){
     const jm=Math.hypot(joy.x,joy.y); const manual=inp.gas||inp.brk||Math.abs(inp.steer)>.15||jm>.15; if(manual) cs.dest=null;
+    if(manual) cs.joyW=jm>.15; else if(cs.dest) cs.joyW=false;
     if(cs.dest){ const dx=cs.dest.x-man.position.x, dz=cs.dest.z-man.position.z, dd=Math.hypot(dx,dz); const want=Math.atan2(-dx,-dz); let da=want-man.rotation.y; da=((da+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
       man.rotation.y+=clamp(da,-8*dt,8*dt); walk=Math.abs(da)<1.2?(dd>6?3.3:2.4):0; if(dd<(cs.dest.near||.4)||(STEPS[cs.step]&&STEPS[cs.step].target&&nearTarget()&&cs.dest.auto)){ cs.dest=null; walk=0; } }
     else if(jm>.15){ const f=new V(); cam.getWorldDirection(f); f.y=0; f.normalize(); const r=new V(-f.z,0,f.x); const dir=r.multiplyScalar(joy.x).addScaledVector(f,-joy.y); const want=Math.atan2(-dir.x,-dir.z); let da=want-man.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); man.rotation.y+=clamp(da,-9*dt,9*dt); walk=jm>.88?3.6:2.5*Math.min(1,jm/.88); }
     else { man.rotation.y-=inp.steer*2.6*dt; walk=inp.gas?1.9:inp.brk?-1:0; }
-    cs.wv=lerp(cs.wv||0,walk,1-Math.pow(walk===0?.0005:.02,dt)); if(Math.abs(cs.wv)<.05) cs.wv=0; walk=cs.wv; cs.idleT=(walk===0&&!cs.dest&&!joy.on&&!inp.gas&&!inp.brk)?(cs.idleT||0)+dt:0;
+    cs.wv=lerp(cs.wv||0,walk,1-Math.pow(walk===0?.0005:.02,dt)); if(Math.abs(cs.wv)<.05) cs.wv=0; walk=cs.wv; cs.idleT=(walk===0&&!cs.dest&&!joy.on&&!inp.gas&&!inp.brk&&!inp.steer)?(cs.idleT||0)+dt:0;
     const d=new V(-Math.sin(man.rotation.y),0,-Math.cos(man.rotation.y));
     man.position.addScaledVector(d,walk*dt);
     { const dx=man.position.x-cs.C.x, dz=man.position.z-cs.C.z, dd=Math.hypot(dx,dz); if(dd<1.05&&dd>1e-3){ man.position.x=cs.C.x+dx/dd*1.05; man.position.z=cs.C.z+dz/dd*1.05; } }
@@ -3869,7 +3888,10 @@ function updCamp(dt){
     for(const o of [-1.3,0,1.3]){ const cx=st.pos.x+fw.x*o, cz=st.pos.z+fw.z*o; const dx=man.position.x-cx, dz=man.position.z-cz, dd=Math.hypot(dx,dz); if(dd<1.35&&dd>1e-3){ man.position.x=cx+dx/dd*1.35; man.position.z=cz+dz/dd*1.35; } }
     const dc=man.position.clone().sub(cs.C); dc.y=0; if(dc.length()>17){ dc.setLength(17); man.position.x=cs.C.x+dc.x; man.position.z=cs.C.z+dc.z; }
     // muri ed edifici: ci si gira intorno; se la camminata automatica ci resta contro si ferma
-    if(wallOut(man.position,.35)&&cs.dest){ cs.wallT=(cs.wallT||0)+dt; if(cs.wallT>2.5){ cs.dest=null; cs.wallT=0; } } else cs.wallT=0;
+    { const px=man.position.x, pz=man.position.z; if(wallOut(man.position,.35)&&cs.dest){ cs.wallT=(cs.wallT||0)+dt;
+        // v196: contro una fiancata si scivola di lato, dalla parte più vicina alla meta, invece di restare fermi a spingere
+        const nx=man.position.x-px, nz=man.position.z-pz, nl=Math.hypot(nx,nz); if(nl>1e-5){ const tx=-nz/nl, tz=nx/nl; if(!cs.wallS) cs.wallS=(cs.dest.x-px)*tx+(cs.dest.z-pz)*tz<0?-1:1; const k=cs.wallS*Math.abs(walk)*dt*.8; man.position.x+=tx*k; man.position.z+=tz*k; }
+        if(cs.wallT>4){ cs.dest=null; cs.wallT=0; } } else { cs.wallT=Math.max(0,(cs.wallT||0)-dt); if(!cs.wallT) cs.wallS=0; } }
     if(Math.abs(walk)>0){ cs.walkPh+=dt*Math.abs(walk)*(walk>3?4.8:4.2); if(Math.abs(Math.sin(cs.walkPh))<.12&&cs.lastStep!==Math.round(cs.walkPh/Math.PI)){ cs.lastStep=Math.round(cs.walkPh/Math.PI); auBurst(260+Math.random()*120,.07,.18,'lowpass',1); } }
     man.position.y=height(man.position.x,man.position.z);
   }
@@ -3932,9 +3954,9 @@ function isAncestor(a,o){ while(o){ if(o===a) return true; o=o.parent; } return 
 function campCamera(dt){
   if(cs.step<0){ const f=new V(fw.x,0,fw.z).normalize(); const M=cs.markP||st.pos; const want=st.pos.clone().addScaledVector(f,-7).addScaledVector(cs.rt,6).add(new V(0,4,0)); const look=st.pos.clone().lerp(M,.55).add(new V(0,1.5,0)); camOcc(st.pos,want); if(first){ camPos.copy(want); camLook.copy(look); first=false; } camPos.lerp(want,1-Math.pow(.05,dt)); camLook.lerp(look,1-Math.pow(.01,dt)); cam.position.copy(camPos); cam.lookAt(camLook); return; }
   if(cs.camYaw==null) cs.camYaw=man.rotation.y;
-  { const S=STEPS[cs.step], tp=S&&S.target&&cs.pos[S.target]; let goal=man.rotation.y, rate=joy.on?.6*dt:1-Math.pow(.25,dt);
-    if(tp&&(cs.idleT||0)>1.3&&!cs.mini&&!cs.sleeping&&!cs.walk&&!cs.party){ const dx=man.position.x-tp.x, dz=man.position.z-tp.z; if(Math.hypot(dx,dz)>3.2){ goal=Math.atan2(dx,dz); rate=1-Math.pow(.5,dt); } }
-    let d=goal-cs.camYaw; d=Math.atan2(Math.sin(d),Math.cos(d)); cs.camYaw+=d*rate; }
+  /* v196: omino fermo = visuale ferma (prima dopo 1,3 s girava da sola verso il prossimo compito, e lasciando la levetta finiva il giro alle spalle dell'omino) */
+  if(cs.mini||cs.sleeping||cs.walk||cs.party||!(cs.idleT>0||cs.joyW&&!joy.on)){ const rate=cs.joyW?.6*dt:1-Math.pow(.25,dt);
+    let d=man.rotation.y-cs.camYaw; d=Math.atan2(Math.sin(d),Math.cos(d)); cs.camYaw+=d*rate; }
   const yaw=cs.camYaw, back=new V(Math.sin(yaw),0,Math.cos(yaw));
   const side=new V(Math.cos(yaw),0,-Math.sin(yaw));
   const sa=KIT.riparo==='maggiolina'?st.pos.clone().add(new V(0,.6,0)):cs.pos.ham;
@@ -4324,7 +4346,7 @@ function hud(sp){ if(!(st.hbT>0)){ st.hbT=1; hudMis(); } st.hbT-=.016; if(save.s
   { const z=zoneAt(st.s); $('#hT').textContent=(z.lab&&st.surf!=='erba'?z.lab:LABEL[st.surf])||''; }
   { const tp=TIPS[st.surf]; $('#hI').textContent=`${e.x>0?'▲':'▼'} ${Math.abs(Math.round(e.x*57.3))}° · rollio ${Math.abs(Math.round(e.z*57.3))}°`+(tp?' · '+tp:''); $('#hT').parentNode.classList.toggle('warn',HARDS.has(st.surf)); }
   { const rl=e.z*57.3, a=Math.abs(rl), I=$('#incl'); I.hidden=!!st.done||!!st.drone; I.querySelector('.ib').style.transform=`rotate(${-rl}deg)`; $('#inclT').textContent=Math.round(a)+'°'; { const W=document.querySelectorAll('#w4 s'), fz=st.fz||[0,0,0,0]; W.forEach((w,i)=>{ const air=!st.contact[i], sl=!air&&st.slip[i]>.4; w.classList.toggle('air',air); w.classList.toggle('slip',sl); const ld=air?0:clamp(fz[i]/(MASS*9.81/4),0,2); w.style.opacity=air?1:(.45+ld*.4).toFixed(2); w.style.transform=`translateY(${(-(st.comp[i]-.25)*22).toFixed(1)}px) scaleY(${air?.8:(.8+ld*.25).toFixed(2)})`; }); } I.classList.toggle('warn',a>22&&a<=32); I.classList.toggle('dang',a>32);
-    { const c=st.comp||[0,0,0,0], tw=Math.abs((c[0]-c[1])-(c[2]-c[3])); if((tw>.22||a>14)&&st.contacts>=3&&performance.now()-(st.crkT||0)>(tw>.35||a>22?520:900)){ st.crkT=performance.now(); auBurst(lerp(320,190,clamp(tw,0,.6)/.6),.22,.16+clamp(tw,0,.5)*.25,'bandpass',9); if(tw>.32||a>20) vib(18); } } /* telaio che si torce: scricchiolio e vibrazione, più forte quanto più è incrociato o inclinato */
+    { const c=st.comp||[0,0,0,0], tw=Math.abs((c[0]-c[1])-(c[2]-c[3])); if(Math.abs(sp)>.35&&!st.done&&(tw>.22||a>14)&&st.contacts>=3&&performance.now()-(st.crkT||0)>(tw>.35||a>22?520:900)){ st.crkT=performance.now(); auBurst(lerp(320,190,clamp(tw,0,.6)/.6),.22,.16+clamp(tw,0,.5)*.25,'bandpass',9); const q=Math.max(tw/.32,a/20); if(q>1&&q>(st.crkV||0)+.12) vib(18); st.crkV=q; } if(tw<.2&&a<12) st.crkV=0; } /* telaio che si torce: scricchiolio e vibrazione, più forte quanto più è incrociato o inclinato. v195: solo in movimento, e la vibrazione solo quando l'incrocio aumenta: prima tremava ogni mezzo secondo anche da fermo */
     if(a>32&&performance.now()-(st.rlBeep||0)>600){ st.rlBeep=performance.now(); auTone(880,.08,.12,'square'); if(!st.rlSaid){ st.rlSaid=1; toast('⚠️ Ti stai ribaltando!','sterza verso la discesa e togli gas'); } } if(a<15) st.rlSaid=0;
     const air=st.contacts===3&&Math.abs(sp)<6; $('#inclW').textContent=air?'🛞 ruota in aria':''; if(air&&st.time-(st.airT||-99)>15){ st.airT=st.time; toast('🛞 Ruota in aria!','il mezzo è tutto incrociato: con i bloccaggi spingono anche le altre'); } }
   $('#hD').textContent=Math.max(0,Math.round(LEN-st.s));
@@ -4402,7 +4424,7 @@ function ghostUpd(dt){ if(st.done) return; st.ghT+=dt; if(st.ghT>=.25){ st.ghT-=
   if(ghostCar&&ghostData){ ghPlay(ghostCar,ghostData); st.ghGap=-ghostCar.position.z-st.s; } if(ghost2) ghPlay(ghost2.car,ghost2.data); }
 function startRun(){ auInit(); clipStop(false); st.clipT=0; st.sprint=null; { const R=$('#msgRetry'); if(R) R.hidden=true; } garScene(false); $('#unlB').hidden=true; $('#goB').hidden=true; if(TRACKS[save.track]?.panoS&&typeof loadAmico==='function') ['purcello','costa','linus'].forEach(n=>loadAmico(n)); /* gli amici del punto panoramico si caricano subito */ st.daily=dailyGo; dailyGo=null; st.fog0=null; rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; cam.clearViewOffset(); shS=-1; if(cs) clearCamp(); setTimeout(()=>{ if(st.running&&!campMode&&(radioWanted||save.musGuida!==false)&&AC) { if(radioWanted) radioStart(.5); else if(TRACK_MP3[save.track]) mp3Start(TRACK_MP3[save.track],.32); else musicStart(TRACK_SONG[save.track]||'rock',.2); } },600); WX=save.meteo; if(WX==='random'){ const ks=Object.keys(METEO).filter(k=>k!=='random'), w=ks.map(k=>k==='sereno'?3:k==='temporale'?1:1.6); let r=Math.random()*w.reduce((a,b)=>a+b,0), q=0; while(r>w[q]){ r-=w[q]; q++; } WX=ks[q]; st.wxRnd=true; setTimeout(()=>toast('🎲 Meteo a sorpresa',METEO[WX].ic+' '+METEO[WX].n+' · '+METEO[WX].txt),900); } else st.wxRnd=false; if(builtTrack!==save.track) buildWorld(save.track); else fogBase(); applyUpgrades(); pressure=save.pressure;
   $('#hud').hidden=false; $('#hud2').hidden=false; $('#ctl').hidden=false; $('#tb').hidden=false;
-  clearSplats(); placeFriendCars(); for(const o of OBST){ o.said=false; o.cut=0; } st.camCut=null; st.snowSaid=false; st.dmgW={}; st.dmg0={...st.dmg}; st.ippoSaid=0; st.cumSaid=0; st.cumWarn=0; st.chainsOn=false; st.chainsT=0; $('#chainB').hidden=true; st.ristDone=0; st.ristSaid=0; st.ristMiss=0; st.ristW=0; st.lock=false; if(typeof updLockB==='function') updLockB(); st.flipSeq=null; pur.visible=false; strop.visible=false; TR._pudO=null; st.pudSaid=0; Object.assign(st,{chk:null,uprig:null,drone:null,droneDone:false,panoSaid:false,awd:true,progS:0,progT:0,running:true,gearWant:null,gearSaid:0,droneWant:0,done:false,rescue:null,time:0,dirt:save.dirt||0,water:0,sink:0,rescues:0,paused:false,gear:'alta',dmg:{...save.dmg}}); reset(4); campMode=false; ghostStart(); clearRuts(); skyNow=-1; setSky(TR.night?1:0); lightsUpd(); $('#hq').hidden=false; setTimeout(()=>{ if(campMode) return; /* v194: dritti alla Festa niente lezione di guida */ if(!save.tutDone) tutStart(); else showHelp('guida'); },400); }
+  clearSplats(); placeFriendCars(); for(const o of OBST){ o.said=false; o.cut=0; } st.camCut=null; st.snowSaid=false; st.dmgW={}; st.dmg0={...st.dmg}; st.ippoSaid=0; st.cumSaid=0; st.cumWarn=0; st.chainsOn=false; st.chainsT=0; $('#chainB').hidden=true; st.ristDone=0; st.ristSaid=0; st.ristMiss=0; st.ristW=0; st.lock=false; if(typeof updLockB==='function') updLockB(); st.flipSeq=null; pur.visible=false; strop.visible=false; TR._pudO=null; st.pudSaid=0; Object.assign(st,{chk:null,uprig:null,drone:null,droneDone:false,panoSaid:false,awd:true,progS:0,progT:0,running:true,gearWant:null,gearSaid:0,gOn:null,gSeen:0,gHt:0,wOn:null,crkV:null,droneWant:0,done:false,rescue:null,time:0,dirt:save.dirt||0,water:0,sink:0,rescues:0,paused:false,gear:'alta',dmg:{...save.dmg}}); reset(4); campMode=false; ghostStart(); clearRuts(); skyNow=-1; setSky(TR.night?1:0); lightsUpd(); $('#hq').hidden=false; setTimeout(()=>{ if(campMode) return; /* v194: dritti alla Festa niente lezione di guida */ if(!save.tutDone) tutStart(); else showHelp('guida'); },400); }
 // pausa
 /* v190: la prima volta si sceglie come guidare, poi si cambia dalle Impostazioni */
 function ctlPick(go){ let E=$('#cPick'); if(!E){ E=document.createElement('div'); E.id='cPick'; E.className='pickSheet';
@@ -4420,7 +4442,7 @@ setTimeout(optUI,0);
 document.querySelectorAll('.sens:not(.cm):not(.sm):not(.cr):not(.vb):not(.ac) button').forEach(b=>b.addEventListener('click',()=>{ save.sens=+b.dataset.v; persist(); sensUI(); toast('Sterzo '+b.textContent.toLowerCase(),'vale anche per le prossime uscite'); })); sensUI();
 function clearTouches(){ drag=null; dragS=0; for(const k of ['gas','brk','l','r']) pad[k]=false; document.querySelectorAll('.down').forEach(e=>e.classList.remove('down')); $('#gas').style.setProperty('--gv','0%'); }
 addEventListener('blur',()=>clearTouches());
-function pause(){ clearTouches(); try{ if(AC&&AC.state==='running') AC.suspend(); }catch(_){}  if(!(st.running&&!st.done)&&!(campMode&&cs&&!cs.sleeping)) return; if(!$('#msg').hidden||!$('#gar').hidden) return; st.paused=true; snapshot(); $('#invS2').checked=!!tilt.inv; $('#pCp').hidden=!(st.chk&&!campMode&&st.running&&!st.done&&!st.rescue&&!st.flipSeq&&!st.drone); radioLbl(); $('#pause').hidden=false; }
+function pause(){ clearTouches(); try{ navigator.vibrate&&navigator.vibrate(0); }catch(_){} try{ if(AC&&AC.state==='running') AC.suspend(); }catch(_){}  if(!(st.running&&!st.done)&&!(campMode&&cs&&!cs.sleeping)) return; if(!$('#msg').hidden||!$('#gar').hidden) return; st.paused=true; snapshot(); $('#invS2').checked=!!tilt.inv; $('#pCp').hidden=!(st.chk&&!campMode&&st.running&&!st.done&&!st.rescue&&!st.flipSeq&&!st.drone); radioLbl(); $('#pause').hidden=false; }
 /* v188: la Radio EDT si accende solo a mano (menù, tasto 📻 in guida, pausa) e vale finché il gioco resta aperto: alla prossima apertura riparte la musica del gioco */
 function radioLbl(){ const on=radioWanted; const b=$('#pRad'); if(b){ b.textContent=on?'📻 Spegni Radio EDT (torna la musica del gioco)':'📻 Accendi Radio EDT'; b.hidden=campMode; } for(const id of ['#radB','#ovRad']){ const x=$(id); if(x) x.classList.toggle('on',on); } const o=$('#ovRad'); if(o) o.textContent=on?'📻 Radio EDT accesa · spegni':'📻 Accendi Radio EDT'; }
 function radioToggle(){ auInit(); radioWanted=!radioWanted; if(radioWanted){ radioStart(.5); if(typeof ovMusOn!=='undefined') ovMusOn=false; } else { musicStop(); if(st.running&&!campMode&&save.musGuida!==false){ if(TRACK_MP3[save.track]) mp3Start(TRACK_MP3[save.track],.32); else musicStart(TRACK_SONG[save.track]||'rock',.2); } else if(!$('#over').hidden&&typeof ovMusic==='function') ovMusic(); } radioLbl(); vib(10); }

@@ -854,4 +854,9 @@ body.incamp #actB{max-width:calc(100vw - 186px)}
 }
 body.incamp #starB{font-size:20px;padding:12px 18px;white-space:nowrap}
 @media (orientation:landscape) and (max-height:520px){ body.incamp #starB{top:48%} }
+/* v195: avvisi sopra pausa e altre schermate sempre in un riquadro pieno, in alto, così non si mescolano ai tasti */
+body:has(#pause:not([hidden])) #toast,body:has(#msg:not([hidden])) #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px)!important;transform:translateX(-50%);width:max-content;max-width:min(88vw,460px);background:#17191b;border:2px solid #f2c230;border-radius:14px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.75);font-size:20px;line-height:1.2;text-shadow:none}
+body:has(#pause:not([hidden])) #toast small,body:has(#msg:not([hidden])) #toast small{font-size:15px}
+/* v195: dopo 4 secondi il tasto consigliato (o prenotato) smette di lampeggiare e tiene solo il bordo giallo */
+.marce button.calmo,body.tasti .marce button.calmo,body.tasti #marce button.calmo,#marceP button.calmo{animation:none}#marceP button.calmo{border-color:#f2c230}body.tasti #marce button.calmo{color:#ffe27a}
 </style>

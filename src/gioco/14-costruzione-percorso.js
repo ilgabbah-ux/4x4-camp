@@ -397,8 +397,12 @@ function buildWorld(id){ try{ garScene(false); }catch(e){}
       const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,fog:false})); m.position.set(CX(LEN)+260,hsAt(LEN)+70,-LEN-380); m.rotation.y=.4; world.add(m); } }
   sceneryFor(RT);
   // ometto di pietre in vetta
-  if(TR.camp.mark==='cairn'||TR.camp.mark==='sommelier'){ const mat=new THREE.MeshStandardMaterial({color:0x9a958a,roughness:.9,flatShading:true}); const sV=LEN+4, x0=CX(sV)+8;
-    for(let k=0;k<5;k++){ const g=new THREE.IcosahedronGeometry(.6-k*.09,0); const m=new THREE.Mesh(g,mat); m.position.set(x0,baseH(x0,-sV)+.3+k*.55,-sV); m.castShadow=true; world.add(m); } }
+  if(TR.camp.mark==='cairn'||TR.camp.mark==='sommelier'){ const mat=rockSkin(new THREE.MeshStandardMaterial({color:0x8d887e,roughness:.95,envMapIntensity:.35}),1.1,.2), sV=LEN+4, x0=CX(sV)+8, y0=baseH(x0,-sV), RO=rng(23);
+    /* v196: sassi piatti impilati con la roccia in foto (prima cinque poliedri grigi), e ci si gira intorno */
+    const sasso=(x,y,z,r,h)=>{ const m=new THREE.Mesh(stoneGeo(2),mat); m.scale.set(r*(1+RO()*.2),h,r*(.85+RO()*.2)); m.rotation.y=RO()*6.3; m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; world.add(m); };
+    let y=y0; for(let k=0;k<8;k++){ const r=.68-k*.07, h=.27-k*.014; sasso(x0+(RO()-.5)*.12,y+h*.45,-sV+(RO()-.5)*.12,r,h); y+=h*1.02; }
+    for(let k=0;k<6;k++){ const a=k/6*6.28+RO()*.5, X=x0+Math.cos(a)*.75, Z=-sV+Math.sin(a)*.75, r=.2+RO()*.14; sasso(X,baseH(X,Z)+r*.3,Z,r,r*.8); }
+    addWall(x0,-sV,.6,.6,0); }
   // neve che cade
   if(neve){ const N=2200, g=new THREE.BufferGeometry(), p=new Float32Array(N*3); for(let i=0;i<N;i++){ p[i*3]=(Math.random()-.5)*60; p[i*3+1]=Math.random()*24; p[i*3+2]=(Math.random()-.5)*60; }
     g.setAttribute('position',new THREE.BufferAttribute(p,3)); snow=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.09,transparent:true,opacity:.85,depthWrite:false})); snow.frustumCulled=false; world.add(snow); }
