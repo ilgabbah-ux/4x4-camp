@@ -130,7 +130,7 @@ function updWalk(dt){ const W=cs.walk, U=man.userData; W.t+=dt; const d=cs.drunk
   if(Math.abs(W.b)>1){ W.falls++; W.fallT=1.6; auThud(.7); if(W.falls>=3){ toast('Ci pensa Purcello · −15 €','ti porta a letto di peso, ridendo'); say('Purcello','','p_letto'); W.carry=true; } else toast(['Patapum!','Giù per terra','Ops…'][W.falls%3]+' −15 €','ogni caduta toglie 15 € dal premio del campo · inclina dalla parte opposta'); gabbah('g_gamba',6); return; }
   if(W.carry){ W.b=0; W.v=0; W.tg=0; }
   const dx=W.tgt.x-man.position.x, dz=W.tgt.z-man.position.z, dd=Math.hypot(dx,dz); const fwd=new V(dx/dd,0,dz/dd), side=new V(-fwd.z,0,fwd.x);
-  man.position.addScaledVector(fwd,(W.carry?1.6:1.1-d*.15)*dt).addScaledVector(side,W.b*1.1*dt); man.position.y=height(man.position.x,man.position.z);
+  man.position.addScaledVector(fwd,(W.carry?1.6:1.1-d*.15)*dt).addScaledVector(side,W.b*1.1*dt); wallOut(man.position,.35); man.position.y=height(man.position.x,man.position.z);
   man.rotation.y=Math.atan2(-fwd.x,-fwd.z)+W.b*.35; man.rotation.z=-W.b*.5; cs.walkPh+=dt*6;
   const sw=Math.sin(cs.walkPh); U.L.rotation.x=sw*.6; U.R.rotation.x=-sw*.6; U.AL.rotation.x=-sw*.5; U.AR.rotation.x=sw*.5; U.AL.rotation.z=.4+W.b*.4; U.AR.rotation.z=-.4+W.b*.4;
   $('#balN').style.left=(50+W.b*50)+'%'; $('#bal').classList.toggle('warn',Math.abs(W.b)>.65);

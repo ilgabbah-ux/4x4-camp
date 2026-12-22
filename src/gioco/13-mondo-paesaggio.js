@@ -59,15 +59,15 @@ let panoPin=null;
 function panoPinMesh(){ const c=document.createElement('canvas'); c.width=256; c.height=320; const g=c.getContext('2d'); g.fillStyle='#f2c230'; g.beginPath(); g.arc(128,120,116,0,7); g.fill(); g.beginPath(); g.moveTo(70,214); g.lineTo(186,214); g.lineTo(128,312); g.fill(); g.fillStyle='#1f4f7a'; g.beginPath(); g.arc(128,120,102,0,7); g.fill();
   g.fillStyle='#fff'; g.beginPath(); g.roundRect?g.roundRect(62,82,132,86,14):g.rect(62,82,132,86); g.fill(); g.fillRect(100,64,56,24); g.fillStyle='#1f4f7a'; g.beginPath(); g.arc(128,125,31,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(128,125,18,0,7); g.fill(); g.fillStyle='#f2c230'; g.fillRect(172,92,13,10);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,fog:false,depthWrite:false})); s.scale.set(1.9,2.4,1); return s; }
-function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, yaw=Math.atan2(-F.fh.x,-F.fh.z), mk=TR.camp.mark;
+function addLandmarks(){ LMK.length=0; WALLS=[]; const W=world, F=summitFrame(), at=F.at, yaw=Math.atan2(-F.fh.x,-F.fh.z), mk=TR.camp.mark;
   { const ps=TR.panoS; const x=CX(ps)+5.2, p=new V(x,baseH(x,-ps),-ps);
     const sg=signMesh('Punto panoramico',PANO[TR.id]||''); sg.scale.setScalar(.8); sg.position.copy(p); sg.rotation.y=-.5; W.add(sg); /* v191: girato verso chi arriva, prima si vedeva di taglio */
     panoPin=panoPinMesh(); panoPin.position.set(x,p.y+4.4,-ps); panoPin.userData.y=p.y+4.4; W.add(panoPin);
     const sa=ps-32; if(sa>12&&zoneAt(sa).t!=='galleria'&&zoneAt(sa).t!=='acqua'){ const xa=CX(sa)+5.2, s2=signMesh('Foto col drone','fermati tra 30 metri'); s2.scale.setScalar(.7); s2.position.set(xa,baseH(xa,-sa),-sa); s2.rotation.y=-.4; W.add(s2); }
     const wood=new THREE.MeshStandardMaterial({color:0x6b4a2a,roughness:.9}); const bench=new THREE.Group(); const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.08,.45),wood); seat.position.y=.45; const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,.4,.06),wood); back.position.set(0,.75,.2); bench.add(seat,back);
     for(const bx of [-.75,.75]){ const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.45,.4),wood); l.position.set(bx,.22,0); bench.add(l); } bench.position.set(x+1.5,baseH(x+1.5,-ps-2),-ps-2); bench.rotation.y=-Math.PI/2; bench.traverse(m=>{ if(m.isMesh) m.castShadow=true; }); W.add(bench); }
-  const stone=new THREE.MeshStandardMaterial({color:0x8c867c,roughness:.95,flatShading:true,map:groundMap}), put=(o,p,ry=0)=>{ o.position.copy(p); o.rotation.y=yaw+ry; o.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); W.add(o); LMK.push(o); if(o.userData.col!==false){ o.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new V()); const r=Math.min(4,Math.max(sz.x,sz.z)*.42); if(r>.8){ const t={x:o.position.x,z:o.position.z,r,lm:true}; const k=Math.floor(-t.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push(t); } } return o; };
-  const sign=(a,b,p,ry)=>put(signMesh(a,b),p,ry);
+  const stone=new THREE.MeshStandardMaterial({color:0x8c867c,roughness:.95,flatShading:true,map:groundMap}), put=(o,p,ry=0,sol)=>{ o.position.copy(p); o.rotation.y=yaw+ry; if(sol) addWall(p.x,p.z,sol[0],sol[1],yaw+ry); /* sol: mezza larghezza e mezza profondità, l'omino non ci passa attraverso */ o.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); W.add(o); LMK.push(o); if(o.userData.col!==false){ o.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new V()); const r=Math.min(4,Math.max(sz.x,sz.z)*.42); if(r>.8){ const t={x:o.position.x,z:o.position.z,r,lm:true}; const k=Math.floor(-t.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push(t); } } return o; };
+  const sign=(a,b,p,ry)=>put(signMesh(a,b),p,ry,[1.1,.2]);
   if(mk==='mulino'){ const g=new THREE.Group(); const wall=new THREE.MeshStandardMaterial({color:0xe9e2d2,roughness:.9}), brick=new THREE.MeshStandardMaterial({color:0x8a4a32,roughness:.9}), dark=new THREE.MeshStandardMaterial({color:0x3a2c24,roughness:.8});
     const base=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.9,1.4,8),stone); base.position.y=.7; const tw=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.4,8,8),wall); tw.position.y=5.4; const cap=new THREE.Mesh(new THREE.ConeGeometry(2,2.4,8),brick); cap.position.y=10.6;
     const gal=new THREE.Mesh(new THREE.TorusGeometry(2.3,.07,4,24),dark); gal.rotation.x=Math.PI/2; gal.position.y=3.4; const door=new THREE.Mesh(new THREE.BoxGeometry(1,1.8,.2),dark); door.position.set(0,1.6,-2.35);
@@ -76,36 +76,42 @@ function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, 
     sails.add(new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.6,10).rotateX(Math.PI/2),dark));
     for(let i=0;i<4;i++){ const arm=new THREE.Group(); arm.rotation.z=i*Math.PI/2; const sp=new THREE.Mesh(new THREE.BoxGeometry(.18,6.2,.12),fr); sp.position.y=3.1; const sail=new THREE.Mesh(new THREE.PlaneGeometry(1.1,4.8),sm); sail.position.set(.62,3.6,-.05); arm.add(sp,sail);
       for(let k=0;k<6;k++){ const r=new THREE.Mesh(new THREE.BoxGeometry(1.2,.05,.05),fr); r.position.set(.62,1.4+k*.9,-.08); arm.add(r); } sails.add(arm); }
-    g.add(base,tw,cap,gal,door,sails); put(g,at(-11,9),Math.PI*.15); W.userData.sails=sails; sign('Mulino Val','spiazzo del mulino',at(-4.5,4),.4); }
+    g.add(base,tw,cap,gal,door,sails); put(g,at(-11,9),Math.PI*.15,[2.6,2.6]); W.userData.sails=sails; sign('Mulino Val','spiazzo del mulino',at(-4.5,4),.4); }
   if(mk==='bivacco'){ const g=new THREE.Group(); const roofM=new THREE.MeshStandardMaterial({color:0xb03a2a,roughness:.5,metalness:.4,side:THREE.DoubleSide});
     const body=new THREE.Mesh(new THREE.BoxGeometry(4,2.4,5),stone); body.position.y=1.2; g.add(body);
     for(const sx of [-1,1]){ const r=new THREE.Mesh(new THREE.BoxGeometry(2.75,.08,5.5),roofM); r.position.set(sx*1.05,3.12,0); r.rotation.z=sx*-.64; g.add(r); }
     const gab=new THREE.Shape(); gab.moveTo(-2,0); gab.lineTo(2,0); gab.lineTo(0,1.5); gab.lineTo(-2,0); for(const z of [-2.5,2.5]){ const m=new THREE.Mesh(new THREE.ShapeGeometry(gab),stone); m.position.set(0,2.4,z); g.add(m); }
     const door=new THREE.Mesh(new THREE.BoxGeometry(.9,1.8,.1),new THREE.MeshStandardMaterial({color:0x5a3a22})); door.position.set(0,.9,-2.52); const win=new THREE.Mesh(new THREE.BoxGeometry(.7,.6,.1),new THREE.MeshStandardMaterial({color:0x223040,metalness:.5,roughness:.2})); win.position.set(1.3,1.5,-2.52); g.add(door,win);
-    put(g,at(-11,8),.3); sign('Bivacco Mombracco','vista Monviso',at(-5,3.5),.4);
+    put(g,at(-11,8),.3,[2.05,2.55]); sign('Bivacco Mombracco','vista Monviso',at(-5,3.5),.4);
     // il Monviso all'orizzonte
     const mv=new THREE.ConeGeometry(150,300,5,6); const p=mv.attributes.position, c=new Float32Array(p.count*3); for(let i=0;i<p.count;i++){ const y=p.getY(i), t=(y+150)/300; const cc=new THREE.Color(t>.55+vnoise(i,3)*.1?0xf2f5fa:0x5d6a78).lerp(new THREE.Color(0xc9d6e2),.35); c[i*3]=cc.r; c[i*3+1]=cc.g; c[i*3+2]=cc.b; }
     mv.setAttribute('color',new THREE.BufferAttribute(c,3)); mv.computeVertexNormals(); const M=new THREE.Mesh(mv,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,fog:false})); M.position.copy(at(-260,320)); M.position.y=hsAt(LEN)+110; M.visible=false; W.add(M); }
-  if(mk==='forte'){ const R=rng(17); const C0=at(-12,9);
-    const wall=(x,z,len,h,rot)=>{ const n=Math.max(1,Math.round(len/2.2)); for(let i=0;i<n;i++){ if(R()<.18) continue; const hh=h*(.45+R()*.55); const b=new THREE.Mesh(new THREE.BoxGeometry(len/n+.05,hh,.9),stone); const lx=-len/2+(i+.5)*len/n; b.position.set(Math.cos(rot)*lx+x,hh/2,-Math.sin(rot)*lx+z); b.rotation.y=rot; g.add(b); } };
-    const g=new THREE.Group(); wall(0,-5,16,3.5,0); wall(0,5,16,3,0); wall(-8,0,10,3.2,Math.PI/2); wall(8,0,10,2.6,Math.PI/2); wall(0,0,8,2.4,0); wall(-3,-2.5,5,2,Math.PI/2);
-    for(let i=0;i<14;i++){ const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+R()*.4,0),stone); r.position.set((R()-.5)*18,.2,(R()-.5)*12); g.add(r); }
+  if(mk==='forte'){ const R=rng(17); const C0=at(-12,9), RY=yaw+.2, cR=Math.cos(RY), sR=Math.sin(RY), g=new THREE.Group(); g.userData.col=false;
+    /* v194: ogni pezzo di muro poggia sul terreno che ha sotto (il fondo va fino all'angolo più basso) e ferma omino e fuoristrada: prima erano file dritte alla stessa quota, sospese sul pendio e attraversabili */
+    const block=(G,o,cy,sy,ry,lx,lz,w,hh,t,rot)=>{ const wx=o.x+lx*cy+lz*sy, wz=o.z-lx*sy+lz*cy, a=ry+rot, ca=Math.cos(a), sa=Math.sin(a); let lo=1e9; for(const i of [-1,1]) for(const j of [-1,1]) lo=Math.min(lo,baseH(wx+i*w/2*ca+j*t/2*sa,wz-i*w/2*sa+j*t/2*ca));
+      const y1=baseH(wx,wz)+hh, y0=lo-.3, b=new THREE.Mesh(new THREE.BoxGeometry(w,y1-y0,t),stone); b.position.set(lx,(y0+y1)/2-o.y,lz); b.rotation.y=rot; G.add(b); addWall(wx,wz,w/2,t/2,a,true); return b; };
+    const wall=(x,z,len,h,rot,full)=>{ const n=Math.max(1,Math.round(len/2.2)); for(let i=0;i<n;i++){ const gap=R()<.18, hh=h*(.45+R()*.55); if(gap&&!full) continue; const lx=-len/2+(i+.5)*len/n; block(g,C0,cR,sR,RY,Math.cos(rot)*lx+x,-Math.sin(rot)*lx+z,len/n+.05,full?Math.max(2.7,hh):hh,.9,rot); } };
+    wall(0,-5,16,3.5,0,true); wall(0,5,16,3,0); wall(-8,0,10,3.2,Math.PI/2,true); wall(8,0,10,2.6,Math.PI/2); wall(0,0,8,2.4,0); wall(-3,-2.5,5,2,Math.PI/2);
+    const gy=(lx,lz)=>baseH(C0.x+lx*cR+lz*sR,C0.z-lx*sR+lz*cR)-C0.y;
+    for(let i=0;i<14;i++){ const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+R()*.4,0),stone); const lx=(R()-.5)*18, lz=(R()-.5)*12; r.position.set(lx,gy(lx,lz)+.2,lz); g.add(r); }
     // finestre ad arco nei muri e torretta a gradoni come nelle foto
-    for(const [x,z,r] of [[-8,-2,Math.PI/2],[-8,2.5,Math.PI/2],[3,-5,0]]){ const w=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,1.0),new THREE.MeshStandardMaterial({color:0x1a1816})); w.position.set(x,1.7,z); w.rotation.y=r; g.add(w); }
-    for(let i=0;i<3;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(2.6-i*.6,1.2,2.6-i*.6),stone); b.position.set(6,3.1+i*1.2,-4); b.rotation.y=.1*i; g.add(b); }
+    for(const [x,z,r] of [[-8,-2,Math.PI/2],[-8,2.5,Math.PI/2],[3,-5,0]]){ const w=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,1.0),new THREE.MeshStandardMaterial({color:0x1a1816})); w.position.set(x,gy(x,z)+1.7,z); w.rotation.y=r; g.add(w); }
+    for(let i=0;i<3;i++){ const w=2.6-i*.6; if(!i){ block(g,C0,cR,sR,RY,6,-4,w,3.7,w,0); continue; } const b=new THREE.Mesh(new THREE.BoxGeometry(w,1.2,w),stone); b.position.set(6,gy(6,-4)+3.1+i*1.2,-4); b.rotation.y=.1*i; g.add(b); } /* la torretta parte da terra */
     put(g,C0,.2);
-    // muro di cinta in rovina lungo la cresta, che scende verso il tracciato
-    { const g2=new THREE.Group(); for(let i=0;i<14;i++){ const hh=1.4+R()*1.8; if(R()<.15) continue; const b=new THREE.Mesh(new THREE.BoxGeometry(2.3,hh,.8),stone); b.position.set(i*2.25,hh/2-.3,Math.sin(i*.4)*.6); b.rotation.y=(R()-.5)*.08; g2.add(b); } put(g2,at(-15,-6),-.35); }
+    // muro di cinta in rovina: dalla montagna scende verso il tracciato e finisce prima della strada (prima la attraversava, in mezzo al campo)
+    { const g2=new THREE.Group(); g2.userData.col=false; const O2=at(-10.6,-8.5), RY2=yaw+Math.PI+.22, c2=Math.cos(RY2), s2=Math.sin(RY2); [.7,1.3,1.9,1.7,1.5,1.1].forEach((hh,i)=>block(g2,O2,c2,s2,RY2,i*2.1,Math.sin(i*.8)*.25,2.2,hh,.8,(R()-.5)*.08));
+      for(let i=0;i<7;i++){ const r=.16+R()*.24, lx=-2.2+R()*3.4, lz=(R()-.5)*2.6, m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),stone); m.position.set(lx,baseH(O2.x+lx*c2+lz*s2,O2.z-lx*s2+lz*c2)-O2.y+r*.4,lz); m.rotation.set(R()*3,R()*6,0); g2.add(m); }
+      put(g2,O2,Math.PI+.22); const k=Math.floor(-O2.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push({x:O2.x,z:O2.z,r:.5,lm:true}); /* la testa del muro resta un ancoraggio per il verricello */ }
     sign('Forte Jafferau','2801 m',at(-4.5,3.5),.4); }
   if(mk==='militare'){ const olive=new THREE.MeshStandardMaterial({color:0x4a5230,roughness:.8,metalness:.2}), dk=new THREE.MeshStandardMaterial({color:0x222420,roughness:.9});
     const tank=new THREE.Group(); const hull=new THREE.Mesh(new THREE.BoxGeometry(3.2,1,6),olive); hull.position.y=1.05; const tur=new THREE.Mesh(new THREE.BoxGeometry(2.1,.8,2.6),olive); tur.position.set(0,1.95,.3); const gun=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,3.6,10).rotateX(Math.PI/2),olive); gun.position.set(0,2,-2.6);
     for(const x of [-1.75,1.75]){ const t=new THREE.Mesh(new THREE.BoxGeometry(.7,1,6.4),dk); t.position.set(x,.55,0); tank.add(t); for(let k=0;k<5;k++){ const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.72,12).rotateZ(Math.PI/2),dk); w.position.set(x,.45,-2.4+k*1.2); tank.add(w); } }
-    tank.add(hull,tur,gun); put(tank,at(-10,7),.7);
-    const sand=new THREE.MeshStandardMaterial({color:0x9c8a62,roughness:1}); const bags=new THREE.Group(); for(let r=0;r<3;r++) for(let k=0;k<8;k++){ const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.5,3,8).rotateZ(Math.PI/2),sand); b.scale.z=.7; b.position.set(-2.8+k*.8+(r%2)*.4,.2+r*.36,0); bags.add(b); } put(bags,at(-5,13),.1);
+    tank.add(hull,tur,gun); put(tank,at(-10,7),.7,[2.1,3.2]);
+    const sand=new THREE.MeshStandardMaterial({color:0x9c8a62,roughness:1}); const bags=new THREE.Group(); for(let r=0;r<3;r++) for(let k=0;k<8;k++){ const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.5,3,8).rotateZ(Math.PI/2),sand); b.scale.z=.7; b.position.set(-2.8+k*.8+(r%2)*.4,.2+r*.36,0); bags.add(b); } put(bags,at(-5,13),.1,[3.3,.3]);
     const tower=new THREE.Group(); const wood=new THREE.MeshStandardMaterial({color:0x5a4630,roughness:.9}); for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const p=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,5,6),wood); p.position.set(x,2.5,z); tower.add(p); }
     const pl=new THREE.Mesh(new THREE.BoxGeometry(2.6,.15,2.6),wood); pl.position.y=4.2; const rf=new THREE.Mesh(new THREE.ConeGeometry(2,1,4),olive); rf.position.y=6.2; rf.rotation.y=Math.PI/4; const rail=new THREE.Mesh(new THREE.BoxGeometry(2.6,.8,2.6),new THREE.MeshStandardMaterial({color:0x4a5230,roughness:.9,transparent:true,opacity:.0})); tower.add(pl,rf);
     for(const [x,z,ry] of [[0,-1.3,0],[0,1.3,0],[-1.3,0,Math.PI/2],[1.3,0,Math.PI/2]]){ const r=new THREE.Mesh(new THREE.BoxGeometry(2.6,.7,.06),olive); r.position.set(x,4.6,z); r.rotation.y=ry; tower.add(r); }
-    put(tower,at(-14,-1),0); sign('Area addestramento','Esercito · Lombardore',at(-4.5,3.5),.4); }
+    put(tower,at(-14,-1),0,[1.2,1.2]); sign('Area addestramento','Esercito · Lombardore',at(-4.5,3.5),.4); }
   if(TR.id==='mares') sign('Cima Mares','1654 m',at(-4.5,3.5),.4);
   if(mk==='cappella'){ /* cappella intonacata col tetto di lose, campanile a vela e croce */ const g=new THREE.Group(); const wall=new THREE.MeshStandardMaterial({color:0xe6e0d2,roughness:.92}), lose=new THREE.MeshStandardMaterial({color:0x5c5f63,roughness:.85,side:THREE.DoubleSide}), dark=new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.8}), iron=new THREE.MeshStandardMaterial({color:0x2b2d30,metalness:.6,roughness:.5});
     const body=new THREE.Mesh(new THREE.BoxGeometry(3.6,2.6,4.8),wall); body.position.y=1.3; g.add(body);
@@ -114,7 +120,7 @@ function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, 
     const bell=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.35),wall); bell.position.set(0,4.45,-2.2); const hole=new THREE.Mesh(new THREE.BoxGeometry(.4,.5,.37),dark); hole.position.set(0,4.5,-2.2); g.add(bell,hole);
     const cv=new THREE.Mesh(new THREE.BoxGeometry(.07,.8,.07),iron); cv.position.set(0,5.4,-2.2); const ch=new THREE.Mesh(new THREE.BoxGeometry(.45,.07,.07),iron); ch.position.set(0,5.55,-2.2); g.add(cv,ch);
     const door=new THREE.Mesh(new THREE.BoxGeometry(1,1.9,.1),dark); door.position.set(0,.95,-2.42); const win=new THREE.Mesh(new THREE.CircleGeometry(.28,16),new THREE.MeshStandardMaterial({color:0x223040,metalness:.5,roughness:.2,side:THREE.DoubleSide})); win.position.set(0,2.55,-2.43); win.rotation.y=Math.PI; g.add(door,win);
-    put(g,at(-11,8),.3); sign('Cappella del Bandito','997 m',at(-5,3.5),.4); }
+    put(g,at(-11,8),.3,[1.85,2.45]); sign('Cappella del Bandito','997 m',at(-5,3.5),.4); }
   if(mk==='sommelier'){ sign('Colle del Sommeiller','3009 m',at(-4.5,3.5),.4);
     const lake=new THREE.Mesh(new THREE.CircleGeometry(6.5,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2d5f74,roughness:.05,metalness:.1,transparent:true,opacity:.85,normalMap:waterNrm,normalScale:new THREE.Vector2(.25,.25),envMapIntensity:1.3})); lake.position.copy(at(-13,11)).add(new V(0,.04,0)); lake.scale.set(1,1,.7); W.add(lake); waters.push(lake);
     }

@@ -1,6 +1,13 @@
 const HALF=3.3; const OSIDE=o=>Math.max(2.6,o.t==='log'?Math.min(o.half,HALF+1.2):o.t==='camber'?HALF+1.6:o.t==='vg'?1.8:(o.half||HALF));
 /* ostacoli non aggirabili: OLEN = quanto è lungo davvero l'ostacolo (il twist non ha len ma le buche arrivano a 13 m), OLIM = quanto può spostarsi di lato il centro del mezzo mentre lo passa, così tutte e quattro le ruote restano dentro la parte piena */
 const OLEN=o=>o.t==='twist'?13.8:Math.max(2.5,o.len||2); const OLIM=o=>o.t==='twist'?1.25:(o.t==='vg'||o.t==='log')?OSIDE(o)-.85:Math.min(OSIDE(o)-.85,2.6);
+/* v194: muri ed edifici in vetta: scatole girate {x,z,hx,hz,c,s}; car = fermano anche il fuoristrada. wallOut spinge fuori un cerchio di raggio r e dice se toccava */
+let WALLS=[]; function addWall(x,z,hx,hz,ry,car){ WALLS.push({x,z,hx,hz,c:Math.cos(ry),s:Math.sin(ry),car:!!car}); }
+function wallHit(w,x,z,r){ const dx=x-w.x, dz=z-w.z, u=dx*w.c-dz*w.s, v=dx*w.s+dz*w.c, au=Math.abs(u), av=Math.abs(v); if(au>w.hx+r||av>w.hz+r) return null;
+  let nu,nv,pen; if(au<w.hx&&av<w.hz){ const pu=w.hx-au, pv=w.hz-av; if(pu<pv){ nu=Math.sign(u)||1; nv=0; pen=pu+r; } else { nu=0; nv=Math.sign(v)||1; pen=pv+r; } }
+  else { const eu=u-clamp(u,-w.hx,w.hx), ev=v-clamp(v,-w.hz,w.hz), d=Math.hypot(eu,ev); if(d>=r||d<1e-6) return null; nu=eu/d; nv=ev/d; pen=r-d; }
+  return {nx:nu*w.c+nv*w.s,nz:-nu*w.s+nv*w.c,pen}; }
+function wallOut(p,r){ let t=false; for(let k=0;k<3;k++) for(const w of WALLS){ const h=wallHit(w,p.x,p.z,r); if(h){ p.x+=h.nx*h.pen; p.z+=h.nz*h.pen; t=true; } } return t; }
 let IPPO=false, CUMULO=false; let OBST=[], OBB=new Map(); let PUDS=[]; let TR, ZONES, LEN, FORDS=[], HS, ROCKS=[], ROCKB=new Map(), TREES=[], TREEB=new Map(), PH=[0,0,0], AMP=[7,3.5,1.2];
 const zoneAt=s=>{for(const z of ZONES) if(s<z.b) return z; return ZONES[ZONES.length-1];};
 const TIPS={fango:'gas costante',fangoProf:'non fermarti',roccia:'piano, ridotte',acqua:'piano: onda',erba:'torna in pista',neve:'gas dolce',ghiaccio:'niente frenate',ghiaia:'ridotte',sabbia:'gas costante',galleria:'fari accesi'}, HARDS=new Set(['fangoProf','roccia','acqua','ghiaccio']);

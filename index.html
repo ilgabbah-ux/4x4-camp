@@ -861,6 +861,17 @@ body.panoOn #toast{top:46%}
  #droneB{top:calc(var(--hc,130px) + 6px)}
  body:not(.tasti):not(.incamp) #stB{bottom:calc(env(safe-area-inset-bottom,0px) + 12px + clamp(96px,34vh,140px) + 8px)}
 }
+/* v194: al campo niente tasti delle marce (restavano sotto il tondo di movimento); la richiesta degli amici sta tra le tappe e il «?», mai sopra */
+body.incamp #ctl .cen{display:none!important}
+body.incamp #actB{max-width:calc(100vw - 186px)}
+@media (orientation:portrait){
+ body.incamp #reqC{left:calc(max(10px,env(safe-area-inset-left,0px)) + 52px);right:calc(max(10px,env(safe-area-inset-right,0px)) + 168px);transform:none;top:calc(env(safe-area-inset-top,0px) + 76px);white-space:normal;text-align:left;line-height:1.2;padding:7px 10px}
+ body.incamp #tasks{top:calc(env(safe-area-inset-top,0px) + 76px)}
+ body.incamp #skipB{top:calc(env(safe-area-inset-top,0px) + 194px)}body.incamp #unlB{top:calc(env(safe-area-inset-top,0px) + 236px)}
+ body.incamp #starB{top:max(38%,calc(env(safe-area-inset-top,0px) + 284px))}
+}
+body.incamp #starB{font-size:20px;padding:12px 18px;white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){ body.incamp #starB{top:48%} }
 </style>
 
 <div id="app">
@@ -1005,7 +1016,7 @@ body.panoOn #toast{top:46%}
       <div id="ovDaily" hidden></div>
       <div id="ovWeek" hidden></div>
       <div id="ovMis" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 193</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 194</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>
@@ -1120,6 +1131,13 @@ const totStars=()=>Object.values(save.stars||{}).reduce((a,S)=>a+Object.keys(S).
 const HALF=3.3; const OSIDE=o=>Math.max(2.6,o.t==='log'?Math.min(o.half,HALF+1.2):o.t==='camber'?HALF+1.6:o.t==='vg'?1.8:(o.half||HALF));
 /* ostacoli non aggirabili: OLEN = quanto è lungo davvero l'ostacolo (il twist non ha len ma le buche arrivano a 13 m), OLIM = quanto può spostarsi di lato il centro del mezzo mentre lo passa, così tutte e quattro le ruote restano dentro la parte piena */
 const OLEN=o=>o.t==='twist'?13.8:Math.max(2.5,o.len||2); const OLIM=o=>o.t==='twist'?1.25:(o.t==='vg'||o.t==='log')?OSIDE(o)-.85:Math.min(OSIDE(o)-.85,2.6);
+/* v194: muri ed edifici in vetta: scatole girate {x,z,hx,hz,c,s}; car = fermano anche il fuoristrada. wallOut spinge fuori un cerchio di raggio r e dice se toccava */
+let WALLS=[]; function addWall(x,z,hx,hz,ry,car){ WALLS.push({x,z,hx,hz,c:Math.cos(ry),s:Math.sin(ry),car:!!car}); }
+function wallHit(w,x,z,r){ const dx=x-w.x, dz=z-w.z, u=dx*w.c-dz*w.s, v=dx*w.s+dz*w.c, au=Math.abs(u), av=Math.abs(v); if(au>w.hx+r||av>w.hz+r) return null;
+  let nu,nv,pen; if(au<w.hx&&av<w.hz){ const pu=w.hx-au, pv=w.hz-av; if(pu<pv){ nu=Math.sign(u)||1; nv=0; pen=pu+r; } else { nu=0; nv=Math.sign(v)||1; pen=pv+r; } }
+  else { const eu=u-clamp(u,-w.hx,w.hx), ev=v-clamp(v,-w.hz,w.hz), d=Math.hypot(eu,ev); if(d>=r||d<1e-6) return null; nu=eu/d; nv=ev/d; pen=r-d; }
+  return {nx:nu*w.c+nv*w.s,nz:-nu*w.s+nv*w.c,pen}; }
+function wallOut(p,r){ let t=false; for(let k=0;k<3;k++) for(const w of WALLS){ const h=wallHit(w,p.x,p.z,r); if(h){ p.x+=h.nx*h.pen; p.z+=h.nz*h.pen; t=true; } } return t; }
 let IPPO=false, CUMULO=false; let OBST=[], OBB=new Map(); let PUDS=[]; let TR, ZONES, LEN, FORDS=[], HS, ROCKS=[], ROCKB=new Map(), TREES=[], TREEB=new Map(), PH=[0,0,0], AMP=[7,3.5,1.2];
 const zoneAt=s=>{for(const z of ZONES) if(s<z.b) return z; return ZONES[ZONES.length-1];};
 const TIPS={fango:'gas costante',fangoProf:'non fermarti',roccia:'piano, ridotte',acqua:'piano: onda',erba:'torna in pista',neve:'gas dolce',ghiaccio:'niente frenate',ghiaia:'ridotte',sabbia:'gas costante',galleria:'fari accesi'}, HARDS=new Set(['fangoProf','roccia','acqua','ghiaccio']);
@@ -1426,15 +1444,15 @@ let panoPin=null;
 function panoPinMesh(){ const c=document.createElement('canvas'); c.width=256; c.height=320; const g=c.getContext('2d'); g.fillStyle='#f2c230'; g.beginPath(); g.arc(128,120,116,0,7); g.fill(); g.beginPath(); g.moveTo(70,214); g.lineTo(186,214); g.lineTo(128,312); g.fill(); g.fillStyle='#1f4f7a'; g.beginPath(); g.arc(128,120,102,0,7); g.fill();
   g.fillStyle='#fff'; g.beginPath(); g.roundRect?g.roundRect(62,82,132,86,14):g.rect(62,82,132,86); g.fill(); g.fillRect(100,64,56,24); g.fillStyle='#1f4f7a'; g.beginPath(); g.arc(128,125,31,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(128,125,18,0,7); g.fill(); g.fillStyle='#f2c230'; g.fillRect(172,92,13,10);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,fog:false,depthWrite:false})); s.scale.set(1.9,2.4,1); return s; }
-function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, yaw=Math.atan2(-F.fh.x,-F.fh.z), mk=TR.camp.mark;
+function addLandmarks(){ LMK.length=0; WALLS=[]; const W=world, F=summitFrame(), at=F.at, yaw=Math.atan2(-F.fh.x,-F.fh.z), mk=TR.camp.mark;
   { const ps=TR.panoS; const x=CX(ps)+5.2, p=new V(x,baseH(x,-ps),-ps);
     const sg=signMesh('Punto panoramico',PANO[TR.id]||''); sg.scale.setScalar(.8); sg.position.copy(p); sg.rotation.y=-.5; W.add(sg); /* v191: girato verso chi arriva, prima si vedeva di taglio */
     panoPin=panoPinMesh(); panoPin.position.set(x,p.y+4.4,-ps); panoPin.userData.y=p.y+4.4; W.add(panoPin);
     const sa=ps-32; if(sa>12&&zoneAt(sa).t!=='galleria'&&zoneAt(sa).t!=='acqua'){ const xa=CX(sa)+5.2, s2=signMesh('Foto col drone','fermati tra 30 metri'); s2.scale.setScalar(.7); s2.position.set(xa,baseH(xa,-sa),-sa); s2.rotation.y=-.4; W.add(s2); }
     const wood=new THREE.MeshStandardMaterial({color:0x6b4a2a,roughness:.9}); const bench=new THREE.Group(); const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.08,.45),wood); seat.position.y=.45; const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,.4,.06),wood); back.position.set(0,.75,.2); bench.add(seat,back);
     for(const bx of [-.75,.75]){ const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.45,.4),wood); l.position.set(bx,.22,0); bench.add(l); } bench.position.set(x+1.5,baseH(x+1.5,-ps-2),-ps-2); bench.rotation.y=-Math.PI/2; bench.traverse(m=>{ if(m.isMesh) m.castShadow=true; }); W.add(bench); }
-  const stone=new THREE.MeshStandardMaterial({color:0x8c867c,roughness:.95,flatShading:true,map:groundMap}), put=(o,p,ry=0)=>{ o.position.copy(p); o.rotation.y=yaw+ry; o.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); W.add(o); LMK.push(o); if(o.userData.col!==false){ o.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new V()); const r=Math.min(4,Math.max(sz.x,sz.z)*.42); if(r>.8){ const t={x:o.position.x,z:o.position.z,r,lm:true}; const k=Math.floor(-t.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push(t); } } return o; };
-  const sign=(a,b,p,ry)=>put(signMesh(a,b),p,ry);
+  const stone=new THREE.MeshStandardMaterial({color:0x8c867c,roughness:.95,flatShading:true,map:groundMap}), put=(o,p,ry=0,sol)=>{ o.position.copy(p); o.rotation.y=yaw+ry; if(sol) addWall(p.x,p.z,sol[0],sol[1],yaw+ry); /* sol: mezza larghezza e mezza profondità, l'omino non ci passa attraverso */ o.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); W.add(o); LMK.push(o); if(o.userData.col!==false){ o.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new V()); const r=Math.min(4,Math.max(sz.x,sz.z)*.42); if(r>.8){ const t={x:o.position.x,z:o.position.z,r,lm:true}; const k=Math.floor(-t.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push(t); } } return o; };
+  const sign=(a,b,p,ry)=>put(signMesh(a,b),p,ry,[1.1,.2]);
   if(mk==='mulino'){ const g=new THREE.Group(); const wall=new THREE.MeshStandardMaterial({color:0xe9e2d2,roughness:.9}), brick=new THREE.MeshStandardMaterial({color:0x8a4a32,roughness:.9}), dark=new THREE.MeshStandardMaterial({color:0x3a2c24,roughness:.8});
     const base=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.9,1.4,8),stone); base.position.y=.7; const tw=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.4,8,8),wall); tw.position.y=5.4; const cap=new THREE.Mesh(new THREE.ConeGeometry(2,2.4,8),brick); cap.position.y=10.6;
     const gal=new THREE.Mesh(new THREE.TorusGeometry(2.3,.07,4,24),dark); gal.rotation.x=Math.PI/2; gal.position.y=3.4; const door=new THREE.Mesh(new THREE.BoxGeometry(1,1.8,.2),dark); door.position.set(0,1.6,-2.35);
@@ -1443,36 +1461,42 @@ function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, 
     sails.add(new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.6,10).rotateX(Math.PI/2),dark));
     for(let i=0;i<4;i++){ const arm=new THREE.Group(); arm.rotation.z=i*Math.PI/2; const sp=new THREE.Mesh(new THREE.BoxGeometry(.18,6.2,.12),fr); sp.position.y=3.1; const sail=new THREE.Mesh(new THREE.PlaneGeometry(1.1,4.8),sm); sail.position.set(.62,3.6,-.05); arm.add(sp,sail);
       for(let k=0;k<6;k++){ const r=new THREE.Mesh(new THREE.BoxGeometry(1.2,.05,.05),fr); r.position.set(.62,1.4+k*.9,-.08); arm.add(r); } sails.add(arm); }
-    g.add(base,tw,cap,gal,door,sails); put(g,at(-11,9),Math.PI*.15); W.userData.sails=sails; sign('Mulino Val','spiazzo del mulino',at(-4.5,4),.4); }
+    g.add(base,tw,cap,gal,door,sails); put(g,at(-11,9),Math.PI*.15,[2.6,2.6]); W.userData.sails=sails; sign('Mulino Val','spiazzo del mulino',at(-4.5,4),.4); }
   if(mk==='bivacco'){ const g=new THREE.Group(); const roofM=new THREE.MeshStandardMaterial({color:0xb03a2a,roughness:.5,metalness:.4,side:THREE.DoubleSide});
     const body=new THREE.Mesh(new THREE.BoxGeometry(4,2.4,5),stone); body.position.y=1.2; g.add(body);
     for(const sx of [-1,1]){ const r=new THREE.Mesh(new THREE.BoxGeometry(2.75,.08,5.5),roofM); r.position.set(sx*1.05,3.12,0); r.rotation.z=sx*-.64; g.add(r); }
     const gab=new THREE.Shape(); gab.moveTo(-2,0); gab.lineTo(2,0); gab.lineTo(0,1.5); gab.lineTo(-2,0); for(const z of [-2.5,2.5]){ const m=new THREE.Mesh(new THREE.ShapeGeometry(gab),stone); m.position.set(0,2.4,z); g.add(m); }
     const door=new THREE.Mesh(new THREE.BoxGeometry(.9,1.8,.1),new THREE.MeshStandardMaterial({color:0x5a3a22})); door.position.set(0,.9,-2.52); const win=new THREE.Mesh(new THREE.BoxGeometry(.7,.6,.1),new THREE.MeshStandardMaterial({color:0x223040,metalness:.5,roughness:.2})); win.position.set(1.3,1.5,-2.52); g.add(door,win);
-    put(g,at(-11,8),.3); sign('Bivacco Mombracco','vista Monviso',at(-5,3.5),.4);
+    put(g,at(-11,8),.3,[2.05,2.55]); sign('Bivacco Mombracco','vista Monviso',at(-5,3.5),.4);
     // il Monviso all'orizzonte
     const mv=new THREE.ConeGeometry(150,300,5,6); const p=mv.attributes.position, c=new Float32Array(p.count*3); for(let i=0;i<p.count;i++){ const y=p.getY(i), t=(y+150)/300; const cc=new THREE.Color(t>.55+vnoise(i,3)*.1?0xf2f5fa:0x5d6a78).lerp(new THREE.Color(0xc9d6e2),.35); c[i*3]=cc.r; c[i*3+1]=cc.g; c[i*3+2]=cc.b; }
     mv.setAttribute('color',new THREE.BufferAttribute(c,3)); mv.computeVertexNormals(); const M=new THREE.Mesh(mv,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,fog:false})); M.position.copy(at(-260,320)); M.position.y=hsAt(LEN)+110; M.visible=false; W.add(M); }
-  if(mk==='forte'){ const R=rng(17); const C0=at(-12,9);
-    const wall=(x,z,len,h,rot)=>{ const n=Math.max(1,Math.round(len/2.2)); for(let i=0;i<n;i++){ if(R()<.18) continue; const hh=h*(.45+R()*.55); const b=new THREE.Mesh(new THREE.BoxGeometry(len/n+.05,hh,.9),stone); const lx=-len/2+(i+.5)*len/n; b.position.set(Math.cos(rot)*lx+x,hh/2,-Math.sin(rot)*lx+z); b.rotation.y=rot; g.add(b); } };
-    const g=new THREE.Group(); wall(0,-5,16,3.5,0); wall(0,5,16,3,0); wall(-8,0,10,3.2,Math.PI/2); wall(8,0,10,2.6,Math.PI/2); wall(0,0,8,2.4,0); wall(-3,-2.5,5,2,Math.PI/2);
-    for(let i=0;i<14;i++){ const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+R()*.4,0),stone); r.position.set((R()-.5)*18,.2,(R()-.5)*12); g.add(r); }
+  if(mk==='forte'){ const R=rng(17); const C0=at(-12,9), RY=yaw+.2, cR=Math.cos(RY), sR=Math.sin(RY), g=new THREE.Group(); g.userData.col=false;
+    /* v194: ogni pezzo di muro poggia sul terreno che ha sotto (il fondo va fino all'angolo più basso) e ferma omino e fuoristrada: prima erano file dritte alla stessa quota, sospese sul pendio e attraversabili */
+    const block=(G,o,cy,sy,ry,lx,lz,w,hh,t,rot)=>{ const wx=o.x+lx*cy+lz*sy, wz=o.z-lx*sy+lz*cy, a=ry+rot, ca=Math.cos(a), sa=Math.sin(a); let lo=1e9; for(const i of [-1,1]) for(const j of [-1,1]) lo=Math.min(lo,baseH(wx+i*w/2*ca+j*t/2*sa,wz-i*w/2*sa+j*t/2*ca));
+      const y1=baseH(wx,wz)+hh, y0=lo-.3, b=new THREE.Mesh(new THREE.BoxGeometry(w,y1-y0,t),stone); b.position.set(lx,(y0+y1)/2-o.y,lz); b.rotation.y=rot; G.add(b); addWall(wx,wz,w/2,t/2,a,true); return b; };
+    const wall=(x,z,len,h,rot,full)=>{ const n=Math.max(1,Math.round(len/2.2)); for(let i=0;i<n;i++){ const gap=R()<.18, hh=h*(.45+R()*.55); if(gap&&!full) continue; const lx=-len/2+(i+.5)*len/n; block(g,C0,cR,sR,RY,Math.cos(rot)*lx+x,-Math.sin(rot)*lx+z,len/n+.05,full?Math.max(2.7,hh):hh,.9,rot); } };
+    wall(0,-5,16,3.5,0,true); wall(0,5,16,3,0); wall(-8,0,10,3.2,Math.PI/2,true); wall(8,0,10,2.6,Math.PI/2); wall(0,0,8,2.4,0); wall(-3,-2.5,5,2,Math.PI/2);
+    const gy=(lx,lz)=>baseH(C0.x+lx*cR+lz*sR,C0.z-lx*sR+lz*cR)-C0.y;
+    for(let i=0;i<14;i++){ const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+R()*.4,0),stone); const lx=(R()-.5)*18, lz=(R()-.5)*12; r.position.set(lx,gy(lx,lz)+.2,lz); g.add(r); }
     // finestre ad arco nei muri e torretta a gradoni come nelle foto
-    for(const [x,z,r] of [[-8,-2,Math.PI/2],[-8,2.5,Math.PI/2],[3,-5,0]]){ const w=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,1.0),new THREE.MeshStandardMaterial({color:0x1a1816})); w.position.set(x,1.7,z); w.rotation.y=r; g.add(w); }
-    for(let i=0;i<3;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(2.6-i*.6,1.2,2.6-i*.6),stone); b.position.set(6,3.1+i*1.2,-4); b.rotation.y=.1*i; g.add(b); }
+    for(const [x,z,r] of [[-8,-2,Math.PI/2],[-8,2.5,Math.PI/2],[3,-5,0]]){ const w=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,1.0),new THREE.MeshStandardMaterial({color:0x1a1816})); w.position.set(x,gy(x,z)+1.7,z); w.rotation.y=r; g.add(w); }
+    for(let i=0;i<3;i++){ const w=2.6-i*.6; if(!i){ block(g,C0,cR,sR,RY,6,-4,w,3.7,w,0); continue; } const b=new THREE.Mesh(new THREE.BoxGeometry(w,1.2,w),stone); b.position.set(6,gy(6,-4)+3.1+i*1.2,-4); b.rotation.y=.1*i; g.add(b); } /* la torretta parte da terra */
     put(g,C0,.2);
-    // muro di cinta in rovina lungo la cresta, che scende verso il tracciato
-    { const g2=new THREE.Group(); for(let i=0;i<14;i++){ const hh=1.4+R()*1.8; if(R()<.15) continue; const b=new THREE.Mesh(new THREE.BoxGeometry(2.3,hh,.8),stone); b.position.set(i*2.25,hh/2-.3,Math.sin(i*.4)*.6); b.rotation.y=(R()-.5)*.08; g2.add(b); } put(g2,at(-15,-6),-.35); }
+    // muro di cinta in rovina: dalla montagna scende verso il tracciato e finisce prima della strada (prima la attraversava, in mezzo al campo)
+    { const g2=new THREE.Group(); g2.userData.col=false; const O2=at(-10.6,-8.5), RY2=yaw+Math.PI+.22, c2=Math.cos(RY2), s2=Math.sin(RY2); [.7,1.3,1.9,1.7,1.5,1.1].forEach((hh,i)=>block(g2,O2,c2,s2,RY2,i*2.1,Math.sin(i*.8)*.25,2.2,hh,.8,(R()-.5)*.08));
+      for(let i=0;i<7;i++){ const r=.16+R()*.24, lx=-2.2+R()*3.4, lz=(R()-.5)*2.6, m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),stone); m.position.set(lx,baseH(O2.x+lx*c2+lz*s2,O2.z-lx*s2+lz*c2)-O2.y+r*.4,lz); m.rotation.set(R()*3,R()*6,0); g2.add(m); }
+      put(g2,O2,Math.PI+.22); const k=Math.floor(-O2.z/4); if(!TREEB.has(k)) TREEB.set(k,[]); TREEB.get(k).push({x:O2.x,z:O2.z,r:.5,lm:true}); /* la testa del muro resta un ancoraggio per il verricello */ }
     sign('Forte Jafferau','2801 m',at(-4.5,3.5),.4); }
   if(mk==='militare'){ const olive=new THREE.MeshStandardMaterial({color:0x4a5230,roughness:.8,metalness:.2}), dk=new THREE.MeshStandardMaterial({color:0x222420,roughness:.9});
     const tank=new THREE.Group(); const hull=new THREE.Mesh(new THREE.BoxGeometry(3.2,1,6),olive); hull.position.y=1.05; const tur=new THREE.Mesh(new THREE.BoxGeometry(2.1,.8,2.6),olive); tur.position.set(0,1.95,.3); const gun=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,3.6,10).rotateX(Math.PI/2),olive); gun.position.set(0,2,-2.6);
     for(const x of [-1.75,1.75]){ const t=new THREE.Mesh(new THREE.BoxGeometry(.7,1,6.4),dk); t.position.set(x,.55,0); tank.add(t); for(let k=0;k<5;k++){ const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.72,12).rotateZ(Math.PI/2),dk); w.position.set(x,.45,-2.4+k*1.2); tank.add(w); } }
-    tank.add(hull,tur,gun); put(tank,at(-10,7),.7);
-    const sand=new THREE.MeshStandardMaterial({color:0x9c8a62,roughness:1}); const bags=new THREE.Group(); for(let r=0;r<3;r++) for(let k=0;k<8;k++){ const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.5,3,8).rotateZ(Math.PI/2),sand); b.scale.z=.7; b.position.set(-2.8+k*.8+(r%2)*.4,.2+r*.36,0); bags.add(b); } put(bags,at(-5,13),.1);
+    tank.add(hull,tur,gun); put(tank,at(-10,7),.7,[2.1,3.2]);
+    const sand=new THREE.MeshStandardMaterial({color:0x9c8a62,roughness:1}); const bags=new THREE.Group(); for(let r=0;r<3;r++) for(let k=0;k<8;k++){ const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.5,3,8).rotateZ(Math.PI/2),sand); b.scale.z=.7; b.position.set(-2.8+k*.8+(r%2)*.4,.2+r*.36,0); bags.add(b); } put(bags,at(-5,13),.1,[3.3,.3]);
     const tower=new THREE.Group(); const wood=new THREE.MeshStandardMaterial({color:0x5a4630,roughness:.9}); for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const p=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,5,6),wood); p.position.set(x,2.5,z); tower.add(p); }
     const pl=new THREE.Mesh(new THREE.BoxGeometry(2.6,.15,2.6),wood); pl.position.y=4.2; const rf=new THREE.Mesh(new THREE.ConeGeometry(2,1,4),olive); rf.position.y=6.2; rf.rotation.y=Math.PI/4; const rail=new THREE.Mesh(new THREE.BoxGeometry(2.6,.8,2.6),new THREE.MeshStandardMaterial({color:0x4a5230,roughness:.9,transparent:true,opacity:.0})); tower.add(pl,rf);
     for(const [x,z,ry] of [[0,-1.3,0],[0,1.3,0],[-1.3,0,Math.PI/2],[1.3,0,Math.PI/2]]){ const r=new THREE.Mesh(new THREE.BoxGeometry(2.6,.7,.06),olive); r.position.set(x,4.6,z); r.rotation.y=ry; tower.add(r); }
-    put(tower,at(-14,-1),0); sign('Area addestramento','Esercito · Lombardore',at(-4.5,3.5),.4); }
+    put(tower,at(-14,-1),0,[1.2,1.2]); sign('Area addestramento','Esercito · Lombardore',at(-4.5,3.5),.4); }
   if(TR.id==='mares') sign('Cima Mares','1654 m',at(-4.5,3.5),.4);
   if(mk==='cappella'){ /* cappella intonacata col tetto di lose, campanile a vela e croce */ const g=new THREE.Group(); const wall=new THREE.MeshStandardMaterial({color:0xe6e0d2,roughness:.92}), lose=new THREE.MeshStandardMaterial({color:0x5c5f63,roughness:.85,side:THREE.DoubleSide}), dark=new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.8}), iron=new THREE.MeshStandardMaterial({color:0x2b2d30,metalness:.6,roughness:.5});
     const body=new THREE.Mesh(new THREE.BoxGeometry(3.6,2.6,4.8),wall); body.position.y=1.3; g.add(body);
@@ -1481,7 +1505,7 @@ function addLandmarks(){ LMK.length=0; const W=world, F=summitFrame(), at=F.at, 
     const bell=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.35),wall); bell.position.set(0,4.45,-2.2); const hole=new THREE.Mesh(new THREE.BoxGeometry(.4,.5,.37),dark); hole.position.set(0,4.5,-2.2); g.add(bell,hole);
     const cv=new THREE.Mesh(new THREE.BoxGeometry(.07,.8,.07),iron); cv.position.set(0,5.4,-2.2); const ch=new THREE.Mesh(new THREE.BoxGeometry(.45,.07,.07),iron); ch.position.set(0,5.55,-2.2); g.add(cv,ch);
     const door=new THREE.Mesh(new THREE.BoxGeometry(1,1.9,.1),dark); door.position.set(0,.95,-2.42); const win=new THREE.Mesh(new THREE.CircleGeometry(.28,16),new THREE.MeshStandardMaterial({color:0x223040,metalness:.5,roughness:.2,side:THREE.DoubleSide})); win.position.set(0,2.55,-2.43); win.rotation.y=Math.PI; g.add(door,win);
-    put(g,at(-11,8),.3); sign('Cappella del Bandito','997 m',at(-5,3.5),.4); }
+    put(g,at(-11,8),.3,[1.85,2.45]); sign('Cappella del Bandito','997 m',at(-5,3.5),.4); }
   if(mk==='sommelier'){ sign('Colle del Sommeiller','3009 m',at(-4.5,3.5),.4);
     const lake=new THREE.Mesh(new THREE.CircleGeometry(6.5,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2d5f74,roughness:.05,metalness:.1,transparent:true,opacity:.85,normalMap:waterNrm,normalScale:new THREE.Vector2(.25,.25),envMapIntensity:1.3})); lake.position.copy(at(-13,11)).add(new V(0,.04,0)); lake.scale.set(1,1,.7); W.add(lake); waters.push(lake);
     }
@@ -2653,6 +2677,8 @@ function physStep(dt,inp){
   // galleria: pareti di roccia vere, non si sale sui muri
   if(zoneAt(st.s).t==='galleria'){ for(const o of [-1.7,0,1.7]) for(const l of [-.95,.95]){ const px=st.pos.x+fw.x*o+rt.x*l, pz=st.pos.z+fw.z*o+rt.z*l, d=px-CX(-pz), lim=3.05; if(Math.abs(d)>lim){ const nx=-Math.sign(d), pen=Math.min(.35,Math.abs(d)-lim), vn=st.vel.x*nx; F.x+=(140000*pen-(vn<0?16000*vn:0))*nx; if(vn<-2.2&&performance.now()-hitT>700){ st.dmg.carrozzeria+=-vn*3*(own('sliders')?.5:1); hit(-vn,'wall'); } } } }
   { const k=Math.floor(-st.pos.z/4); for(const kk of [k-1,k,k+1]){ const L=TREEB.get(kk); if(!L) continue; for(const t of L){ for(const o of [-1.6,0,1.6]){ const cxp=st.pos.x+fw.x*o, czp=st.pos.z+fw.z*o; const dx=cxp-t.x, dz=czp-t.z, d=Math.hypot(dx,dz), md=1.05+t.r; if(d<md&&d>1e-3){ const nx=dx/d, nz=dz/d, pen=md-d; const vn=st.vel.x*nx+st.vel.z*nz; F.x+=(120000*pen-(vn<0?14000*vn:0))*nx; F.z+=(120000*pen-(vn<0?14000*vn:0))*nz; if(vn<-2){ if(performance.now()-hitT>700) st.dmg.carrozzeria+=-vn*4*(own('sliders')?.5:1); hit(-vn,t.car?'car':'tree'); } } } } } }
+  // muri del forte: il fuoristrada ci sbatte contro
+  for(const w of WALLS){ if(!w.car||Math.abs(st.pos.x-w.x)>7||Math.abs(st.pos.z-w.z)>7) continue; for(const o of [-1.6,0,1.6]){ const h=wallHit(w,st.pos.x+fw.x*o,st.pos.z+fw.z*o,1.05); if(!h) continue; const vn=st.vel.x*h.nx+st.vel.z*h.nz, k=120000*Math.min(h.pen,.6)-(vn<0?14000*vn:0); F.x+=k*h.nx; F.z+=k*h.nz; if(vn<-2){ if(performance.now()-hitT>700) st.dmg.carrozzeria+=-vn*4*(own('sliders')?.5:1); hit(-vn,'wall'); } } }
   // verricello: il cavo tira il gancio verso l'albero (fino a 53 kN, 12.000 lb)
   if(st.winch){ const W=st.winch; const hook=HOOK.clone().applyQuaternion(st.q).add(st.pos); const dv=W.anchor.clone().sub(hook); const d=dv.length(); dv.divideScalar(d||1);
     if(W.pull) W.len=Math.max(2.4,W.len-dt*(W.len>d+.05?4:.85)); W.d=d;
@@ -3419,7 +3445,7 @@ function updWalk(dt){ const W=cs.walk, U=man.userData; W.t+=dt; const d=cs.drunk
   if(Math.abs(W.b)>1){ W.falls++; W.fallT=1.6; auThud(.7); if(W.falls>=3){ toast('Ci pensa Purcello · −15 €','ti porta a letto di peso, ridendo'); say('Purcello','','p_letto'); W.carry=true; } else toast(['Patapum!','Giù per terra','Ops…'][W.falls%3]+' −15 €','ogni caduta toglie 15 € dal premio del campo · inclina dalla parte opposta'); gabbah('g_gamba',6); return; }
   if(W.carry){ W.b=0; W.v=0; W.tg=0; }
   const dx=W.tgt.x-man.position.x, dz=W.tgt.z-man.position.z, dd=Math.hypot(dx,dz); const fwd=new V(dx/dd,0,dz/dd), side=new V(-fwd.z,0,fwd.x);
-  man.position.addScaledVector(fwd,(W.carry?1.6:1.1-d*.15)*dt).addScaledVector(side,W.b*1.1*dt); man.position.y=height(man.position.x,man.position.z);
+  man.position.addScaledVector(fwd,(W.carry?1.6:1.1-d*.15)*dt).addScaledVector(side,W.b*1.1*dt); wallOut(man.position,.35); man.position.y=height(man.position.x,man.position.z);
   man.rotation.y=Math.atan2(-fwd.x,-fwd.z)+W.b*.35; man.rotation.z=-W.b*.5; cs.walkPh+=dt*6;
   const sw=Math.sin(cs.walkPh); U.L.rotation.x=sw*.6; U.R.rotation.x=-sw*.6; U.AL.rotation.x=-sw*.5; U.AR.rotation.x=sw*.5; U.AL.rotation.z=.4+W.b*.4; U.AR.rotation.z=-.4+W.b*.4;
   $('#balN').style.left=(50+W.b*50)+'%'; $('#bal').classList.toggle('warn',Math.abs(W.b)>.65);
@@ -3484,7 +3510,7 @@ function updFriends0(dt,P,now){
   else if(P&&P.pose&&!P.pose.end){ P.pose.end=1; danceReset(man.userData); }
   else if(P&&P.dance>0){ const U=man.userData; U.AL.rotation.x=U.AR.rotation.x=2.8*P.dance+.4; man.position.y=height(man.position.x,man.position.z)+P.dance*.12; } }
 
-function startCamp(){ if(ghostCar){ ghostCar.visible=false; ghostData=null; } if(ghost2){ scene.remove(ghost2.car); ghost2=null; } cam.clearViewOffset(); musicStop(); placeFriendCars();
+function startCamp(){ if(tutI>=0){ tutI=-1; $('#tut').hidden=true; document.querySelectorAll('.tglow').forEach(e=>e.classList.remove('tglow')); } if(ghostCar){ ghostCar.visible=false; ghostData=null; } if(ghost2){ scene.remove(ghost2.car); ghost2=null; } cam.clearViewOffset(); musicStop(); placeFriendCars();
   KIT=kitNow(); const SH=SHELTER[KIT.riparo];
   STEPS=STEPS0.map(x=>({...x}));
   const SI=id=>STEPS.find(x=>x.id===id);
@@ -3842,6 +3868,8 @@ function updCamp(dt){
     // non attraversare il fuoristrada e restare nella radura
     for(const o of [-1.3,0,1.3]){ const cx=st.pos.x+fw.x*o, cz=st.pos.z+fw.z*o; const dx=man.position.x-cx, dz=man.position.z-cz, dd=Math.hypot(dx,dz); if(dd<1.35&&dd>1e-3){ man.position.x=cx+dx/dd*1.35; man.position.z=cz+dz/dd*1.35; } }
     const dc=man.position.clone().sub(cs.C); dc.y=0; if(dc.length()>17){ dc.setLength(17); man.position.x=cs.C.x+dc.x; man.position.z=cs.C.z+dc.z; }
+    // muri ed edifici: ci si gira intorno; se la camminata automatica ci resta contro si ferma
+    if(wallOut(man.position,.35)&&cs.dest){ cs.wallT=(cs.wallT||0)+dt; if(cs.wallT>2.5){ cs.dest=null; cs.wallT=0; } } else cs.wallT=0;
     if(Math.abs(walk)>0){ cs.walkPh+=dt*Math.abs(walk)*(walk>3?4.8:4.2); if(Math.abs(Math.sin(cs.walkPh))<.12&&cs.lastStep!==Math.round(cs.walkPh/Math.PI)){ cs.lastStep=Math.round(cs.walkPh/Math.PI); auBurst(260+Math.random()*120,.07,.18,'lowpass',1); } }
     man.position.y=height(man.position.x,man.position.z);
   }
@@ -4374,7 +4402,7 @@ function ghostUpd(dt){ if(st.done) return; st.ghT+=dt; if(st.ghT>=.25){ st.ghT-=
   if(ghostCar&&ghostData){ ghPlay(ghostCar,ghostData); st.ghGap=-ghostCar.position.z-st.s; } if(ghost2) ghPlay(ghost2.car,ghost2.data); }
 function startRun(){ auInit(); clipStop(false); st.clipT=0; st.sprint=null; { const R=$('#msgRetry'); if(R) R.hidden=true; } garScene(false); $('#unlB').hidden=true; $('#goB').hidden=true; if(TRACKS[save.track]?.panoS&&typeof loadAmico==='function') ['purcello','costa','linus'].forEach(n=>loadAmico(n)); /* gli amici del punto panoramico si caricano subito */ st.daily=dailyGo; dailyGo=null; st.fog0=null; rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; cam.clearViewOffset(); shS=-1; if(cs) clearCamp(); setTimeout(()=>{ if(st.running&&!campMode&&(radioWanted||save.musGuida!==false)&&AC) { if(radioWanted) radioStart(.5); else if(TRACK_MP3[save.track]) mp3Start(TRACK_MP3[save.track],.32); else musicStart(TRACK_SONG[save.track]||'rock',.2); } },600); WX=save.meteo; if(WX==='random'){ const ks=Object.keys(METEO).filter(k=>k!=='random'), w=ks.map(k=>k==='sereno'?3:k==='temporale'?1:1.6); let r=Math.random()*w.reduce((a,b)=>a+b,0), q=0; while(r>w[q]){ r-=w[q]; q++; } WX=ks[q]; st.wxRnd=true; setTimeout(()=>toast('🎲 Meteo a sorpresa',METEO[WX].ic+' '+METEO[WX].n+' · '+METEO[WX].txt),900); } else st.wxRnd=false; if(builtTrack!==save.track) buildWorld(save.track); else fogBase(); applyUpgrades(); pressure=save.pressure;
   $('#hud').hidden=false; $('#hud2').hidden=false; $('#ctl').hidden=false; $('#tb').hidden=false;
-  clearSplats(); placeFriendCars(); for(const o of OBST){ o.said=false; o.cut=0; } st.camCut=null; st.snowSaid=false; st.dmgW={}; st.dmg0={...st.dmg}; st.ippoSaid=0; st.cumSaid=0; st.cumWarn=0; st.chainsOn=false; st.chainsT=0; $('#chainB').hidden=true; st.ristDone=0; st.ristSaid=0; st.ristMiss=0; st.ristW=0; st.lock=false; if(typeof updLockB==='function') updLockB(); st.flipSeq=null; pur.visible=false; strop.visible=false; TR._pudO=null; st.pudSaid=0; Object.assign(st,{chk:null,uprig:null,drone:null,droneDone:false,panoSaid:false,awd:true,progS:0,progT:0,running:true,gearWant:null,gearSaid:0,droneWant:0,done:false,rescue:null,time:0,dirt:save.dirt||0,water:0,sink:0,rescues:0,paused:false,gear:'alta',dmg:{...save.dmg}}); reset(4); campMode=false; ghostStart(); clearRuts(); skyNow=-1; setSky(TR.night?1:0); lightsUpd(); $('#hq').hidden=false; setTimeout(()=>{ if(!save.tutDone) tutStart(); else showHelp('guida'); },400); }
+  clearSplats(); placeFriendCars(); for(const o of OBST){ o.said=false; o.cut=0; } st.camCut=null; st.snowSaid=false; st.dmgW={}; st.dmg0={...st.dmg}; st.ippoSaid=0; st.cumSaid=0; st.cumWarn=0; st.chainsOn=false; st.chainsT=0; $('#chainB').hidden=true; st.ristDone=0; st.ristSaid=0; st.ristMiss=0; st.ristW=0; st.lock=false; if(typeof updLockB==='function') updLockB(); st.flipSeq=null; pur.visible=false; strop.visible=false; TR._pudO=null; st.pudSaid=0; Object.assign(st,{chk:null,uprig:null,drone:null,droneDone:false,panoSaid:false,awd:true,progS:0,progT:0,running:true,gearWant:null,gearSaid:0,droneWant:0,done:false,rescue:null,time:0,dirt:save.dirt||0,water:0,sink:0,rescues:0,paused:false,gear:'alta',dmg:{...save.dmg}}); reset(4); campMode=false; ghostStart(); clearRuts(); skyNow=-1; setSky(TR.night?1:0); lightsUpd(); $('#hq').hidden=false; setTimeout(()=>{ if(campMode) return; /* v194: dritti alla Festa niente lezione di guida */ if(!save.tutDone) tutStart(); else showHelp('guida'); },400); }
 // pausa
 /* v190: la prima volta si sceglie come guidare, poi si cambia dalle Impostazioni */
 function ctlPick(go){ let E=$('#cPick'); if(!E){ E=document.createElement('div'); E.id='cPick'; E.className='pickSheet';
