@@ -169,6 +169,18 @@ function bbAsset(name){ const nv=BBV[name]||1; return new Promise(res=>{ new THR
 function asset(name){ if(ASSET[name]) return ASSET[name]; if(BBS[name]) return ASSET[name]=bbAsset(name); ASSET[name]=new GLTFLoader().loadAsync(ASSETB+name+'.glb').then(g=>{ let m=null; g.scene.traverse(o=>{ if(o.isMesh&&!m) m=o; }); if(!m) return null; m.updateWorldMatrix(true,false); const geo=m.geometry.clone().applyMatrix4(m.matrixWorld); geo.computeBoundingBox(); const b=geo.boundingBox; const w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z); const mat=m.material; mat.side=THREE.DoubleSide; if(mat.map) mat.map.colorSpace=THREE.SRGBColorSpace; mat.envMapIntensity=.5; mat.roughness=.9; mat.metalness=0; ASSETW[name]=w; return {geo,mat,w}; }).catch(()=>null); return ASSET[name]; }
 // modelli 3D veri generati con l'AI (Higgsfield/Meshy) e alleggeriti in Blender: geometria con la base a y=0, larga 1 m
 let _stG={}; function stoneGeo(d){ if(_stG[d]) return _stG[d]; let g=new THREE.IcosahedronGeometry(1,d); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g=mergeVertices(g); const p=g.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), k=.78+vnoise(x*1.9+3.1,z*1.9+y*2.3)*.42; p.setXYZ(i,x*k,Math.max(y*k*.85,-.45),z*k*(.9+vnoise(y*2+7,x)*.2)); } g.computeVertexNormals(); return _stG[d]=g; }
+/* v192: roccia vera su sassi e blocchi sparsi (prima erano a tinta unita e sembravano "texture mancanti"): foto della parete sui fianchi e del granito sopra, proiettate dal mondo; il colore dell'istanza resta come tinta. m = metri coperti dalla foto, moss = muschio e terra in basso */
+function rockSkin(mat,m=2.4,moss=0){ const A={value:tex('t_parete')}, B={value:tex('t_granito')}, K=m.toFixed(2); mat.onBeforeCompile=sh=>{ sh.uniforms.uRp=A; sh.uniforms.uRk=B; sh.uniforms.uO=UORG;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 uO; varying vec3 vRP; varying vec3 vRN; varying float vRH;').replace('#include <project_vertex>',`#include <project_vertex>
+ { vec4 rp=vec4(transformed,1.0); vec3 rn=objectNormal; vRH=position.y;
+ #ifdef USE_INSTANCING
+  rp=instanceMatrix*rp; mat3 im=mat3(instanceMatrix); rn=im*(rn/vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2])));
+ #endif
+  vRP=(modelMatrix*rp).xyz-floor(uO/${K})*${K}; vRN=normalize(mat3(modelMatrix)*rn); }`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uRp,uRk; varying vec3 vRP; varying vec3 vRN; varying float vRH;').replace('#include <color_fragment>',`#include <color_fragment>
+ { vec3 rw=pow(abs(normalize(vRN)),vec3(4.)); rw/=rw.x+rw.y+rw.z; vec3 rt=texture2D(uRp,vRP.zy/${K}).rgb*rw.x+texture2D(uRk,vRP.xz/${K}).rgb*rw.y+texture2D(uRp,vRP.xy/${K}).rgb*rw.z;
+  diffuseColor.rgb*=mix(vec3(1.),rt*3.6,.9); ${moss?`float ms=smoothstep(.15,.75,rt.g*1.6-vRH*.55)*${moss.toFixed(2)}; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.095,.035)*(.6+rt.g*2.),ms);`:''} }`); };
+  mat.customProgramCacheKey=()=>'rockSkin'+K+moss; return mat; }
 const AIROCKS=[['masso_granito',.42],['masso_spigoli',.95],['masso_lastra',.5],['masso_fiume',.68],['masso_spaccato',.9]];
 function aiNorm(A,tint){ const g=A.geo.clone(); g.computeBoundingBox(); const bb=g.boundingBox, c=bb.getCenter(new V()); g.translate(-c.x,-bb.min.y,-c.z); const k=1/A.w; g.scale(k,k,k); const M=A.mat.clone(); M.side=THREE.FrontSide; if(tint!=null) M.color=new THREE.Color().setScalar(tint); return {g,M}; }
 let WGEN=0; /* cresce a ogni mondo costruito: un modello che arriva in ritardo per il percorso di prima non finisce nel percorso nuovo (erano i massi sospesi in cielo) */
