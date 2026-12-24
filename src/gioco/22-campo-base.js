@@ -8,7 +8,7 @@ function startCamp(){ if(tutI>=0){ tutI=-1; $('#tut').hidden=true; document.quer
   if(!TR.camp.trees&&KIT.riparo==='amaca') Object.assign(SI('amaca'),{sub:'niente alberi: leghi l\'amaca a due pali piantati'});
   Object.assign(SI('dormi'),{sub:(KIT.riparo==='amaca'?'fino all\'amaca':KIT.riparo==='tenda'?'fino alla tenda':'fino alla maggiolina')+'… se ci riesci, dopo la festa'});
   if(KIT.cena==='fornelletto') Object.assign(SI('cena'),{sub:'in padella sul fornelletto: spegni quando è cotta',target:'stove',action:'Cucina sul fornello'});
-  cs={partyOnly:quickOnly==='festa',skipped:false,nb:TR.night?.97:0,step:0,stepT:0,t:0,night:TR.night?.97:0,nightTo:.15,mini:null,misses:0,cook:null,chops:0,fire:0,lit:false,logsAtFire:false,ham:0,sleeping:false,walkPh:0,anim:null,animT:0};
+  cs={quick:quickOnly,partyOnly:quickOnly==='festa',skipped:false,nb:TR.night?.97:0,step:0,stepT:0,t:0,night:TR.night?.97:0,nightTo:.15,mini:null,misses:0,cook:null,chops:0,fire:0,lit:false,logsAtFire:false,ham:0,sleeping:false,walkPh:0,anim:null,animT:0};
   // radura in vetta, a lato della traccia: niente campo in mezzo alla strada
   const s0=LEN+16, O=new V(CX(s0),0,-s0); const fh=new V((CX(s0+1)-CX(s0-1))/2,0,-1).normalize(); const rtv=new V(-fh.z,0,fh.x);
   const at=(d,ds)=>{ const p=O.clone().addScaledVector(rtv,d).addScaledVector(fh,ds); p.y=height(p.x,p.z); return p; };
@@ -259,7 +259,7 @@ function drawMini(){ const m=cs.mini; if(!m) return; drawGauge(); if(m.mash){ co
 function miniFb(t,c){ const f=$('#miniF'); f.textContent=t; f.style.color=c; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); const b=$('#miniB'); b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),120); }
 cv.addEventListener('pointerdown',e=>{ if(cs&&cs.mini){ e.preventDefault(); miniTap(); } });
 $('#mini').addEventListener('pointerdown',e=>{ e.preventDefault(); miniTap(); });
-function miniTap(){ const m=cs&&cs.mini; if(!m) return;
+function miniTap(){ const m=cs&&cs.mini; if(!m||st.paused) return;
   if(m.mash){ m.fill=Math.min(1,m.fill+.07*(m.t.zone/.2)); auBurst(700,.12,.12,'lowpass',.6); const p=cs.pos.fire.clone().add(new V(0,.4,0)); for(let k=0;k<4;k++) emit(p,new V((Math.random()-.5)*1.2,1.5+Math.random()*2,(Math.random()-.5)*1.2),[1,.55+Math.random()*.3,.15],{k:3,s:.05,life:.9}); cs.fire=Math.max(cs.fire||0,m.fill*.9); if(m.fill>=1){ closeMini(); doneStep(m.S.id); } drawMini(); return; }
   const inz=Math.abs(m.x-m.zc)<=m.t.zone/2+.035; if(!m.cook){ const d=Math.abs(m.x-m.zc)/(m.t.zone/2); if(inz) miniFb(d<.35?'Perfetto!':'Buono!',d<.35?'#c9f0a8':'#93c46d'); else miniFb('Mancato','#f08a7c'); }
   if(m.cook){ const d=Math.abs(m.x-.62); cs.cook=d<.035?'perfetta':inz?'buona':m.x<.62?'cruda':'bruciata'; closeMini(); toast({perfetta:'Cena perfetta!',buona:'Cena buona',cruda:'Un po\' cruda',bruciata:'Bruciacchiata'}[cs.cook],'si mangia comunque'); setStep(cs.step+1); return; }
@@ -296,13 +296,13 @@ function goSleep(){ cs.sleeping=true; cs.obj.mk.visible=false; $('#actB').hidden
   else if(KIT.riparo==='tenda') man.visible=false;
   else { const ctr=new V(0,1.55,.5).applyQuaternion(st.q).add(st.pos); lie(ctr,fw.clone().negate(),.1); }
   cs.nightTo=1; toast('Buonanotte','il fuoco scoppietta');
-  setTimeout(morning,5200); }
+  const C0=cs; setTimeout(()=>{ if(cs===C0) morning(); },5200); }
 function morning(){ if(!cs) return; cs.sleeping=false; cs.nightTo=0; man.visible=true; man.rotation.set(0,0,0); const p=(KIT.riparo==='amaca'?cs.pos.ham:cs.pos.car||cs.C).clone().addScaledVector(cs.rt,-1.5); p.y=height(p.x,p.z); man.position.copy(p); $('#ctl').hidden=false; $('#obj').hidden=false; toast('☀️ Alba in vetta','gli amici caricano tutto mentre bevi il caffè'); cs.packing={t:0}; cs.rttT=0; $('#ctl').hidden=true; $('#obj').hidden=true; }
 function packCar(){ if(cs.packing) return; cs.packing={t:0}; $('#actB').hidden=true; auBurst(700,.35,.25,'lowpass',2); }
 function updPack(dt){ const U=cs.packing; if(!U) return; U.t+=dt; const T=cs.pos.trunk.clone().add(new V(0,1,0));
   cs.unl.forEach((o,i)=>{ const u=clamp((U.t-.2-i*.3)/.6,0,1); if(!o.visible) return; const H=o.userData.home, k=u*u*(3-2*u); o.position.lerpVectors(H,T,k); o.position.y=lerp(H.y,T.y,k)+Math.sin(k*Math.PI)*1.1; if(u>=1) o.visible=false; });
   if(own('tendalino')) setAwning(1-clamp((U.t-.2)/1.4,0,1));
-  if(U.t>.4+cs.unl.length*.3+.8){ cs.packing=null; const d=cs.doneS=cs.doneS||[]; if(!d.includes('dormi')) d.push('dormi'); setTimeout(()=>{ if(cs) endCamp(); },700); } }
+  if(U.t>.4+cs.unl.length*.3+.8){ cs.packing=null; const d=cs.doneS=cs.doneS||[]; if(!d.includes('dormi')) d.push('dormi'); const C0=cs, fine=()=>{ if(cs!==C0) return; if(st.paused){ setTimeout(fine,300); return; } endCamp(); }; setTimeout(fine,700); } }
 function endCamp(){ clearResume(); $('#unlB').hidden=true; $('#goB').hidden=true;
   const camB=({perfetta:30,buona:20,cruda:8,bruciata:5}[cs.cook]||0)+(own('sedie')?10:0)+(own('tendalino')?20:0), sleepB={amaca:10,tenda:25,maggiolina:40}[KIT.riparo]+(own('sacco')?15:0);
   const festaB=[0,60,30,15,0][cs.rank||4], falls=cs.falls||0;
@@ -315,7 +315,7 @@ function endCamp(){ clearResume(); $('#unlB').hidden=true; $('#goB').hidden=true
   showMsg(cs.partyOnly?'Fine della festa':cs.skipped?'In vetta!':'Alba in vetta','Si torna a valle',cs.partyOnly?`${party.trim()||'Festa finita.'}`:cs.skipped?`${TR.name}: in vetta in ${fmtTime(st.time)}. Campo saltato: si torna giù.`:`${TR.name}: in vetta in ${fmtTime(st.time)}. Colpi mancati al campo: ${cs.misses}.${party}${fallT} ${sleepT}${hang}`,
     [['Compenso uscita',eur(r.base),'pos'],['Bonus tempo',eur(r.timeB),'pos'],...(r.clean?[['Giro pulito',eur(r.clean),'pos']]:[]),...(r.resc?[[`Birre a Purcello (${st.rescues})`,'−'+eur(r.resc),'neg']]:[]),[cs.skipped?'Campo saltato':'Serata al campo',eur(bonus2),'pos'],['Totale',eur(tot),'tot'],['In cassa',eur(save.money),'']],'Torna al garage','VETTA!');
 }
-function clearCamp(){ rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; $("#tasks").hidden=true; $("#mmap").hidden=true; setAwning(0); $("#starB").hidden=true; $("#reqB").hidden=true; $("#reqC").hidden=true; reqMk=null; document.body.classList.remove("incamp"); $('#joy').hidden=true; musicStop(); for(const id of ['#sheet','#party','#bal']) $(id).hidden=true; while(campGroup.children.length) campGroup.remove(campGroup.children[0]); man.visible=false; man.userData.logs.visible=false; man.rotation.set(0,0,0); cs=null; campMode=false; setSky(0);
+function clearCamp(){ $('#cPau').hidden=true; document.body.classList.remove('partyOn'); $('#party').classList.remove('fever'); $('#ptRes').hidden=true; $('#ptRes').onclick=null; /* v197: si può uscire anche a metà ballo */ rtt.userData.lidP.rotation.x=0; rtt.userData.tela.scale.y=.001; $("#tasks").hidden=true; $("#mmap").hidden=true; setAwning(0); $("#starB").hidden=true; $("#reqB").hidden=true; $("#reqC").hidden=true; reqMk=null; document.body.classList.remove("incamp"); $('#joy').hidden=true; musicStop(); for(const id of ['#sheet','#party','#bal']) $(id).hidden=true; while(campGroup.children.length) campGroup.remove(campGroup.children[0]); man.visible=false; man.userData.logs.visible=false; man.rotation.set(0,0,0); cs=null; campMode=false; setSky(0);
   $('#obj').hidden=true; $('#actB').hidden=true; $('#goB').hidden=true; $('#mini').hidden=true;
   $('#gas').firstChild.textContent='GAS'; $('#gas').querySelector('small').textContent='acceleratore'; $('#brk').firstChild.textContent='FRENO'; $('#brk').querySelector('small').textContent='tieni = retro'; }
 // cielo: 0 giorno · .45 tramonto · 1 notte   [t, alto, orizzonte, sole, ambiente, colore sole, nuvole]
