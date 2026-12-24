@@ -67,7 +67,7 @@
   <div id="stB" hidden><button id="stL" aria-label="Sterza a sinistra">◀</button><button id="stR" aria-label="Sterza a destra">▶</button></div>
   <div id="tb" hidden><button id="camB" aria-label="Cambia inquadratura">CAM</button><button id="pauB" aria-label="Pausa">II</button><button id="recB" aria-label="Registra il giro">REC</button><button id="radB" aria-label="Radio EDT">📻</button></div>
   <div id="tasks" hidden></div><canvas id="mmap" width="180" height="180" hidden></canvas><div id="obj" class="pl" hidden><div class="on"><b id="objT"></b><span id="objN"></span></div><small id="objS"></small></div>
-  <div id="joy" hidden><i></i></div>
+  <button id="cPau" hidden aria-label="Pausa">II</button><div id="joy" hidden><i></i></div>
   <button id="actB" hidden></button><button id="treeB" hidden>🌲 Altro albero</button><button id="unhB" hidden>✖ Sgancia verricello</button><button id="starB" hidden>🌠 Fotografa la stella!</button><button id="reqB" hidden></button><div id="reqC" hidden></div>
   <button id="goB" class="cb" hidden>Vai al segno giallo</button><button id="skipB">⏭ Salta al mattino</button><button id="unlB" hidden>⏩ Ci pensano gli amici</button>
   <div id="mini" hidden>
@@ -95,8 +95,8 @@
   </section>
   <section id="pause" class="screen" hidden>
     <div class="wrap">
-      <p class="eyebrow">Pausa</p><h2>Fermo a bordo traccia</h2>
-      <p class="muted">Se torni al garage perdi il giro: niente compenso, i danni restano.</p>
+      <p class="eyebrow">Pausa</p><h2 id="pTit">Fermo a bordo traccia</h2>
+      <p class="muted" id="pTxt">Se torni al garage perdi il giro: niente compenso, i danni restano.</p>
       <button class="big" id="pRes">Riprendi</button>
       <button class="ghost" id="pRad">📻 Accendi Radio EDT</button>
       <button class="ghost" id="pCp" hidden>🚩 Riparti dall'ultimo punto di controllo</button>
@@ -141,7 +141,7 @@
       <div id="ovDaily" hidden></div>
       <div id="ovWeek" hidden></div>
       <div id="ovMis" hidden></div>
-      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 196</small>
+      <button id="ovAlb" type="button" hidden>📸 Album foto</button><button id="ovSet" type="button">⚙️ Impostazioni</button><button id="ovRad" type="button">📻 Accendi Radio EDT</button><div class="ovMini" hidden><button class="inst" id="instB">📲 Metti nella Home</button><label class="inv" hidden><input type="checkbox" id="invS"> Inverti sterzo</label><button id="ovMus">🔊 Musica</button></div><small id="ovVer" style="opacity:.45;font:600 11px/1 var(--fc);margin-top:2px">versione 197</small>
       <div id="load"></div>
       <p id="olk" hidden>Dentro questa pagina il telefono non dà l'inclinazione: per sterzare inclinando apri <a class="olink" href="https://ilgabbah-ux.github.io/4x4-camp/" target="_blank" rel="noopener">ilgabbah-ux.github.io/4x4-camp</a></p>
     </div>

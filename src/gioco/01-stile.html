@@ -854,6 +854,12 @@ body.incamp #actB{max-width:calc(100vw - 186px)}
 }
 body.incamp #starB{font-size:20px;padding:12px 18px;white-space:nowrap}
 @media (orientation:landscape) and (max-height:520px){ body.incamp #starB{top:48%} }
+/* v197: tasto pausa anche al campo e nel gioco musicale (prima lì la barra dei tasti spariva e non c'era modo di fermarsi o uscire) */
+#cPau{position:absolute;z-index:7;right:calc(max(10px,env(safe-area-inset-right,0px)) + 120px);top:calc(env(safe-area-inset-top,0px) + 124px);width:44px;height:44px;border-radius:12px;background:rgba(14,14,15,.82);border:1px solid rgba(239,230,210,.35);color:#fff;font-weight:800;font-size:14px;letter-spacing:.04em;touch-action:manipulation}
+#cPau[hidden]{display:none}
+body.partyOn #cPau{right:calc(max(6px,env(safe-area-inset-right,0px)) + 8px);top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (orientation:portrait){ body:has(#sheet:not([hidden])) #cPau{right:calc(max(10px,env(safe-area-inset-right,0px)) + 168px);top:calc(env(safe-area-inset-top,0px) + 74px);height:40px} }
+@media (orientation:landscape) and (max-height:520px){ body:has(#sheet:not([hidden])) #cPau{right:calc(max(6px,env(safe-area-inset-right,0px)) + 8px);top:calc(env(safe-area-inset-top,0px) + 12px)} body.partyOn #party .mtop{padding-right:54px} }
 /* v195: avvisi sopra pausa e altre schermate sempre in un riquadro pieno, in alto, così non si mescolano ai tasti */
 body:has(#pause:not([hidden])) #toast,body:has(#msg:not([hidden])) #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px)!important;transform:translateX(-50%);width:max-content;max-width:min(88vw,460px);background:#17191b;border:2px solid #f2c230;border-radius:14px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.75);font-size:20px;line-height:1.2;text-shadow:none}
 body:has(#pause:not([hidden])) #toast small,body:has(#msg:not([hidden])) #toast small{font-size:15px}
